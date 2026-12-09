@@ -1,0 +1,15 @@
+[tools]
+node = "26.15.0"
+"npm:prettier" = "3.10.2"
+
+[tasks.format]
+description = "Format the docs and config files with Prettier"
+run = "prettier --write ."
+
+[tasks.format-check]
+description = "Check that the docs and config files are formatted"
+run = "prettier --check ."
+
+[tasks.lint]
+description = "Run all checks"
+depends = ["format-check"]
