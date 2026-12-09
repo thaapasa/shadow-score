@@ -1,0 +1,172 @@
+# Shadow Score
+
+A native tablet app for piano practice. Shadow Score shows sheet music and
+follows your playing, instead of making you follow a timer.
+
+- You play from the sheet music on the tablet. The app listens to your digital
+  piano through MIDI.
+- Notes you play light up as **hit** or **missed**. A wrong or skipped note is a
+  miss, and you keep playing.
+- A **score bar** shows how accurately and how evenly in tempo you play.
+- **No timer or wait mode.** The app never stops you or pushes you along. It
+  follows you.
+- **Automatic relocation.** If you restart a hard part or jump somewhere else,
+  the app finds where you are and keeps tracking from there.
+- **Note inspector.** To see the name of a note and where it is on the keyboard,
+  tap the note. The app takes the key signature into account, for example: "This
+  note sits on the F line, but you play F♯ because of the key signature."
+
+The name has a double meaning: the app _shadows_ your playing, and "score" is
+both the sheet music and your hit rate.
+
+## Status
+
+The project is in planning. There is no code yet. See [Roadmap](#roadmap) for
+the phases.
+
+## Platform
+
+| Topic         | Decision                                                                                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| App type      | Native app                                                                                                                              |
+| Main device   | iPad Pro 11" (2nd generation, 2020)                                                                                                     |
+| Second device | A Samsung budget tablet, such as the Galaxy Tab A11+, possibly later                                                                    |
+| Input         | MIDI only, from a digital piano. The owner's piano already works over MIDI with Simply Piano. The app has no microphone or audio input. |
+| Scores        | MusicXML files that you download yourself and open in the app                                                                           |
+
+The plan starts with the iPad, but the first platform is not final. The follower
+engine is a separate module, so that an iPad app and an Android app can share
+it. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## How it compares to other apps
+
+These apps were checked in December 2026:
+
+- **Flowkey, Tomplay, and Piano Marvel:** their practice modes _wait_ for you to
+  play the right note, so the app is in charge. That's the opposite of Shadow
+  Score.
+- **DeepPiano (iOS):** claims almost exactly this idea. It tolerates wrong
+  notes, stays with you through repeats, and follows jumps. But it seems to use
+  a microphone and PDF scores (its store page doesn't mention MIDI). The Pro
+  version costs about $99 a year, and the app has a rating of 2.9/5 with reports
+  that it won't open. It's worth trying anyway, for comparison.
+- **SheetScroll (Android, iPad, and web):** follows your playing and finds your
+  place again after you go back. It supports MIDI, and MuseScore and MusicXML
+  files. But it's a page turner, and its store page doesn't mention feedback on
+  each note.
+- **Metronaut:** the accompaniment adapts to your tempo. The app is built around
+  its own catalog.
+- **SunScore and midipiano.app:** take your own MusicXML and give feedback over
+  MIDI, but in the usual wait-mode style.
+
+No app seems to do the whole combination well: a forgiving follower, visible
+hits and misses with a tempo score, your own scores, MIDI input, and a keyboard
+view that knows the key signature.
+
+## Getting scores
+
+Shadow Score opens MusicXML files. To get one:
+
+1. Download the score as MusicXML from a site such as
+   [MuseScore](https://musescore.com) or [OpenScore](https://openscore.cc).
+2. Open the file in Shadow Score through the share sheet or the Files app.
+
+The app doesn't log in to MuseScore or download from it:
+
+- MuseScore.com has no public API. The old API was taken down after people used
+  it to get around copyright.
+- MuseScore has no OAuth login that a third-party app can use, and scraper tools
+  break MuseScore's terms.
+
+MuseScore limits what you can download. A basic account can download
+public-domain and original scores. A PRO account can download most of the rest.
+Nobody can download the "official" scores.
+
+## Development
+
+Install [mise](https://mise.jdx.dev), then install the project tools:
+
+```sh
+mise install
+```
+
+To format the docs and the config files, run `mise run format`. To run the same
+checks as the continuous integration (CI) workflow, run `mise run lint`.
+
+The rest of this section is about the iPad app, which doesn't exist yet.
+
+### iPad builds
+
+To build the iPad app and run it in the iOS simulator, you need a Mac with
+Xcode. A Linux machine can't build iOS apps. To install a build on the iPad:
+
+1. Sign in to Xcode with your Apple ID.
+2. Connect the iPad to the Mac.
+3. Build and run the app from Xcode.
+
+How long an installed build works depends on the Apple account:
+
+- With a free Apple ID, an app installed from Xcode stops working after 7 days.
+  You then have to install it again.
+- The paid Apple Developer Program, about €99 a year, makes an install last a
+  year and lets you use TestFlight.
+
+An Android tablet avoids this, because a sideloaded APK stays installed.
+
+### Testing with recordings
+
+The app records every practice session as a MIDI file from the first version on.
+When the follower gets lost, for example in bar 34, the recording of that
+session becomes a test: fix the follower against the recording, and keep the
+recording in the test suite. See [ARCHITECTURE.md](ARCHITECTURE.md#testing).
+
+## Roadmap
+
+The code is written by Claude, so the slow part is testing at the piano and the
+rounds of feedback.
+
+1. **MVP.** Open MusicXML, render it with Verovio, connect MIDI, and add a basic
+   follower that colors hits and misses. Tap a note to see it on the keyboard
+   with the key signature hint. Record each session as MIDI.
+   - Coding: 1–2 sessions.
+   - Testing: an evening of setup (Xcode, signing, and connecting the piano),
+     and an evening of playing.
+2. **Follower robustness.** Jumps and restarts, chords, both hands, repeats,
+   D.S. and coda, and passages that look alike.
+   - Coding: several short rounds.
+   - Testing: the main cost. Play, note where the follower got lost, and share
+     the recorded MIDI. A week or two of evenings, on and off.
+3. **Tempo score and polish.** The local tempo estimate, the score bar, page
+   turning or scrolling, and a small score library.
+   - Coding: 1–2 sessions.
+   - Testing: feedback on how it feels.
+
+Later, and optional: an Android app that uses the shared Rust engine, Verovio
+compiled into the app, and practice statistics.
+
+The goal is a working first version within a few days, and a good one after 2–3
+weeks of testing in the evenings.
+
+### Next steps
+
+1. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
+   what doesn't.
+2. Decide whether to pay for the Apple Developer Program, or to reinstall the
+   app every 7 days at first.
+3. Download a first test piece as MusicXML: a simple piece that the owner knows
+   well.
+4. Build the phase 1 MVP.
+
+## Out of scope
+
+- Microphone or audio input for acoustic pianos. That would be a separate and
+  much harder project.
+- Logging in to MuseScore or downloading from it in the app.
+- PDF or photo scores. These would need optical music recognition.
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): the parts of the app and how the follower
+  works.
+- [specs/README.md](specs/README.md): the requirements, one file per area of the
+  app.

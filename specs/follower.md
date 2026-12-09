@@ -1,0 +1,45 @@
+# Follower
+
+Following the player through the score. The follower matches the notes that the
+player plays against the score, and keeps track of where the player is. It
+follows the player and never makes the player follow the app. For how it works,
+see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
+
+## Hits and misses
+
+- [ ] A note that the player plays lights up as a hit.
+- [ ] A note that the player skips or plays wrong lights up as a miss. The app
+      doesn't stop, and the player keeps playing.
+- [ ] An extra note that the score doesn't have doesn't throw the follower off.
+- [ ] A played note shows as a hit or a miss without a delay that the player
+      notices.
+- [ ] The follower handles chords. A chord is one event in the score.
+- [ ] The follower handles both hands.
+
+## Position
+
+- [ ] The follower keeps track of where the player is in the score.
+- [ ] If the player restarts a hard part or jumps somewhere else, the follower
+      finds the new position and keeps tracking from there.
+- [ ] The follower follows repeats, D.S., and coda.
+- [ ] The follower doesn't jump between passages that look alike. When the
+      position is ambiguous, it waits until the music tells the passages apart.
+
+## Not required
+
+### Timer and wait mode
+
+The app has no timer and no wait mode. It never waits for the right note, and it
+never moves on without the player.
+
+## Free choices
+
+- The matching method, such as an edit-distance alignment, online dynamic time
+  warping, or a hidden Markov model.
+- The size of the window of recent notes that the follower uses to find the
+  player after a jump, and how much it prefers to stay where it was.
+
+## Open questions
+
+- Should the follower match the two hands separately or together? The choice
+  gets tuned in the follower robustness phase.

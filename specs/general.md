@@ -1,0 +1,75 @@
+# General
+
+The requirements and the decisions that apply to the whole app.
+
+Shadow Score is a native tablet app for one player. It has no server, no user
+accounts, and no sharing between users.
+
+- [ ] The app runs on an iPad Pro 11" (2nd generation, 2020).
+- [ ] The app takes its input only from a digital piano over MIDI. See
+      [MIDI input](midi.md).
+- [ ] The app never waits for the player and never pushes the player along with
+      a timer. It follows the player. See [Follower](follower.md).
+- [ ] The follower engine has no platform or UI code, so that an Android app can
+      use it later.
+
+## Saved data
+
+The app saves the scores that the player imports and the recorded practice
+sessions. The format of the saved data changes while the app is being developed,
+and the scores and recordings that the player has already saved must keep
+working. Until the owner starts to practice with the app, the format can change
+without upgrading the saved data.
+
+- [ ] Scores and recordings saved with an older version of the app work in the
+      latest version. The app upgrades them to the latest format on its own.
+- [ ] If the app can't upgrade one score or recording to the latest format, it
+      shows that item as broken. The other items work as before.
+- [ ] Tests cover the upgrades of the saved data, because a bug there breaks the
+      scores and recordings that the player has saved.
+
+## Later
+
+- [ ] An Android app runs on a Samsung budget tablet, such as the Galaxy Tab
+      A11+, and uses the same follower engine as the iPad app.
+
+## Not required
+
+The app is a hobby project for one player. The items here are decisions, not
+gaps. Agents don't build guards for them, and reviews don't raise them. If one
+becomes a real problem, the owner fixes it then.
+
+### Other input
+
+The app has no microphone or audio input for acoustic pianos. That would be a
+separate and much harder project.
+
+### Bugs
+
+A bug gets fixed when someone finds it. The app doesn't need crash reporting,
+analytics, or code that guards against such bugs.
+
+### Speed
+
+The app has no targets for speed, such as a load time, beyond what the
+[Follower](follower.md) spec says about following the player. If the app works
+well on the owner's devices, it's fast enough. Agents don't optimize before a
+slow case shows up.
+
+## Free choices
+
+- The code's internals, such as the API between the engine and the app shell,
+  the format of the saved data, and the split into modules. They follow good
+  practices of software architecture, and they keep to the rules of
+  [Saved data](#saved-data). The owner asks for changes when needed.
+- How much of the code the tests cover, beyond the tests of the saved data
+  upgrades and the recorded sessions in [Sessions](sessions.md).
+
+## Open questions
+
+- Which platform comes first: the iPad or Android? The plan starts with the
+  iPad.
+- Should the follower engine be written in Rust with UniFFI, or in plain Swift?
+  Rust is preferred, because an Android app could share it.
+- Should the owner pay for the Apple Developer Program, or reinstall the iPad
+  app every 7 days at first?
