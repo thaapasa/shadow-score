@@ -20,8 +20,8 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
 - [ ] At least two lines of the score fit on the screen at a time. Three lines
       fit when the score allows it.
 - [ ] The score scrolls on its own as the player moves through it. The line that
-      the player is on stays in the middle of the screen, so that the player
-      sees what came before and what comes next. At the start of the score, the
+      the player is on and the line after it always show in full. The line
+      before shows as far as the space allows. At the start of the score, the
       first line is at the top of the screen.
 - [ ] The score scrolls with the position that the [follower](follower.md)
       gives, not with a timer.

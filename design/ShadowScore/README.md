@@ -20,8 +20,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
   app in `apps/ios/`:
   - `Primitives` holds the buttons, the icon buttons, the piano status chip, and the language
     switch.
-  - `Player` holds the parts of the player screen: the tempo control, the score bar, and the
-    position marker.
+  - `Player` holds the parts of the player screen: the tempo control, the score bar, the position
+    marker, and the line card of the cards style.
   - `Library` holds the score card of the library screen.
   - `Inspector` holds the note inspector, its note rows, and the piano key that its keyboard is
     made of.
@@ -30,7 +30,14 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
   states are instances of it, so they stay in sync with it.
   - `Library` lists the imported scores.
   - `Player` shows the score while the player practices. Its second instance shows the start of the
-    score. The third frame shows the note inspector open over the score.
+    score. The third frame shows the note inspector open over the score. The fourth frame shows
+    another way to show the results: the notes turn back to black right after they are played, and
+    a strip above each line shows the hits and misses of each bar.
+
+    The second row shows the same four states in the cards style. Each line of the score sits on
+    a white card on a cool gray page, and the card of the current line has an amber edge. The top
+    bar floats over the score. The score scrolls so that the current line and the next line show
+    in full, and the line before them shows as far as the space allows.
 - `Assets/`: the images that the canvases use.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it.
@@ -61,9 +68,20 @@ python3 color-notes.py minuet.svg '#1C1B19' '#1F8BFF' '#F0479B' 21 1 playing.svg
 ```
 
 The arguments of `color-notes.py` are the colors of the ink, the hits, and the misses, and the
-current position. Then replace the SVG in the variant of the `Score sheet` component. The player
-screen moves the sheet so that the current line is in the middle, and places the position marker on
-the current note. If the layout of the sheet changes, move them to match.
+current position. Add `strip` at the end for the sheet of the `strip` variant. Then replace the
+SVG in the variant of the `Score sheet` component. For the `style(cards)` variants, use the indigo
+ink and draw the staff lines in a lighter color of their own:
+
+```sh
+python3 color-notes.py minuet.svg '#1D2440' '#1F8BFF' '#F0479B' 21 1 playing.svg --staff '#A3AEC8'
+python3 color-notes.py minuet.svg '#1D2440' '#1F8BFF' '#F0479B' 21 1 strip.svg strip \
+  --staff '#A3AEC8' --track '#DCE1EC'
+```
+
+The player screen moves the sheet to show the current line, and places the position marker on the
+current note. In the cards style, each card spans from 50 px above the top line of its grand staff
+and is 227 px tall. If the layout of the sheet changes, move the sheet, the cards, and the marker
+to match.
 
 ## Keeping the design and the code in sync
 
