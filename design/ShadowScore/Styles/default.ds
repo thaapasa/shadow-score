@@ -256,3 +256,20 @@ typography.tempo: { fontSize: font.size.xl, fontWeight: font.weight.firm, lineHe
 color.on-hit-container:      hit.bold
 
 color.on-miss-container:     miss.bold
+
+// Violet marks a note that the key signature changes, such as an F that
+// the key of G makes F♯. Keep it only for that meaning, so the player
+// learns to spot those notes.
+keysig: boldness(color(#7B61FF))
+color.keysig:              keysig.mid
+color.keysig.container:    keysig.faint
+color.on-keysig-container: keysig.bold
+// The keys of the keyboard in the note inspector.
+color.key.white:           neutral.50
+color.key.black:           neutral.intense
+
+// A note to play, in the note inspector: amber, like the position marker,
+// because both mean "here". It must stand out from white and black keys.
+color.key.note:                position.mid
+color.key.note.container:      position.faint
+color.on-key-note-container:   position.bold

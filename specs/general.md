@@ -13,6 +13,14 @@ accounts, and no sharing between users.
 - [ ] The follower engine has no platform or UI code, so that an Android app can
       use it later.
 
+## Language
+
+- [ ] The app has a Finnish and an English version of all its texts.
+- [ ] The player can switch the language in the app. The app remembers the
+      choice.
+- [ ] The note names follow the language. See
+      [Note inspector](note-inspector.md).
+
 ## Saved data
 
 The app saves the scores that the player imports and the recorded practice
@@ -57,6 +65,9 @@ well on the owner's devices, it's fast enough. Agents don't optimize before a
 slow case shows up.
 
 ## Free choices
+
+- The language that the app starts with before the player picks one, such as the
+  language of the device.
 
 - The code's internals, such as the API between the engine and the app shell,
   the format of the saved data, and the split into modules. They follow good

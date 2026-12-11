@@ -18,16 +18,19 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
   only.
 - `Components/`: the master components. Each canvas matches a group of SwiftUI views in the iPad
   app in `apps/ios/`:
-  - `Primitives` holds the buttons, the icon buttons, and the piano status chip.
+  - `Primitives` holds the buttons, the icon buttons, the piano status chip, and the language
+    switch.
   - `Player` holds the parts of the player screen: the tempo control, the score bar, and the
     position marker.
   - `Library` holds the score card of the library screen.
+  - `Inspector` holds the note inspector, its note rows, and the piano key that its keyboard is
+    made of.
   - `Score` holds a sample score sheet, as Verovio renders it. See [Sample score](#sample-score).
 - `Screens/`: one canvas per screen of the iPad app. Each screen is a master component. Its other
   states are instances of it, so they stay in sync with it.
   - `Library` lists the imported scores.
   - `Player` shows the score while the player practices. Its second instance shows the start of the
-    score.
+    score. The third frame shows the note inspector open over the score.
 - `Assets/`: the images that the canvases use.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it.

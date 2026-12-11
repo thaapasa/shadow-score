@@ -9,6 +9,8 @@ the player. The project is in planning, and there is no app code yet.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the parts of the app, the planned
   repository layout, and how the follower works.
 - [specs/README.md](specs/README.md): the requirements.
+- [GLOSSARY.md](GLOSSARY.md): the musical terms and the names of the parts of
+  the app. Use these terms in the docs, the specs, and the code.
 - [design/ShadowScore/README.md](design/ShadowScore/README.md): the UI design.
 
 ## Working on the project

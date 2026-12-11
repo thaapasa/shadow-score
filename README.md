@@ -176,3 +176,5 @@ weeks of testing in the evenings.
   works.
 - [specs/README.md](specs/README.md): the requirements, one file per area of the
   app.
+- [GLOSSARY.md](GLOSSARY.md): the musical terms and the names of the parts of
+  the app.
