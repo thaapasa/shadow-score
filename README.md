@@ -10,6 +10,11 @@ follows your playing, instead of making you follow a timer.
 - A **score bar** shows how accurately and how evenly in tempo you play.
 - **No timer or wait mode.** The app never stops you or pushes you along. It
   follows you.
+- **Scrolling score.** The score scrolls as you play, with the line you're on in
+  the middle of the screen. There are no pages to turn.
+- **Practice tempo.** Slow the tempo down to practice a hard part, or turn on
+  the metronome. The metronome only keeps time for you: the app still follows
+  you.
 - **Automatic relocation.** If you restart a hard part or jump somewhere else,
   the app finds where you are and keeps tracking from there.
 - **Note inspector.** To see the name of a note and where it is on the keyboard,
@@ -136,8 +141,9 @@ rounds of feedback.
    - Coding: several short rounds.
    - Testing: the main cost. Play, note where the follower got lost, and share
      the recorded MIDI. A week or two of evenings, on and off.
-3. **Tempo score and polish.** The local tempo estimate, the score bar, page
-   turning or scrolling, and a small score library.
+3. **Tempo score and polish.** The local tempo estimate, the score bar, the
+   scrolling score, the practice tempo and the metronome, and a small score
+   library.
    - Coding: 1–2 sessions.
    - Testing: feedback on how it feels.
 

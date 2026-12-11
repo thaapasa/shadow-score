@@ -1,0 +1,76 @@
+# Brilliant design
+
+This folder is a [Brilliant](https://brilliant.design) project. To edit it, open the folder in the
+Brilliant app. Each `.bl` file is one canvas. Edit the canvases in the app, not as text, because the
+app overwrites the files.
+
+## Fonts
+
+Before you open the project, install the font files in `design/fonts/` on your Mac. If you don't,
+Brilliant draws the text with a fallback font or at the wrong weights. The app uses two fonts:
+
+- Inter for the interface.
+- Source Serif 4 for the titles of the scores, like the titles of printed sheet music.
+
+## Structure
+
+- `Styles/default.ds`: the theme. It holds the design tokens of the app. The app has a light theme
+  only.
+- `Components/`: the master components. Each canvas matches a group of SwiftUI views in the iPad
+  app in `apps/ios/`:
+  - `Primitives` holds the buttons, the icon buttons, and the piano status chip.
+  - `Player` holds the parts of the player screen: the tempo control, the score bar, and the
+    position marker.
+  - `Library` holds the score card of the library screen.
+  - `Score` holds a sample score sheet, as Verovio renders it. See [Sample score](#sample-score).
+- `Screens/`: one canvas per screen of the iPad app. Each screen is a master component. Its other
+  states are instances of it, so they stay in sync with it.
+  - `Library` lists the imported scores.
+  - `Player` shows the score while the player practices. Its second instance shows the start of the
+    score.
+- `Assets/`: the images that the canvases use.
+- `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
+  sync with the code and aren't a source for it.
+
+The screens are 1194 × 834, the size of the iPad Pro 11" in landscape.
+
+## Images
+
+To replace an image in `Assets/`, save it under a new name. Brilliant caches images by path, so a
+new file under an old name keeps showing the old image.
+
+## Sample score
+
+The score sheet in `Components/Score` is Christian Petzold's Minuet in G, rendered with Verovio, the
+same renderer that the app uses. Its sources are in `design/sample-score/`:
+
+- `minuet.musicxml`: the score.
+- `render.mjs`: renders the score to one tall SVG page.
+- `color-notes.py`: colors the played notes as hits and misses, fades the older ones, and makes
+  the SVG ready for Brilliant.
+
+To render the sheet again, install the `verovio` npm package in an empty folder, and run the two
+scripts from there:
+
+```sh
+node render.mjs minuet.musicxml minuet.svg 2300
+python3 color-notes.py minuet.svg '#1C1B19' '#1F8BFF' '#F0479B' 21 1 playing.svg
+```
+
+The arguments of `color-notes.py` are the colors of the ink, the hits, and the misses, and the
+current position. Then replace the SVG in the variant of the `Score sheet` component. The player
+screen moves the sheet so that the current line is in the middle, and places the position marker on
+the current note. If the layout of the sheet changes, move them to match.
+
+## Keeping the design and the code in sync
+
+The iPad app doesn't exist yet. When it does, the design follows the code by name:
+
+- The token `color.X` is the color `X` of the iPad app, with the same value. The token `spacing.X`
+  is the spacing step `X` in the code.
+- A master component has the same name as its SwiftUI view in the code. Its variant axes match the
+  properties or the states that change how it looks.
+- The sample texts are the texts of the app.
+
+When you change a color, a component, or a screen in the code, change the design to match, and the
+other way round.

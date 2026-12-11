@@ -2,7 +2,8 @@
 
 This document describes the planned parts of Shadow Score and how the follower
 works. There is no code yet, so everything here is a plan. For the requirements,
-see [specs/README.md](specs/README.md).
+see [specs/README.md](specs/README.md). For the UI design, see
+[design/ShadowScore/README.md](design/ShadowScore/README.md).
 
 ## Overview
 
@@ -44,8 +45,9 @@ data:
 - `apps/ios/`: the iPad app.
 - `apps/android/`: the Android app, if it gets built.
 - `testdata/`: test scores and recorded practice sessions.
+- `design/`: the UI design, as a Brilliant project.
 
-None of these directories exist yet.
+Apart from `design/`, none of these directories exist yet.
 
 ## Follower engine
 

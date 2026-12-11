@@ -11,10 +11,10 @@ evenly in tempo the player plays.
 
 ## Not required
 
-### Metronome
+### Scoring against a set tempo
 
-The app doesn't have a metronome, and it doesn't score the player against the
-tempo written in the score.
+The app doesn't score the player against the tempo written in the score. For the
+metronome, see [Tempo](tempo.md).
 
 ## Free choices
 

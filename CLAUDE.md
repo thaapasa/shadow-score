@@ -9,6 +9,7 @@ the player. The project is in planning, and there is no app code yet.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the parts of the app, the planned
   repository layout, and how the follower works.
 - [specs/README.md](specs/README.md): the requirements.
+- [design/ShadowScore/README.md](design/ShadowScore/README.md): the UI design.
 
 ## Working on the project
 
@@ -43,3 +44,9 @@ the format.
   and any behavior that no requirement names, are yours to decide.
 - Each spec can end with an "Open questions" section. Ask the user before you
   implement anything that depends on an open question.
+
+## Design
+
+The UI design is a Brilliant project in `design/ShadowScore/`. See
+`design/ShadowScore/README.md` for its structure and for how it maps to the
+code. Code reviews skip `design/`.

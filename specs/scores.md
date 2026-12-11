@@ -15,12 +15,27 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
 - [ ] The app renders the score as sheet music with Verovio.
 - [ ] The app marks each note that the player plays as a hit or a miss. See
       [Follower](follower.md).
-- [ ] The score turns pages or scrolls as the player moves through it.
+- [ ] The app shows the score as one continuous column of lines, with no pages
+      to turn.
+- [ ] At least two lines of the score fit on the screen at a time. Three lines
+      fit when the score allows it.
+- [ ] The score scrolls on its own as the player moves through it. The line that
+      the player is on stays in the middle of the screen, so that the player
+      sees what came before and what comes next. At the start of the score, the
+      first line is at the top of the screen.
+- [ ] The score scrolls with the position that the [follower](follower.md)
+      gives, not with a timer.
+- [ ] A marker shows the place in the score where the follower thinks the player
+      is.
 
 ## Library
 
-- [ ] The app keeps the imported scores in a small library, and the player can
-      open a score from it.
+- [ ] The app keeps the imported scores in a small library.
+- [ ] The app opens to the library screen, which lists the imported scores with
+      their titles and composers.
+- [ ] To practice a score, the player taps it in the library. The app opens the
+      score in the player screen.
+- [ ] From the player screen, the player can go back to the library.
 
 ## Not required
 
@@ -37,7 +52,10 @@ optical music recognition.
 
 ## Free choices
 
-- Whether the score turns pages or scrolls, and how.
+- How the scrolling moves, such as how fast it eases to the next line.
+- The size of the notes, as long as the lines fit as the requirements say.
+- What else the library shows about each score, such as when the player last
+  practiced it and the hit rate, and the order of the scores.
 
 ## Technical notes
 

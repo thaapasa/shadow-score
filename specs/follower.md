@@ -13,6 +13,10 @@ see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
 - [ ] An extra note that the score doesn't have doesn't throw the follower off.
 - [ ] A played note shows as a hit or a miss without a delay that the player
       notices.
+- [ ] The hit and miss colors fade as the player moves on, so that the score
+      keeps the look of black notes on white. The last few notes show the full
+      color. Older notes keep a faint tint, so that the player can still tell a
+      hit from a miss.
 - [ ] The follower handles chords. A chord is one event in the score.
 - [ ] The follower handles both hands.
 
@@ -34,6 +38,8 @@ never moves on without the player.
 
 ## Free choices
 
+- How many notes keep the full color, how fast the color fades, and how strong
+  the faint tint is.
 - The matching method, such as an edit-distance alignment, online dynamic time
   warping, or a hidden Markov model.
 - The size of the window of recent notes that the follower uses to find the
