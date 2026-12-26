@@ -17,3 +17,28 @@ pull-policy = "if-not-present"
 resolution = "registry"
 
 [vm]
+
+# Gradle and npm write machine paths into these directories, so the sandbox
+# keeps its own copies on its disk, and the host keeps its own.
+[disk.cache.build-output]
+paths = [
+  ".gradle",
+  ".kotlin",
+  "build",
+  "engine/build",
+  "app/build",
+  "androidApp/build",
+  "testdata/tools/node_modules",
+]
+
+[disk.cache.gradle]
+paths = ["~/.gradle"]
+
+[disk.cache.npm]
+paths = ["~/.npm"]
+
+[disk.cache.android-sdk]
+paths = ["~/android-sdk"]
+
+[disk]
+size = "20 GB"
