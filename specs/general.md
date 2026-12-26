@@ -6,6 +6,9 @@ Shadow Score is a native tablet app for one player. It has no server, no user
 accounts, and no sharing between users.
 
 - [ ] The app runs on a Samsung Galaxy Tab A11+.
+- [ ] The app runs in landscape only.
+- [ ] The layout adapts to the size of the screen, so that the same screens fit
+      the Galaxy Tab A11+ and the iPad Pro 11".
 - [ ] The app takes its input only from a digital piano over MIDI. See
       [MIDI input](midi.md).
 - [ ] The app never waits for the player and never pushes the player along with
@@ -56,6 +59,13 @@ separate and much harder project.
 
 A bug gets fixed when someone finds it. The app doesn't need crash reporting,
 analytics, or code that guards against such bugs.
+
+### Other screens
+
+The app is for the owner's two tablets. Its layout adapts to the size of the
+screen, so it may work on other devices too, but agents don't check how it looks
+on other screen sizes or devices. The app has no portrait layout and no layouts
+for phones or small tablets.
 
 ### Speed
 

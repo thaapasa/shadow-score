@@ -9,7 +9,7 @@ canvas:
         14f6068719caf7f6 t("Minuet in G",Source Serif 4,24,r,align(l),lh(1.25)) mref(14f6068719caf7f6) p(0,0) s(fill,hug:30) ext(320,) f[(065b9ae29f3c7225,tok(color.text.primary,#393733))] $typography.score.title "Title"
         dfa1f36aea682f2a t("Christian Petzold",Inter:$font.family,14:$font.size.sm,m,align(l),lh(auto,1.21)) mref(dfa1f36aea682f2a) p(0,34) s(fill,hug:17) ext(320,) f[(48569d54854e8839,tok(color.text.secondary,#46443F))] "Composer"
       7b8b0e60da036066 t("G major · 3/4 · 32 bars",Inter:$font.family,14:$font.size.sm,r,align(l),lh(auto,1.21)) mref(7b8b0e60da036066) p(16,83) s(fill,hug:17) ext(320,) f[(996e03ae597c711a,tok(color.text.secondary,#46443F))] "Details"
-      073b48c025488c48 v(nodes[(0,0,2,st),(1,320,2,st)],edges[(0,0,1,0,0,0,0)]) mref(073b48c025488c48) p(16,116) s(320,4) obb(16,120,336,120,336,116,16,116) st[(e72a65fc5364597a,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] "Divider"
+      073b48c025488c48 v(nodes[(0,0,2,st),(1,320,2,st)],edges[(0,0,1,0,0,0,0)]) mref(073b48c025488c48) p(16,116) s(fill,4) ext(320,) st[(e72a65fc5364597a,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] "Divider"
       1b1dcc586eec5839 al(h,x(sb),y(c),pad(0:$spacing.none)) mref(1b1dcc586eec5839) p(16,136) s(fill,hug:25) ext(320,) f[] "Footer"
         0a05c7a652138825 t("Played yesterday",Inter:$font.family,14:$font.size.sm,m,align(l),lh(auto,1.21)) mref(0a05c7a652138825) p(0,4) s(hug:114.63,hug:17) f[(c2371ebcc3c15fd4,tok(color.text.secondary,#46443F))] "Last played"
         f88ce8cc67c1f3ff al(h,y(c),g(4:$spacing.xs),pad(4:$spacing.xs,8:$spacing.sm,4:$spacing.xs,8:$spacing.sm)) mref(f88ce8cc67c1f3ff) p(250.07,0) s(hug:69.93,hug:25) f[(54eb87e83a2a648b,tok(color.hit.container,#F2F6F3))] rd(9999:$radius.full) "Hits"
@@ -21,7 +21,7 @@ canvas:
         13a68e1273fb942d t("Minuet in G",Source Serif 4,24,r,align(l),lh(1.25)) mref(14f6068719caf7f6) p(0,0) s(fill,hug:30) ext(320,) f[(93eb451be15b03cf,tok(color.text.primary,#393733))] $typography.score.title "Title"
         2aecf7ad224f9ad6 t("Christian Petzold",Inter:$font.family,14:$font.size.sm,m,align(l),lh(auto,1.21)) mref(dfa1f36aea682f2a) p(0,34) s(fill,hug:17) ext(320,) f[(b72625662a0a1423,tok(color.text.secondary,#46443F))] "Composer"
       6a426f328968c70b t("G major · 3/4 · 32 bars",Inter:$font.family,14:$font.size.sm,r,align(l),lh(auto,1.21)) mref(7b8b0e60da036066) p(16,83) s(fill,hug:17) ext(320,) f[(2243ab064d593cae,tok(color.text.secondary,#46443F))] "Details"
-      5e018b31eed7e9b7 v(nodes[(0,0,2,st),(1,320,2,st)],edges[(0,0,1,0,0,0,0)]) mref(073b48c025488c48) p(16,116) s(320,4) obb(16,120,336,120,336,116,16,116) st[(a707b45d45f8c076,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] "Divider"
+      5e018b31eed7e9b7 v(nodes[(0,0,2,st),(1,320,2,st)],edges[(0,0,1,0,0,0,0)]) mref(073b48c025488c48) p(16,116) s(fill,4) ext(320,) st[(a707b45d45f8c076,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] "Divider"
       d4ab6f44266b9eaf al(h,x(sb),y(c),pad(0:$spacing.none)) mref(1b1dcc586eec5839) p(16,136) s(fill,hug:25) ext(320,) f[] "Footer"
         5970aeebf4106d2f t("Not played yet",Inter:$font.family,14:$font.size.sm,m,align(l),lh(auto,1.21)) mref(0a05c7a652138825) p(0,4) s(hug:96.63,hug:17) f[(5d12e9e8f3fa7213,tok(color.text.secondary,#46443F))] "Last played"
         e665556ae23ecb65 al(h,y(c),g(4:$spacing.xs),pad(4:$spacing.xs,8:$spacing.sm,4:$spacing.xs,8:$spacing.sm)) mref(f88ce8cc67c1f3ff) p(273.55,0) s(hug:46.45,hug:25) f[(0c4faf6f4f5c39b3,tok(color.primary.container,#F4F5F7))] rd(9999:$radius.full) "New"
@@ -36,7 +36,7 @@ canvas:
           vr(r3) f[(d1d583daf4582f08,tok(color.miss,#DC4A3D))]
           vr(r4) f[(d1d583daf4582f08,tok(color.miss,#DC4A3D))]
         4533764e8c7eddd9 t("The app can't read this file. Your other scores still work.",Inter:$font.family,14:$font.size.sm,r,align(l),lh(auto,1.21)) mref(4533764e8c7eddd9) p(26,0) s(fill,hug:34) ext(294,) f[(c7ced18de952ca40,tok(color.text.primary,#393733))] "Message"
-      4dbde5ba435dda6c v(nodes[(0,0,2,st),(1,320,2,st)],edges[(0,0,1,0,0,0,0)]) mref(073b48c025488c48) p(16,133) s(320,4) obb(16,137,336,137,336,133,16,133) st[(d97e521176ff03b7,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] "Divider"
+      4dbde5ba435dda6c v(nodes[(0,0,2,st),(1,320,2,st)],edges[(0,0,1,0,0,0,0)]) mref(073b48c025488c48) p(16,133) s(fill,4) ext(320,) st[(d97e521176ff03b7,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] "Divider"
       86e798c4583dcb42 al(h,x(e),y(c),g(8:$spacing.sm),pad(0:$spacing.none)) mref(1b1dcc586eec5839) p(16,153) s(fill,hug:17) ext(320,) f[] "Footer"
         31ada2084ce7cf46 t("Remove",Inter:$font.family,14:$font.size.sm,sb,align(l),lh(auto,1.21)) mref(0a05c7a652138825) p(265.66,0) s(hug:54.34,hug:17) f[(2568fd52d2d832a1,tok(color.miss,#DC4A3D))] "Remove"
 bp:end

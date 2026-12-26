@@ -36,15 +36,33 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 
     The second row shows the same four states in the cards style. Each line of the score sits on
     a white card on a cool gray page, and the card of the current line has an amber edge. The top
-    bar floats over the score. The score scrolls so that the current line and the next line show
+    bar is the same full-width bar as in the plain style, and the cards scroll under it. The score scrolls so that the current line and the next line show
     in full, and the line before them shows as far as the space allows.
 - `Assets/`: the images that the canvases use.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it.
 
-The screens are 1194 × 834, the size of the iPad Pro 11" in landscape. The app
-starts on the Samsung Galaxy Tab A11+, which has a 16:10 screen. In landscape,
-that screen is wider and shorter than the iPad's, so the screens need resizing.
+## Screen sizes
+
+The app runs in landscape only, on two tablets. Each screen canvas shows both:
+
+- The first rows are the iPad Pro 11", at 1194 × 834.
+- The rows below, named `· Galaxy Tab`, are the Samsung Galaxy Tab A11+, at
+  1280 × 800. That size assumes 1.5 pixels per dp on its 1920 × 1200 screen. If
+  the tablet uses another density, the size changes, but the 16:10 shape stays.
+
+The Galaxy Tab frames are instances of the same masters, resized. The masters
+show how the layout adapts:
+
+- The top bar and the library header stretch to the width of the screen. The
+  score cards in the library share the width of each row.
+- The score view takes the height that the top bar leaves.
+- The sheet and the position marker stay centered, and keep their distance from
+  the bottom of the score view, so that the current line and the next line
+  still show in full. The line before shows less on the Galaxy Tab, because its
+  screen is shorter.
+- The sample sheet keeps the width it was rendered at, so it has wider margins
+  on the Galaxy Tab.
 
 ## Images
 
