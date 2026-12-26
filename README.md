@@ -81,7 +81,8 @@ Shadow Score opens MusicXML files. To get one:
 
 1. Download the score as MusicXML from a site such as
    [MuseScore](https://musescore.com) or [OpenScore](https://openscore.cc).
-2. Open the file in Shadow Score through the share sheet or the Files app.
+2. Open the file with Shadow Score from the browser or the file manager, or pick
+   it in Shadow Score. On the iPad, use the share sheet or the Files app.
 
 The app doesn't log in to MuseScore or download from it:
 
@@ -137,12 +138,14 @@ recording in the test suite. See [ARCHITECTURE.md](ARCHITECTURE.md#testing).
 The code is written by Claude, so the slow part is testing at the piano and the
 rounds of feedback.
 
-1. **MVP.** Open MusicXML, render it with Verovio, connect MIDI, and add a basic
-   follower that colors hits and misses. Tap a note to see it on the keyboard
-   with the key signature hint. Record each session as MIDI.
-   - Coding: 1–2 sessions.
-   - Testing: an evening of setup (Android Studio, installing the app, and
-     connecting the piano), and an evening of playing.
+1. **MVP**, in two rounds. Each round takes a session of coding.
+   1. Set up the project. Open a MusicXML or MXL file, render it with Verovio,
+      connect the piano over USB MIDI, and add a basic follower that colors hits
+      and misses. Testing: an evening of setup (Android Studio, installing the
+      app, and connecting the piano) and playing.
+   2. Connect the piano over Bluetooth MIDI. Tap a note to see it on the
+      keyboard with the key signature hint. Record each session as MIDI, and
+      share the recording. Testing: an evening of playing.
 2. **Follower robustness.** Jumps and restarts, chords, both hands, repeats,
    D.S. and coda, and passages that look alike.
    - Coding: several short rounds.

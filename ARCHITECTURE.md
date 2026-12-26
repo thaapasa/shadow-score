@@ -23,7 +23,7 @@ shell, a score view, and a follower engine:
 │  Android code                                    │
 │  • MIDI connection (android.media.midi,          │
 │    USB and Bluetooth)                            │
-│  • File import (share sheet and file picker)     │
+│  • File import (open with, file picker)          │
 │                                                  │
 │  ┌──────────────────────┐  ┌───────────────────┐ │
 │  │ Score view           │  │ Follower engine   │ │

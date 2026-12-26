@@ -15,10 +15,33 @@ Tapping a note in the score to see what it is and where it is on the keyboard.
       their own, both in its list of notes and on the keyboard.
 - [ ] The keyboard also marks the other piano keys that the key signature
       changes, so that the player learns which piano keys belong to the key.
-- [ ] The note names follow the language of the app:
-  - In English: C, D, E, F, G, A, and B, with ♯ and ♭, such as F♯ and B♭.
+- [ ] The note names follow the language of the app, and show the octave in the
+      way that is usual in that language:
+  - In English: C, D, E, F, G, A, and B, with ♯ and ♭, such as F♯ and B♭. The
+    octave is a number that goes up by one at each C, so middle C is C4 and the
+    F♯ above it is F♯4.
   - In Finnish: C, D, E, F, G, A, and H. A sharp adds the ending -is and a flat
-    the ending -es, such as Fis for F♯ and Es for E♭. B♭ is B, and A♭ is As.
+    the ending -es, such as Fis for F♯ and Es for E♭. B♭ is B, and A♭ is As. The
+    octave follows the Finnish octave names. The letter is a capital in the low
+    octaves and a small letter from the small octave up, and the higher octaves
+    add a number after the letter:
+
+    | Octave                 | English | Finnish |
+    | ---------------------- | ------- | ------- |
+    | subkontraoktaavi       | A0      | A₂      |
+    | kontraoktaavi          | C1      | C₁      |
+    | suuri oktaavi          | C2      | C       |
+    | pieni oktaavi          | C3      | c       |
+    | yksiviivainen oktaavi  | C4      | c¹      |
+    | kaksiviivainen oktaavi | C5      | c²      |
+    | kolmiviivainen oktaavi | C6      | c³      |
+    | neliviivainen oktaavi  | C7      | c⁴      |
+    | viisiviivainen oktaavi | C8      | c⁵      |
+
+    So middle C is c¹, and the F♯ above it is fis¹.
+
+- [ ] The inspector names the octave of the note, such as "yksiviivainen
+      oktaavi" in Finnish.
 - [ ] The inspector names the key signature and what it changes. For example:
       "Key signature: 1 sharp. Every F is played as F♯."
 
@@ -33,8 +56,3 @@ Tapping a note in the score to see what it is and where it is on the keyboard.
 - MusicXML stores the pitch that the player plays (the step and the alteration)
   and whether the score prints an accidental. The app computes the hint from
   these two.
-
-## Open questions
-
-- How should the Finnish note names show the octave: with numbers, such as Fis4,
-  or with the Finnish octave names, such as fis¹ for the one-line octave?

@@ -5,8 +5,14 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
 
 ## Importing
 
-- [ ] The player can open a MusicXML file in the app from the share sheet or the
-      Files app.
+- [ ] The player can open a MusicXML file in the app. Each platform uses its own
+      ways to open a file:
+  - On Android, the player opens the file with the app from another app, such as
+    the browser or the file manager, or picks it in the system file picker.
+  - On the iPad, the player opens the file from the share sheet or the Files
+    app.
+- [ ] The player can open compressed MusicXML files (MXL), which is the format
+      that score sites often download.
 - [ ] If the app can't read a file, it tells the player, and the other scores
       keep working.
 
@@ -67,4 +73,3 @@ optical music recognition.
 ## Open questions
 
 - Should the app open MuseScore files (MSCZ) as well as MusicXML?
-- Should the app open compressed MusicXML files (MXL)?

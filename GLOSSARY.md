@@ -44,14 +44,16 @@ musical terms, and the second part the parts of the app.
 - **Line**: see _system_. On a staff, a line is also one of its five lines, as
   opposed to the spaces between them.
 - **Measure**: see _bar_.
-- **Middle C**: the C near the middle of the keyboard, C4 in the note names that
-  the app uses.
+- **Middle C**: the C near the middle of the keyboard. It's C4 in the English
+  note names, and c¹ in the Finnish ones.
 - **Natural** (♮): cancels a sharp or a flat, so that the white key is played.
 - **Note name**: the letter of a note and its octave number, such as A3 or F♯4.
   The octave number goes up by one at each C, so B3 is followed by C4. In
   Finnish and German, the note B is called H, and B♭ is called B. A sharp adds
-  the ending -is and a flat the ending -es, so F♯ is Fis and E♭ is Es. The app
-  uses the names of the language that the player picks.
+  the ending -is and a flat the ending -es, so F♯ is Fis and E♭ is Es. Finnish
+  shows the octave with the Helmholtz style instead of a number, such as fis¹
+  for F♯4. The app uses the names of the language that the player picks. See
+  [Note inspector](specs/note-inspector.md).
 - **Note head**: the oval part of a note. Its place on the staff tells the
   pitch.
 - **Octave**: the distance from one note to the next note of the same name, such
