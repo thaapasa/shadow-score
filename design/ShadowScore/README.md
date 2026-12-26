@@ -48,8 +48,8 @@ The app runs in landscape only, on two tablets. Each screen canvas shows both:
 
 - The first rows are the iPad Pro 11", at 1194 × 834.
 - The rows below, named `· Galaxy Tab`, are the Samsung Galaxy Tab A11+, at
-  1280 × 800. That size assumes 1.5 pixels per dp on its 1920 × 1200 screen. If
-  the tablet uses another density, the size changes, but the 16:10 shape stays.
+  1280 × 800 dp. Its screen is 1920 × 1200 pixels, and the owner's tablet reports
+  a density of 240 dpi, which is 1.5 pixels per dp.
 
 The Galaxy Tab frames are instances of the same masters, resized. The masters
 show how the layout adapts:
