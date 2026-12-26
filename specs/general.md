@@ -5,7 +5,7 @@ The requirements and the decisions that apply to the whole app.
 Shadow Score is a native tablet app for one player. It has no server, no user
 accounts, and no sharing between users.
 
-- [ ] The app runs on a Samsung Galaxy Tab A11+.
+- [x] The app runs on a Samsung Galaxy Tab A11+.
 - [x] The app runs in landscape only.
 - [ ] The layout adapts to the size of the screen, so that the same screens fit
       the Galaxy Tab A11+ and the iPad Pro 11".

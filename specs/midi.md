@@ -6,7 +6,7 @@ Connecting the digital piano. MIDI is the only input of the app.
 - [ ] The app connects to a digital piano over Bluetooth MIDI.
 - [x] The app receives the notes that the player plays, with their timing, and
       passes them to the [follower](follower.md).
-- [ ] The app works with the owner's digital piano, which already works over
+- [x] The app works with the owner's digital piano, which already works over
       MIDI with Simply Piano.
 
 ## Not required
