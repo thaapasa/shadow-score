@@ -1,0 +1,135 @@
+package app.shadowscore
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.dp
+import app.shadowscore.library.ImportedFile
+import app.shadowscore.library.LibraryScreen
+import app.shadowscore.library.ScoreFileException
+import app.shadowscore.library.ScoreLibrary
+import app.shadowscore.midi.Piano
+import app.shadowscore.player.PlayerScreen
+import app.shadowscore.resources.Res
+import app.shadowscore.resources.cant_read_named_file
+import app.shadowscore.theme.Colors
+import app.shadowscore.theme.Spacing
+import app.shadowscore.theme.Type
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+
+/** What the platform gives the app. */
+class AppServices(
+    val library: ScoreLibrary,
+    val piano: Piano,
+    /** Whether to offer tools for testing, such as the debug keyboard. */
+    val debugTools: Boolean,
+)
+
+private sealed interface Screen {
+    data object Library : Screen
+    data class Player(val scoreId: String) : Screen
+}
+
+/**
+ * The app: the library screen and the player screen.
+ *
+ * @param openedFiles the score files that the player opens with the app from other apps.
+ */
+@Composable
+fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
+    val library = services.library
+    val scope = rememberCoroutineScope()
+    var screen by remember { mutableStateOf<Screen>(Screen.Library) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    val entries by library.entries.collectAsState()
+    val pianoStatus by services.piano.status.collectAsState()
+
+    fun importAndOpen(file: ImportedFile) {
+        scope.launch {
+            try {
+                val score = library.import(file)
+                screen = Screen.Player(score.id)
+            } catch (_: ScoreFileException) {
+                notice = getString(Res.string.cant_read_named_file, file.name)
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) { library.load() }
+    LaunchedEffect(openedFiles) { openedFiles.collect(::importAndOpen) }
+    val pickFile = rememberScoreFilePicker(onPicked = ::importAndOpen)
+
+    Box(Modifier.fillMaxSize()) {
+        when (val current = screen) {
+            Screen.Library -> LibraryScreen(
+                entries = entries,
+                pianoStatus = pianoStatus,
+                onImport = pickFile,
+                onOpen = { screen = Screen.Player(it.id) },
+                onRemove = { scope.launch { library.remove(it.id) } },
+            )
+            is Screen.Player -> {
+                val entry = entries.firstOrNull { it.id == current.scoreId }
+                if (entry != null) {
+                    PlatformBackHandler { screen = Screen.Library }
+                    PlayerScreen(
+                        entry = entry,
+                        loadScore = { library.read(entry.id) },
+                        piano = services.piano,
+                        debugTools = services.debugTools,
+                        onBack = { screen = Screen.Library },
+                    )
+                }
+            }
+        }
+        notice?.let { text ->
+            Notice(text, Modifier.align(Alignment.BottomCenter))
+            LaunchedEffect(text) {
+                delay(6_000)
+                notice = null
+            }
+        }
+    }
+}
+
+/** A short message at the bottom of the screen, such as when the app can't read a file. */
+@Composable
+private fun Notice(text: String, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(12.dp)
+    BasicText(
+        text,
+        style = Type.body.copy(color = Colors.onPrimary),
+        modifier = modifier
+            .padding(Spacing.xxl)
+            .shadow(8.dp, shape)
+            .clip(shape)
+            .background(Colors.primary)
+            .padding(horizontal = Spacing.xl, vertical = Spacing.lg),
+    )
+}
+
+/** Returns a function that lets the player pick a score file in the platform's file picker. */
+@Composable
+expect fun rememberScoreFilePicker(onPicked: (ImportedFile) -> Unit): () -> Unit
+
+/** Calls [onBack] when the player uses the platform's back gesture or button. */
+@Composable
+expect fun PlatformBackHandler(onBack: () -> Unit)

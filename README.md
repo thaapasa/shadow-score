@@ -26,8 +26,9 @@ both the sheet music and your hit rate.
 
 ## Status
 
-The project is in planning. There is no code yet. See [Roadmap](#roadmap) for
-the phases.
+The first round of the MVP is built: the app opens MusicXML files, shows them
+with Verovio, connects to the piano over USB MIDI, and marks hits and misses.
+See [Roadmap](#roadmap) for the phases.
 
 ## Platform
 
@@ -97,41 +98,74 @@ Nobody can download the "official" scores.
 
 ## Development
 
-Install [mise](https://mise.jdx.dev), then install the project tools:
+Install [mise](https://mise.jdx.dev), then install the project tools, which
+include Java:
 
 ```sh
 mise install
 ```
 
-To format the docs and the config files, run `mise run format`. To run the same
-checks as the continuous integration (CI) workflow, run `mise run lint`.
+The tasks:
 
-The rest of this section is about the app, which doesn't exist yet.
+- `mise run test`: run the engine tests and the app tests on the Java virtual
+  machine (JVM).
+- `mise run build`: build the debug app.
+- `mise run format`: format the docs, the config files, and the web code with
+  Prettier.
+- `mise run lint`: run the same checks as the continuous integration (CI)
+  workflow: the format check and the tests.
+- `mise run testdata`: write the follower events of the test scores again. See
+  [Test scores](#test-scores).
+
+### Project layout
+
+- `engine/`: the follower engine. It's common Kotlin code with no platform or UI
+  code, and its tests run on the JVM.
+- `app/`: the shared app. The screens are in `commonMain`, the Android code is
+  in `androidMain`, and the score view page is in `commonMain/web`.
+- `androidApp/`: the Android app, with the activity and the manifest. Its build
+  downloads Verovio from npm and bundles it with the score view page.
+- `testdata/`: the test scores.
 
 ### Android builds
 
-To build the app and install it on the tablet, you need Android Studio or the
-Android SDK on your computer. A debug build doesn't need a Google developer
-account. To install a build:
+To build the app, you need the Android SDK. Android Studio installs it. To build
+from the command line, set `ANDROID_HOME`, or put `sdk.dir` in
+`local.properties`. A debug build doesn't need a Google developer account.
+
+To install a build on the tablet:
 
 1. On the tablet, turn on the developer options and USB debugging.
 2. Connect the tablet to the computer with a USB cable, or pair it for wireless
    debugging.
-3. Run the app from Android Studio, or run `./gradlew installDebug`.
+3. Run the `androidApp` configuration in Android Studio, or run
+   `./gradlew :androidApp:installDebug`.
 
 The tablet has one USB-C port. While the piano is connected over USB, you can't
-connect the computer or charge the tablet without a USB-C hub.
+connect the computer or charge the tablet without a USB-C hub. Wireless
+debugging avoids the problem.
 
-The sandbox that Claude works in runs on ARM Linux. Google doesn't ship all the
-Android build tools for ARM Linux, so a full app build may not work there. The
-engine tests run there.
+The emulator has no MIDI input. To play notes without a piano, use the debug
+keyboard: in a debug build, tap the keyboard button in the top bar of the player
+screen. **Play next** plays the notes that the follower expects next, and the
+keys play single notes.
+
+The sandbox that Claude works in runs on ARM Linux. The tests and the debug
+build work there, but the emulator doesn't.
+
+### Test scores
+
+The engine tests read the follower events of the scores in `testdata/`. The
+events come from Verovio, through the same code that the score view uses, so
+that the tests match the app. After you add a score or update Verovio, add the
+score to the `testdata` task in `mise.toml`, and run `mise run testdata`.
 
 ### Testing with recordings
 
-The app records every practice session as a MIDI file from the first version on.
-When the follower gets lost, for example in bar 34, the recording of that
-session becomes a test: fix the follower against the recording, and keep the
-recording in the test suite. See [ARCHITECTURE.md](ARCHITECTURE.md#testing).
+The app will record every practice session as a MIDI file. When the follower
+gets lost, for example in bar 34, the recording of that session becomes a test:
+fix the follower against the recording, and keep the recording in the test
+suite. See [ARCHITECTURE.md](ARCHITECTURE.md#testing).
 
 ## Roadmap
 
@@ -171,7 +205,7 @@ weeks of testing in the evenings.
    and play a few notes over USB and then over Bluetooth.
 3. Download a first test piece as MusicXML: a simple piece that the owner knows
    well.
-4. Build the phase 1 MVP.
+4. Test round 1 of the MVP at the piano.
 
 ## Out of scope
 

@@ -5,3 +5,11 @@
 .idea
 
 .claude/*.local.json
+
+node_modules/
+
+# Gradle and Android
+.gradle/
+.kotlin/
+build/
+local.properties

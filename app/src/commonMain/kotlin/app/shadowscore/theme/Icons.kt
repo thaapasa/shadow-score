@@ -1,0 +1,106 @@
+package app.shadowscore.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+/** The line icons of the app, drawn on a 24 × 24 grid like the Phosphor icons of the design. */
+object Icons {
+    val back: ImageVector by lazy {
+        icon("Back") {
+            moveTo(15f, 5f)
+            lineTo(8f, 12f)
+            lineTo(15f, 19f)
+        }
+    }
+
+    val pianoKeys: ImageVector by lazy {
+        icon("PianoKeys") {
+            moveTo(4f, 3.5f)
+            lineTo(20f, 3.5f)
+            lineTo(20f, 20.5f)
+            lineTo(4f, 20.5f)
+            close()
+            moveTo(9.5f, 3.5f)
+            lineTo(9.5f, 20.5f)
+            moveTo(14.5f, 3.5f)
+            lineTo(14.5f, 20.5f)
+            moveTo(7.5f, 3.5f)
+            lineTo(7.5f, 12f)
+            lineTo(11.5f, 12f)
+            lineTo(11.5f, 3.5f)
+            moveTo(12.5f, 3.5f)
+            lineTo(12.5f, 12f)
+            lineTo(16.5f, 12f)
+            lineTo(16.5f, 3.5f)
+        }
+    }
+
+    val importFile: ImageVector by lazy {
+        icon("ImportFile") {
+            moveTo(14f, 3f)
+            lineTo(6f, 3f)
+            lineTo(6f, 21f)
+            lineTo(18f, 21f)
+            lineTo(18f, 7f)
+            close()
+            moveTo(14f, 3f)
+            lineTo(14f, 7f)
+            lineTo(18f, 7f)
+            moveTo(12f, 10f)
+            lineTo(12f, 17f)
+            moveTo(9f, 14f)
+            lineTo(12f, 17f)
+            lineTo(15f, 14f)
+        }
+    }
+
+    val warning: ImageVector by lazy {
+        icon("Warning") {
+            moveTo(12f, 3.5f)
+            lineTo(21.5f, 20f)
+            lineTo(2.5f, 20f)
+            close()
+            moveTo(12f, 10f)
+            lineTo(12f, 14f)
+            moveTo(12f, 17f)
+            lineTo(12f, 17.2f)
+        }
+    }
+
+    /** A small keyboard, for the debug keyboard that plays notes without a piano. */
+    val keyboard: ImageVector by lazy {
+        icon("Keyboard") {
+            moveTo(2.5f, 6f)
+            lineTo(21.5f, 6f)
+            lineTo(21.5f, 18f)
+            lineTo(2.5f, 18f)
+            close()
+            moveTo(6f, 10f)
+            lineTo(6.2f, 10f)
+            moveTo(10f, 10f)
+            lineTo(10.2f, 10f)
+            moveTo(14f, 10f)
+            lineTo(14.2f, 10f)
+            moveTo(18f, 10f)
+            lineTo(18.2f, 10f)
+            moveTo(7f, 14f)
+            lineTo(17f, 14f)
+        }
+    }
+
+    private fun icon(name: String, block: PathBuilder.() -> Unit): ImageVector =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.6f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathBuilder = block,
+        ).build()
+}

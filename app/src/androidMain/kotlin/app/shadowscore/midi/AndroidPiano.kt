@@ -1,0 +1,128 @@
+package app.shadowscore.midi
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.midi.MidiDevice
+import android.media.midi.MidiDeviceInfo
+import android.media.midi.MidiManager
+import android.media.midi.MidiOutputPort
+import android.media.midi.MidiReceiver
+import android.os.Handler
+import android.os.Looper
+import app.shadowscore.engine.PlayedNote
+import app.shadowscore.engine.midi.MidiParser
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * The digital piano over USB MIDI, with `android.media.midi`.
+ *
+ * The app connects to the first USB MIDI device that sends MIDI, and to the next one when that
+ * device goes away.
+ */
+class AndroidPiano(context: Context) : Piano {
+    private val manager = if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_MIDI)) {
+        context.getSystemService(MidiManager::class.java)
+    } else {
+        null
+    }
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val mutableStatus = MutableStateFlow<PianoStatus>(PianoStatus.NotConnected)
+    override val status: StateFlow<PianoStatus> = mutableStatus.asStateFlow()
+
+    private val mutableNotes = MutableSharedFlow<PlayedNote>(
+        extraBufferCapacity = 256,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+    override val notes: Flow<PlayedNote> = mutableNotes.asSharedFlow()
+
+    private var device: MidiDevice? = null
+    private var port: MidiOutputPort? = null
+    private var deviceInfo: MidiDeviceInfo? = null
+
+    private val callback = object : MidiManager.DeviceCallback() {
+        override fun onDeviceAdded(info: MidiDeviceInfo) {
+            if (deviceInfo == null) connect(info)
+        }
+
+        override fun onDeviceRemoved(info: MidiDeviceInfo) {
+            if (info.id == deviceInfo?.id) {
+                disconnect()
+                connectFirst()
+            }
+        }
+    }
+
+    /** Starts to listen for the piano. */
+    fun start() {
+        val manager = manager ?: return
+        manager.registerDeviceCallback(MidiManager.TRANSPORT_MIDI_BYTE_STREAM, { handler.post(it) }, callback)
+        connectFirst()
+    }
+
+    fun stop() {
+        manager?.unregisterDeviceCallback(callback)
+        disconnect()
+    }
+
+    private fun connectFirst() {
+        val manager = manager ?: return
+        manager.getDevicesForTransport(MidiManager.TRANSPORT_MIDI_BYTE_STREAM)
+            .firstOrNull(::isPiano)
+            ?.let(::connect)
+    }
+
+    /** A piano is a USB device with an output port, which is where its notes come out. */
+    private fun isPiano(info: MidiDeviceInfo) = info.type == MidiDeviceInfo.TYPE_USB && info.outputPortCount > 0
+
+    private fun connect(info: MidiDeviceInfo) {
+        val manager = manager ?: return
+        if (!isPiano(info)) return
+        deviceInfo = info
+        manager.openDevice(info, { opened ->
+            if (opened == null || deviceInfo?.id != info.id) {
+                opened?.close()
+                if (deviceInfo?.id == info.id) deviceInfo = null
+                return@openDevice
+            }
+            val outputPort = info.ports.first { it.type == MidiDeviceInfo.PortInfo.TYPE_OUTPUT }.portNumber
+            val openedPort = opened.openOutputPort(outputPort)
+            device = opened
+            port = openedPort
+            openedPort?.connect(Receiver())
+            mutableStatus.value = PianoStatus.Connected(deviceName(info))
+        }, handler)
+    }
+
+    private fun disconnect() {
+        port?.close()
+        device?.close()
+        port = null
+        device = null
+        deviceInfo = null
+        mutableStatus.value = PianoStatus.NotConnected
+    }
+
+    private fun deviceName(info: MidiDeviceInfo): String =
+        info.properties.getString(MidiDeviceInfo.PROPERTY_NAME)
+            ?: info.properties.getString(MidiDeviceInfo.PROPERTY_PRODUCT)
+            ?: "MIDI"
+
+    /** Reads the bytes from the piano. Android calls it on a MIDI thread. */
+    private inner class Receiver : MidiReceiver() {
+        private val parser = MidiParser()
+
+        override fun onSend(data: ByteArray, offset: Int, count: Int, timestamp: Long) {
+            val millis = timestamp / 1_000_000
+            for (note in parser.parse(data, offset, count)) {
+                mutableNotes.tryEmit(PlayedNote(note.pitch, millis))
+            }
+        }
+    }
+}

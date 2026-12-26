@@ -11,37 +11,37 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
     the browser or the file manager, or picks it in the system file picker.
   - On the iPad, the player opens the file from the share sheet or the Files
     app.
-- [ ] The player can open compressed MusicXML files (MXL), which is the format
+- [x] The player can open compressed MusicXML files (MXL), which is the format
       that score sites often download.
-- [ ] If the app can't read a file, it tells the player, and the other scores
+- [x] If the app can't read a file, it tells the player, and the other scores
       keep working.
 
 ## Showing the score
 
-- [ ] The app renders the score as sheet music with Verovio.
-- [ ] The app marks each note that the player plays as a hit or a miss. See
+- [x] The app renders the score as sheet music with Verovio.
+- [x] The app marks each note that the player plays as a hit or a miss. See
       [Follower](follower.md).
-- [ ] The app shows the score as one continuous column of lines, with no pages
+- [x] The app shows the score as one continuous column of lines, with no pages
       to turn.
-- [ ] At least two lines of the score fit on the screen at a time. Three lines
+- [x] At least two lines of the score fit on the screen at a time. Three lines
       fit when the score allows it.
-- [ ] The score scrolls on its own as the player moves through it. The line that
+- [x] The score scrolls on its own as the player moves through it. The line that
       the player is on and the line after it always show in full. The line
       before shows as far as the space allows. At the start of the score, the
       first line is at the top of the screen.
-- [ ] The score scrolls with the position that the [follower](follower.md)
+- [x] The score scrolls with the position that the [follower](follower.md)
       gives, not with a timer.
-- [ ] A marker shows the place in the score where the follower thinks the player
+- [x] A marker shows the place in the score where the follower thinks the player
       is.
 
 ## Library
 
-- [ ] The app keeps the imported scores in a small library.
-- [ ] The app opens to the library screen, which lists the imported scores with
+- [x] The app keeps the imported scores in a small library.
+- [x] The app opens to the library screen, which lists the imported scores with
       their titles and composers.
-- [ ] To practice a score, the player taps it in the library. The app opens the
+- [x] To practice a score, the player taps it in the library. The app opens the
       score in the player screen.
-- [ ] From the player screen, the player can go back to the library.
+- [x] From the player screen, the player can go back to the library.
 
 ## Not required
 

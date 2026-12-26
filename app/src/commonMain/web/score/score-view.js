@@ -1,0 +1,330 @@
+// The score view: renders a MusicXML score with Verovio as one column of line
+// cards, colors the notes that the follower decides on, shows the position
+// marker, and scrolls with the position.
+//
+// The app talks to the page through the ScoreView object, and the page answers
+// with JSON messages through the bridge that the app adds:
+//
+// - { type: "ready" } when Verovio has started.
+// - { type: "loaded", events, bars } when a score is rendered. The events are
+//   the ones that scoreEvents() returns, with the line index of each event.
+// - { type: "error", message } when Verovio can't render the score.
+// - { type: "tapLine", event } when the player taps a line. The event is the
+//   index of the first event of that line.
+"use strict";
+
+const ScoreView = (() => {
+  const colors = { ink: "#1d2440", hit: "#1f8bff", miss: "#f0479b" };
+  // The last FULL marked notes show the full color. The colors of the FADE
+  // notes before them fade to a faint tint, which older notes keep.
+  const FULL = 8;
+  const FADE = 16;
+  const TINT = 0.35;
+  const CARD_GAP = 16;
+  const CARD_PADDING = 20;
+  // The score is sized so that about this many lines fit on the screen.
+  const LINES_ON_SCREEN = 3.1;
+
+  let toolkit = null;
+  let score = null;
+  let events = [];
+  let eventLines = [];
+  let lines = [];
+  let marks = [];
+  let position = 0;
+  let renderedWidth = 0;
+
+  const sheet = document.getElementById("sheet");
+  const cards = document.getElementById("cards");
+  const music = document.getElementById("music");
+  const marker = document.getElementById("marker");
+
+  function post(message) {
+    const text = JSON.stringify(message);
+    if (window.ShadowBridge) window.ShadowBridge.post(text);
+    else if (
+      window.webkit &&
+      window.webkit.messageHandlers &&
+      window.webkit.messageHandlers.shadowBridge
+    )
+      window.webkit.messageHandlers.shadowBridge.postMessage(text);
+    else console.log(text);
+  }
+
+  function start() {
+    toolkit = new verovio.toolkit();
+    post({ type: "ready" });
+  }
+
+  function load(musicXml) {
+    score = musicXml;
+    marks = [];
+    position = 0;
+    try {
+      render();
+      const bars = music.querySelectorAll("g.measure").length;
+      post({
+        type: "loaded",
+        bars,
+        events: events.map((event, index) => ({
+          ...event,
+          line: eventLines[index],
+        })),
+      });
+    } catch (error) {
+      post({
+        type: "error",
+        message: String((error && error.message) || error),
+      });
+    }
+  }
+
+  function render() {
+    const width = document.documentElement.clientWidth;
+    const musicWidth = width - 32;
+    renderAt(40, musicWidth);
+    // Size the score so that the lines fit on the screen, as far as the notes
+    // stay readable.
+    const pitch = linePitch();
+    if (pitch > 0) {
+      const scale = Math.round(
+        Math.min(
+          60,
+          Math.max(28, (40 * window.innerHeight) / LINES_ON_SCREEN / pitch),
+        ),
+      );
+      if (scale !== 40) renderAt(scale, musicWidth);
+    }
+    renderedWidth = width;
+    music.style.marginTop = "0px";
+    layoutCards();
+    // Make room for the first card, if something above the first line, such
+    // as a tempo mark, takes the space.
+    if (lines.length === 0) throw new Error("The score has no music");
+    const missing = CARD_GAP - lines[0].top;
+    if (missing > 0) {
+      music.style.marginTop = `${missing}px`;
+      layoutCards();
+    }
+    sheet.style.minHeight = `${lines[lines.length - 1].bottom + CARD_GAP}px`;
+    restyleMarks();
+    showPosition(false);
+  }
+
+  function renderAt(scale, musicWidth) {
+    const units = (px) => Math.round((px * 100) / scale);
+    toolkit.setOptions({
+      scale,
+      pageWidth: units(musicWidth),
+      pageHeight: 60000,
+      adjustPageHeight: true,
+      breaks: "auto",
+      header: "none",
+      footer: "none",
+      pageMarginLeft: units(24),
+      pageMarginRight: units(24),
+      pageMarginTop: units(CARD_PADDING + 12),
+      pageMarginBottom: units(CARD_PADDING + 12),
+      spacingSystem: 14,
+      xmlIdSeed: 1,
+    });
+    if (!toolkit.loadData(score))
+      throw new Error("Verovio can't read the score");
+    music.innerHTML = toolkit.renderToSVG(1);
+    events = scoreEvents(toolkit);
+  }
+
+  // The distance from the top of one line to the top of the next, in pixels.
+  function linePitch() {
+    const systems = [...music.querySelectorAll("g.system")].map((g) =>
+      g.getBoundingClientRect(),
+    );
+    if (systems.length < 2)
+      return systems.length === 1
+        ? systems[0].height + 2 * CARD_PADDING + CARD_GAP
+        : 0;
+    return (
+      (systems[systems.length - 1].top - systems[0].top) / (systems.length - 1)
+    );
+  }
+
+  // Places a card behind each line, and finds the line of each event.
+  function layoutCards() {
+    const origin = sheet.getBoundingClientRect().top;
+    const systems = [...music.querySelectorAll("g.system")];
+    const boxes = systems.map((g) => {
+      const box = g.getBoundingClientRect();
+      return { top: box.top - origin, bottom: box.bottom - origin };
+    });
+    lines = boxes.map((box, i) => {
+      const above =
+        i > 0
+          ? (boxes[i - 1].bottom + box.top) / 2 + CARD_GAP / 2
+          : box.top - CARD_PADDING;
+      const below =
+        i < boxes.length - 1
+          ? (box.bottom + boxes[i + 1].top) / 2 - CARD_GAP / 2
+          : box.bottom + CARD_PADDING;
+      return {
+        top: Math.min(above, box.top - 4),
+        bottom: Math.max(below, box.bottom + 4),
+        system: systems[i],
+      };
+    });
+    cards.innerHTML = "";
+    lines.forEach((line, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.top = `${line.top}px`;
+      card.style.height = `${line.bottom - line.top}px`;
+      card.addEventListener("click", () => tapLine(index));
+      line.card = card;
+      cards.appendChild(card);
+    });
+    music.onclick = (e) => {
+      const y = e.clientY - sheet.getBoundingClientRect().top;
+      const index = lines.findIndex(
+        (line) => y >= line.top && y <= line.bottom,
+      );
+      if (index >= 0) tapLine(index);
+    };
+    const lineOfSystem = new Map(systems.map((g, i) => [g, i]));
+    eventLines = events.map((event) => {
+      const note = document.getElementById(event.notes[0].id);
+      const system = note && note.closest("g.system");
+      return system ? lineOfSystem.get(system) : 0;
+    });
+  }
+
+  function tapLine(index) {
+    const event = eventLines.indexOf(index);
+    if (event >= 0) post({ type: "tapLine", event });
+  }
+
+  // Adds the verdicts of the follower: [{ id, verdict: "hit" | "miss" }], in
+  // the order that the follower decided on them.
+  function mark(newMarks) {
+    marks.push(...newMarks);
+    restyleMarks();
+  }
+
+  function clearMarks() {
+    for (const { id } of marks) {
+      const note = document.getElementById(id);
+      if (note) note.removeAttribute("style");
+    }
+    marks = [];
+  }
+
+  // Colors each marked note by its age. A note that was marked again keeps
+  // only its latest verdict.
+  function restyleMarks() {
+    const latest = new Map();
+    marks.forEach((m, index) =>
+      latest.set(m.id, { verdict: m.verdict, index }),
+    );
+    const newest = marks.length - 1;
+    for (const [id, { verdict, index }] of latest) {
+      const note = document.getElementById(id);
+      if (!note) continue;
+      const age = newest - index;
+      const strength =
+        age < FULL
+          ? 1
+          : age < FULL + FADE
+            ? 1 - ((1 - TINT) * (age - FULL + 1)) / FADE
+            : TINT;
+      const color = mix(
+        colors.ink,
+        verdict === "hit" ? colors.hit : colors.miss,
+        strength,
+      );
+      note.style.fill = color;
+      note.style.stroke = color;
+    }
+  }
+
+  function mix(from, to, amount) {
+    const a = parseInt(from.slice(1), 16);
+    const b = parseInt(to.slice(1), 16);
+    const channel = (shift) =>
+      Math.round(
+        ((a >> shift) & 255) * (1 - amount) + ((b >> shift) & 255) * amount,
+      );
+    return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
+  }
+
+  // Moves the position marker to the event at the given index, and scrolls so
+  // that the current line and the next one show in full.
+  function moveTo(index) {
+    position = index;
+    showPosition(true);
+  }
+
+  function showPosition(smooth) {
+    const line =
+      position < events.length ? eventLines[position] : lines.length - 1;
+    lines.forEach((l, i) => l.card.classList.toggle("current", i === line));
+    placeMarker();
+    scrollToLine(line, smooth);
+  }
+
+  function placeMarker() {
+    const event = events[position];
+    const note = event && document.getElementById(event.notes[0].id);
+    if (!note) {
+      marker.style.display = "none";
+      return;
+    }
+    const origin = sheet.getBoundingClientRect();
+    const head = (
+      note.querySelector(".notehead") || note
+    ).getBoundingClientRect();
+    const staves = [
+      ...note.closest("g.system").querySelectorAll("g.staff"),
+    ].map((g) => g.getBoundingClientRect());
+    const top = Math.min(...staves.map((s) => s.top)) - origin.top - 12;
+    const bottom = Math.max(...staves.map((s) => s.bottom)) - origin.top + 12;
+    marker.style.display = "block";
+    marker.style.left = `${head.left + head.width / 2 - origin.left - 14}px`;
+    marker.style.top = `${top}px`;
+    marker.style.height = `${bottom - top}px`;
+  }
+
+  function scrollToLine(index, smooth) {
+    const line = lines[index];
+    if (!line) return;
+    const next = lines[index + 1] || line;
+    const viewport = window.innerHeight;
+    // Show the next line in full, but never scroll the current line out at
+    // the top. At the start, the first line is at the top.
+    let target = next.bottom + CARD_GAP - viewport;
+    target = Math.min(target, line.top - CARD_GAP);
+    target = Math.max(0, target);
+    window.scrollTo({ top: target, behavior: smooth ? "smooth" : "auto" });
+  }
+
+  window.addEventListener("resize", () => {
+    if (score && document.documentElement.clientWidth !== renderedWidth) {
+      try {
+        render();
+      } catch (error) {
+        post({
+          type: "error",
+          message: String((error && error.message) || error),
+        });
+      }
+    } else if (score) {
+      showPosition(false);
+    }
+  });
+
+  return { start, load, mark, clearMarks, moveTo };
+})();
+
+// The Verovio script, which loads after this one, defines verovio.module.
+// Start when its WebAssembly module has started.
+document.addEventListener("DOMContentLoaded", () => {
+  if (verovio.module.calledRun) ScoreView.start();
+  else verovio.module.onRuntimeInitialized = () => ScoreView.start();
+});

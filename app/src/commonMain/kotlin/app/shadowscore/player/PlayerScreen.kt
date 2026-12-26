@@ -1,0 +1,158 @@
+package app.shadowscore.player
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.shadowscore.engine.PlayedNote
+import app.shadowscore.library.LibraryEntry
+import app.shadowscore.midi.Piano
+import app.shadowscore.resources.Res
+import app.shadowscore.resources.back
+import app.shadowscore.resources.bar_of
+import app.shadowscore.resources.cant_read_file
+import app.shadowscore.resources.debug_keyboard
+import app.shadowscore.theme.Colors
+import app.shadowscore.theme.Icons
+import app.shadowscore.theme.Spacing
+import app.shadowscore.theme.Type
+import app.shadowscore.ui.IconButton
+import app.shadowscore.ui.PianoStatus
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * The player screen: the score in line cards under the top bar. The follower marks the notes that
+ * the player plays on the piano.
+ *
+ * @param loadScore reads the MusicXML text of the score.
+ * @param debugTools whether to offer the debug keyboard, which plays notes without a piano.
+ */
+@Composable
+fun PlayerScreen(
+    entry: LibraryEntry,
+    loadScore: suspend () -> String,
+    piano: Piano,
+    debugTools: Boolean,
+    onBack: () -> Unit,
+) {
+    val loaded by produceState<Result<String>?>(null, entry.id) { value = runCatching { loadScore() } }
+    val musicXml = loaded?.getOrNull()
+    var practice by remember(musicXml) { mutableStateOf<Practice?>(null) }
+    var bars by remember(musicXml) { mutableStateOf(entry.score.bars) }
+    var renderFailed by remember(musicXml) { mutableStateOf(false) }
+    val failed = renderFailed || loaded?.isFailure == true
+    var showKeyboard by remember { mutableStateOf(false) }
+    val status by piano.status.collectAsState()
+
+    LaunchedEffect(practice) {
+        val current = practice ?: return@LaunchedEffect
+        piano.notes.collect { current.play(it) }
+    }
+
+    Column(Modifier.fillMaxSize().background(Colors.cardsPage)) {
+        TopBar(
+            title = entry.title,
+            detail = listOfNotNull(
+                entry.score.composer,
+                practice?.let { stringResource(Res.string.bar_of, it.bar, bars) },
+            ).joinToString(" · "),
+            onBack = onBack,
+        ) {
+            if (debugTools) {
+                IconButton(
+                    Icons.keyboard,
+                    contentDescription = stringResource(Res.string.debug_keyboard),
+                    onClick = { showKeyboard = !showKeyboard },
+                    active = showKeyboard,
+                )
+            }
+            PianoStatus(status)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (musicXml != null && !failed) {
+                val current = practice
+                ScoreView(
+                    musicXml = musicXml,
+                    judgments = current?.judgments ?: emptyList(),
+                    position = current?.position ?: 0,
+                    onMessage = { message ->
+                        when (message) {
+                            is ScoreViewMessage.Loaded -> {
+                                practice = Practice(message.events)
+                                bars = message.bars
+                            }
+                            is ScoreViewMessage.Error -> renderFailed = true
+                            is ScoreViewMessage.TapLine -> practice?.startAt(message.event)
+                            ScoreViewMessage.Ready -> Unit
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            if (failed) {
+                BasicText(
+                    stringResource(Res.string.cant_read_file),
+                    style = Type.body,
+                    modifier = Modifier.align(Alignment.Center).padding(Spacing.xxl),
+                )
+            }
+        }
+        val current = practice
+        if (showKeyboard && current != null) {
+            DebugKeyboard(
+                expected = current.expectedPitches(),
+                onPlay = { pitch -> current.play(PlayedNote(pitch)) },
+            )
+        }
+    }
+}
+
+/** The bar at the top of the player screen: the back button, the score, and the controls. */
+@Composable
+private fun TopBar(title: String, detail: String, onBack: () -> Unit, actions: @Composable () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .background(Colors.surface)
+            .drawBehind {
+                val stroke = 1.5.dp.toPx()
+                drawLine(Colors.outlineVariant, Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), stroke)
+            }
+            .padding(horizontal = Spacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        IconButton(Icons.back, contentDescription = stringResource(Res.string.back), onClick = onBack)
+        Column(Modifier.weight(1f)) {
+            BasicText(title, style = Type.scoreTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (detail.isNotEmpty()) {
+                BasicText(detail, style = Type.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.width(Spacing.sm))
+        actions()
+    }
+}

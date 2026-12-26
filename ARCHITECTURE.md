@@ -1,9 +1,9 @@
 # Architecture
 
-This document describes the planned parts of Shadow Score and how the follower
-works. There is no code yet, so everything here is a plan. For the requirements,
-see [specs/README.md](specs/README.md). For the UI design, see
-[design/ShadowScore/README.md](design/ShadowScore/README.md).
+This document describes the parts of Shadow Score and how the follower works.
+Round 1 of the MVP is built. The parts that later phases add are marked as
+plans. For the requirements, see [specs/README.md](specs/README.md). For the UI
+design, see [design/ShadowScore/README.md](design/ShadowScore/README.md).
 
 ## Overview
 
@@ -48,14 +48,19 @@ shell, a score view, and a follower engine:
 The layout lets an iPad app reuse the engine, the screens, and the test data:
 
 - `engine/`: the follower engine, with its tests. It's a Kotlin Multiplatform
-  module with common code only.
-- `app/`: the Compose Multiplatform app. The shared code is in `commonMain`, and
-  the Android code is in `androidMain`.
+  module with common code only. It also parses the raw MIDI bytes, so that an
+  iPad app can reuse that too.
+- `app/`: the shared part of the app, a Kotlin Multiplatform library. The
+  screens are in `commonMain`, and the Android code is in `androidMain`. The
+  score view page is in `commonMain/web`.
+- `androidApp/`: the Android app, which holds the activity and the manifest. The
+  Android Gradle plugin doesn't allow an Android app in a Kotlin Multiplatform
+  module, so the app needs a module of its own.
 - `iosApp/`: the Xcode project of the iPad app, if it gets built.
 - `testdata/`: test scores and recorded practice sessions.
 - `design/`: the UI design, as a Brilliant project.
 
-Apart from `design/`, none of these directories exist yet.
+`iosApp/` doesn't exist yet.
 
 ## Follower engine
 
@@ -70,6 +75,16 @@ foreign function interface. Its tests run on the Java virtual machine (JVM),
 without a device.
 
 ### How the follower works
+
+Round 1 has a basic follower. It keeps the position as the next event to play,
+and allows skipped, extra, and wrong notes. When a played note belongs to one of
+the next few events, the follower skips ahead at once if the player has already
+played part of the current chord, or if wrong notes before it explain the skip.
+Otherwise it waits for one more note to confirm the skip, so that a wrong note
+that happens to be in the next events doesn't move the position. It matches both
+hands together, and doesn't relocate after a jump yet.
+
+The plan for the later phases:
 
 1. **Forgiving matching.** The engine treats the score as a sequence of note
    events, with each chord as one event. It lines up the notes you play against
@@ -100,8 +115,16 @@ an element ID. With the IDs, the app can highlight a note and find the note that
 the user tapped.
 
 The first version runs the JavaScript build of Verovio inside a WebView, which
-is the fastest way to get it working. Compiling the Verovio C++ library into the
-app is a cleaner option for later.
+is the fastest way to get it working. The page renders the score as one tall
+SVG, places a card behind each line, colors the notes, moves the position
+marker, and scrolls. The app and the page talk through JSON messages.
+
+The follower gets its note events from Verovio too: the page reads the onsets
+from Verovio's timemap and the pitch of each note from its MIDI values. The IDs
+of the events are then the IDs of the rendered notes, and the app doesn't need a
+MusicXML parser of its own. The engine tests use events that
+`testdata/tools/score-events.mjs` writes with the same code. Compiling the
+Verovio C++ library into the app is a cleaner option for later.
 [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) is an alternative to
 Verovio.
 
@@ -113,7 +136,7 @@ compute a hint such as "on the F line, but you play F♯" from the file alone.
 
 ## Testing
 
-The app records every practice session as MIDI from the first version on. When
-the follower gets lost, the recording of that session and the score become a
-regression test for the engine: fix the engine against the recording, and keep
+The app will record every practice session as MIDI, from round 2 of the MVP on.
+When the follower gets lost, the recording of that session and the score become
+a regression test for the engine: fix the engine against the recording, and keep
 the test in the suite.

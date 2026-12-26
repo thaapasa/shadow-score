@@ -2,7 +2,7 @@
 
 A native tablet app for piano practice. It shows sheet music, follows the
 player's MIDI input, and marks notes as hits or misses without ever waiting for
-the player. The project is in planning, and there is no app code yet.
+the player. Round 1 of the MVP is built.
 
 - [README.md](README.md): the concept, the platform decisions, the roadmap, and
   the development setup.
@@ -21,17 +21,20 @@ the player. The project is in planning, and there is no app code yet.
   Multiplatform project with Compose Multiplatform, and only the Android target
   gets built for now. Keep the follower engine free of platform and UI code, and
   keep Android code out of the shared code, so that an iPad app can reuse both.
-- The sandbox runs on ARM Linux, and Google doesn't ship all the Android build
-  tools for it. The engine tests run there. The owner installs the app on the
-  tablet from a Mac.
+- The sandbox runs on ARM Linux. The tests and the debug build run there, but
+  the emulator doesn't. The owner installs the app on the tablet from a Mac.
 - When the follower gets lost in a recorded session, turn the recording into a
   regression test before you fix the engine.
 
 ## Commands
 
 - `mise install`: install the project tools.
-- `mise run format`: format the docs and the config files with Prettier.
+- `mise run test`: run the engine and app tests on the JVM.
+- `mise run build`: build the debug app.
+- `mise run format`: format the docs, the config files, and the web code with
+  Prettier.
 - `mise run lint`: run the checks that CI runs.
+- `mise run testdata`: write the follower events of the test scores.
 
 ## Specs
 

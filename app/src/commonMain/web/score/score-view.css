@@ -1,0 +1,86 @@
+/* The score view in the cards style: each line of the score sits on a white
+   card on a cool gray page, and the card of the current line has an amber
+   edge. The colors match the design tokens in design/ShadowScore. */
+:root {
+  --page: #e8ecf5;
+  --ink: #1d2440;
+  --staff: #a3aec8;
+  --position: #ffb020;
+  --card-shadow: rgba(29, 36, 64, 0.05);
+  --card-shadow-current: rgba(29, 36, 64, 0.14);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--page);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#sheet {
+  position: relative;
+  /* Keeps the top margin of the music inside the sheet. */
+  display: flow-root;
+}
+
+#cards {
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 2px 8px var(--card-shadow);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.card.current {
+  background: #ffffff;
+  box-shadow:
+    inset 6px 0 0 var(--position),
+    0 10px 28px var(--card-shadow-current);
+}
+
+#music {
+  position: relative;
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+#music svg {
+  display: block;
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+#music svg .staff > path {
+  stroke: var(--staff);
+}
+
+/* The part names, such as "Piano", which piano music doesn't need. */
+#music svg .label,
+#music svg .labelAbbr {
+  display: none;
+}
+
+#marker {
+  position: absolute;
+  width: 28px;
+  border-radius: 6px;
+  background: var(--position);
+  opacity: 0.5;
+  display: none;
+  pointer-events: none;
+  transition:
+    left 0.12s ease-out,
+    top 0.12s ease-out;
+}

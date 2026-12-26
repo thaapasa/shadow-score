@@ -7,22 +7,22 @@ see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
 
 ## Hits and misses
 
-- [ ] A note that the player plays lights up as a hit.
-- [ ] A note that the player skips or plays wrong lights up as a miss. The app
+- [x] A note that the player plays lights up as a hit.
+- [x] A note that the player skips or plays wrong lights up as a miss. The app
       doesn't stop, and the player keeps playing.
-- [ ] An extra note that the score doesn't have doesn't throw the follower off.
+- [x] An extra note that the score doesn't have doesn't throw the follower off.
 - [ ] A played note shows as a hit or a miss without a delay that the player
       notices.
-- [ ] The hit and miss colors fade as the player moves on, so that the score
+- [x] The hit and miss colors fade as the player moves on, so that the score
       keeps the look of black notes on white. The last few notes show the full
       color. Older notes keep a faint tint, so that the player can still tell a
       hit from a miss.
-- [ ] The follower handles chords. A chord is one event in the score.
+- [x] The follower handles chords. A chord is one event in the score.
 - [ ] The follower handles both hands.
 
 ## Position
 
-- [ ] The follower keeps track of where the player is in the score.
+- [x] The follower keeps track of where the player is in the score.
 - [ ] If the player restarts a hard part or jumps somewhere else, the follower
       finds the new position and keeps tracking from there.
 - [ ] The follower follows repeats, D.S., and coda.
