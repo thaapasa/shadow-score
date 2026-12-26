@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 // The follower engine: common Kotlin code only, with no platform or UI code.
 // The JVM target runs the tests and gives the Android app a library to use.
 plugins {
@@ -5,8 +7,9 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(21)
-    jvm()
+    jvm {
+        compilerOptions { jvmTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get()) }
+    }
 
     sourceSets {
         commonTest.dependencies {

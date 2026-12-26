@@ -1,6 +1,7 @@
 import java.net.URI
 import java.security.MessageDigest
 import java.util.Base64
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The Android app: the activity, the manifest, and the files that the score
 // view loads. Everything else is in the shared app module.
@@ -25,13 +26,18 @@ android {
         versionName = "0.1"
     }
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
+    }
+
     buildFeatures {
         buildConfig = true
     }
 }
 
 kotlin {
-    jvmToolchain(21)
+    compilerOptions { jvmTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get()) }
 }
 
 dependencies {

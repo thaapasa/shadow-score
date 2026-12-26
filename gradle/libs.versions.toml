@@ -8,6 +8,9 @@ kotlinx-io = "0.9.3"
 activity = "1.13.1"
 android-compileSdk = "37"
 android-compileSdkMinor = "2"
+# The bytecode version. The build sets no Java toolchain, so that it runs on any
+# newer Java, such as the one that Android Studio brings.
+jvmTarget = "17"
 android-minSdk = "33"
 android-targetSdk = "37"
 

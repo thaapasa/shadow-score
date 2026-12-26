@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 // The shared app: the screens in commonMain, and the Android code in androidMain.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -8,8 +10,6 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(21)
-
     android {
         namespace = "app.shadowscore.shared"
         compileSdk {
@@ -20,6 +20,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
         androidResources { enable = true }
         withHostTest {}
+        compilerOptions { jvmTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get()) }
     }
 
     sourceSets {
