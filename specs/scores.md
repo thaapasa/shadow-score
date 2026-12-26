@@ -59,7 +59,7 @@ optical music recognition.
 
 ## Technical notes
 
-- The first version runs Verovio inside a `WKWebView`. Compiling the Verovio C++
+- The first version runs Verovio inside a WebView. Compiling the Verovio C++
   library into the app is a cleaner option for later.
   [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) is an alternative
   to Verovio.

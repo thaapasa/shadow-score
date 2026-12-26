@@ -16,8 +16,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 
 - `Styles/default.ds`: the theme. It holds the design tokens of the app. The app has a light theme
   only.
-- `Components/`: the master components. Each canvas matches a group of SwiftUI views in the iPad
-  app in `apps/ios/`:
+- `Components/`: the master components. Each canvas matches a group of composables in the app
+  in `app/`:
   - `Primitives` holds the buttons, the icon buttons, the piano status chip, and the language
     switch.
   - `Player` holds the parts of the player screen: the tempo control, the score bar, the position
@@ -26,7 +26,7 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
   - `Inspector` holds the note inspector, its note rows, and the piano key that its keyboard is
     made of.
   - `Score` holds a sample score sheet, as Verovio renders it. See [Sample score](#sample-score).
-- `Screens/`: one canvas per screen of the iPad app. Each screen is a master component. Its other
+- `Screens/`: one canvas per screen of the app. Each screen is a master component. Its other
   states are instances of it, so they stay in sync with it.
   - `Library` lists the imported scores.
   - `Player` shows the score while the player practices. Its second instance shows the start of the
@@ -42,7 +42,9 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it.
 
-The screens are 1194 × 834, the size of the iPad Pro 11" in landscape.
+The screens are 1194 × 834, the size of the iPad Pro 11" in landscape. The app
+starts on the Samsung Galaxy Tab A11+, which has a 16:10 screen. In landscape,
+that screen is wider and shorter than the iPad's, so the screens need resizing.
 
 ## Images
 
@@ -85,11 +87,11 @@ to match.
 
 ## Keeping the design and the code in sync
 
-The iPad app doesn't exist yet. When it does, the design follows the code by name:
+The app doesn't exist yet. When it does, the design follows the code by name:
 
-- The token `color.X` is the color `X` of the iPad app, with the same value. The token `spacing.X`
+- The token `color.X` is the color `X` of the app, with the same value. The token `spacing.X`
   is the spacing step `X` in the code.
-- A master component has the same name as its SwiftUI view in the code. Its variant axes match the
+- A master component has the same name as its composable in the code. Its variant axes match the
   properties or the states that change how it looks.
 - The sample texts are the texts of the app.
 

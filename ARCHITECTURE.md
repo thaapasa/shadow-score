@@ -7,43 +7,51 @@ see [specs/README.md](specs/README.md). For the UI design, see
 
 ## Overview
 
-The app has a native shell for each platform, a score view, and a follower
-engine. The first shell is the iPad app:
+The app is a Kotlin Multiplatform project with Compose Multiplatform. Only the
+Android target gets built for now, and an iPad target can follow. The app has a
+shell, a score view, and a follower engine:
 
 ```
-┌──────────────────────────────────────────────┐
-│ iPad app (Swift + SwiftUI)                   │
-│  • MIDI connection (CoreMIDI, USB/Bluetooth) │
-│  • File import (share sheet / Files app)     │
-│  • Keyboard popup, score bar, settings       │
-│  • Session recorder (saves played MIDI)      │
-│                                              │
-│  ┌────────────────────┐  ┌─────────────────┐ │
-│  │ Score view         │  │ Follower engine │ │
-│  │ Verovio in a       │◄─┤ (pure module,   │ │
-│  │ WKWebView: Music-  │  │ no UI; Rust via │ │
-│  │ XML → SVG, ID per  │  │ UniFFI, or      │ │
-│  │ note for highlights│  │ Swift)          │ │
-│  └────────────────────┘  └─────────────────┘ │
-└──────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────┐
+│ App (Kotlin, Compose Multiplatform)              │
+│                                                  │
+│  Shared code                                     │
+│  • Library, player, note inspector, score bar,   │
+│    settings                                      │
+│  • Session recorder (saves played MIDI)          │
+│                                                  │
+│  Android code                                    │
+│  • MIDI connection (android.media.midi,          │
+│    USB and Bluetooth)                            │
+│  • File import (share sheet and file picker)     │
+│                                                  │
+│  ┌──────────────────────┐  ┌───────────────────┐ │
+│  │ Score view           │  │ Follower engine   │ │
+│  │ Verovio in a         │◄─┤ Kotlin, common    │ │
+│  │ WebView: MusicXML →  │  │ code only, no UI  │ │
+│  │ SVG, ID per note for │  │                   │ │
+│  │ highlights           │  │                   │ │
+│  └──────────────────────┘  └───────────────────┘ │
+└──────────────────────────────────────────────────┘
 ```
 
 - **The app shell** connects to the piano over MIDI, imports score files, shows
-  the keyboard popup, the score bar, and the settings, and records each session
-  as a MIDI file. On the iPad, it uses Swift, SwiftUI, and CoreMIDI. An Android
-  app would have its own shell.
+  the screens, and records each session as a MIDI file. The screens are shared
+  code. The MIDI connection and the file import are Android code. An iPad app
+  would add its own versions of these with CoreMIDI and the Files app.
 - **The score view** renders the score. The follower tells it which notes to
   mark as hits or misses.
 - **The follower engine** matches the notes you play against the score.
 
 ## Repository layout
 
-The layout lets an iPad app and an Android app share the engine and the test
-data:
+The layout lets an iPad app reuse the engine, the screens, and the test data:
 
-- `engine/`: the follower engine, with its tests.
-- `apps/ios/`: the iPad app.
-- `apps/android/`: the Android app, if it gets built.
+- `engine/`: the follower engine, with its tests. It's a Kotlin Multiplatform
+  module with common code only.
+- `app/`: the Compose Multiplatform app. The shared code is in `commonMain`, and
+  the Android code is in `androidMain`.
+- `iosApp/`: the Xcode project of the iPad app, if it gets built.
 - `testdata/`: test scores and recorded practice sessions.
 - `design/`: the UI design, as a Brilliant project.
 
@@ -56,11 +64,10 @@ the score and the MIDI notes that come in from the piano. Its output is the
 current position in the score, a hit or a miss for each note, and tempo data.
 Because it has no UI, tests can run it against recorded MIDI files.
 
-There are two options for the language:
-
-- **Rust with UniFFI**, the preferred option. An Android app could use the same
-  engine later, and the owner already uses Rust.
-- **Plain Swift**, which is simpler if the app only ever targets the iPad.
+The engine is in Kotlin, like the rest of the app. An iPad app can use it
+through Kotlin Multiplatform, so the engine doesn't need a second language and a
+foreign function interface. Its tests run on the Java virtual machine (JVM),
+without a device.
 
 ### How the follower works
 
@@ -92,10 +99,11 @@ There are two options for the language:
 an element ID. With the IDs, the app can highlight a note and find the note that
 the user tapped.
 
-The first version runs Verovio inside a `WKWebView`, which is the fastest way to
-get it working. Compiling the Verovio C++ library into the app is a cleaner
-option for later. [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) is
-an alternative to Verovio.
+The first version runs the JavaScript build of Verovio inside a WebView, which
+is the fastest way to get it working. Compiling the Verovio C++ library into the
+app is a cleaner option for later.
+[OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) is an alternative to
+Verovio.
 
 ## Key signature hint
 

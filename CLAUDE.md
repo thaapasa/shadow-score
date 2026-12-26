@@ -17,11 +17,13 @@ the player. The project is in planning, and there is no app code yet.
 
 - Claude writes the code, and the owner tests it at the piano. Keep each round
   small enough for the owner to test in an evening.
-- The iPad is the first planned platform, but an Android app may follow. Keep
-  the follower engine free of platform and UI code, so that both apps can share
-  it.
-- Building the iPad app needs Xcode on macOS. In a Linux environment, you can
-  work on the engine and the docs, but you can't build or run the iPad app.
+- Android is the first platform, but an iPad app may follow. The app is a Kotlin
+  Multiplatform project with Compose Multiplatform, and only the Android target
+  gets built for now. Keep the follower engine free of platform and UI code, and
+  keep Android code out of the shared code, so that an iPad app can reuse both.
+- The sandbox runs on ARM Linux, and Google doesn't ship all the Android build
+  tools for it. The engine tests run there. The owner installs the app on the
+  tablet from a Mac.
 - When the follower gets lost in a recorded session, turn the recording into a
   regression test before you fix the engine.
 

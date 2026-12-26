@@ -5,12 +5,12 @@ The requirements and the decisions that apply to the whole app.
 Shadow Score is a native tablet app for one player. It has no server, no user
 accounts, and no sharing between users.
 
-- [ ] The app runs on an iPad Pro 11" (2nd generation, 2020).
+- [ ] The app runs on a Samsung Galaxy Tab A11+.
 - [ ] The app takes its input only from a digital piano over MIDI. See
       [MIDI input](midi.md).
 - [ ] The app never waits for the player and never pushes the player along with
       a timer. It follows the player. See [Follower](follower.md).
-- [ ] The follower engine has no platform or UI code, so that an Android app can
+- [ ] The follower engine has no platform or UI code, so that an iPad app can
       use it later.
 
 ## Language
@@ -38,8 +38,8 @@ without upgrading the saved data.
 
 ## Later
 
-- [ ] An Android app runs on a Samsung budget tablet, such as the Galaxy Tab
-      A11+, and uses the same follower engine as the iPad app.
+- [ ] An iPad app runs on an iPad Pro 11" (2nd generation, 2020), and uses the
+      same follower engine and screens as the Android app.
 
 ## Not required
 
@@ -75,12 +75,3 @@ slow case shows up.
   [Saved data](#saved-data). The owner asks for changes when needed.
 - How much of the code the tests cover, beyond the tests of the saved data
   upgrades and the recorded sessions in [Sessions](sessions.md).
-
-## Open questions
-
-- Which platform comes first: the iPad or Android? The plan starts with the
-  iPad.
-- Should the follower engine be written in Rust with UniFFI, or in plain Swift?
-  Rust is preferred, because an Android app could share it.
-- Should the owner pay for the Apple Developer Program, or reinstall the iPad
-  app every 7 days at first?

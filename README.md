@@ -33,15 +33,22 @@ the phases.
 
 | Topic         | Decision                                                                                                                                |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| App type      | Native app                                                                                                                              |
-| Main device   | iPad Pro 11" (2nd generation, 2020)                                                                                                     |
-| Second device | A Samsung budget tablet, such as the Galaxy Tab A11+, possibly later                                                                    |
+| App type      | Native app, built with Kotlin Multiplatform and Compose Multiplatform                                                                   |
+| Main device   | Samsung Galaxy Tab A11+                                                                                                                 |
+| Second device | iPad Pro 11" (2nd generation, 2020), possibly later                                                                                     |
 | Input         | MIDI only, from a digital piano. The owner's piano already works over MIDI with Simply Piano. The app has no microphone or audio input. |
 | Scores        | MusicXML files that you download yourself and open in the app                                                                           |
 
-The plan starts with the iPad, but the first platform is not final. The follower
-engine is a separate module, so that an iPad app and an Android app can share
-it. See [ARCHITECTURE.md](ARCHITECTURE.md).
+The app starts on Android, for two reasons:
+
+- A debug build stays installed on the tablet. On the iPad, a build installed
+  with a free Apple ID stops working after 7 days, and the paid Apple Developer
+  Program costs about €99 a year.
+- An iPad app can only be built on a Mac with Xcode. Claude works in a Linux
+  sandbox, where it can compile and test most of the Android app.
+
+The engine and the screens are shared code, so that an iPad app can reuse them
+later. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## How it compares to other apps
 
@@ -98,25 +105,25 @@ mise install
 To format the docs and the config files, run `mise run format`. To run the same
 checks as the continuous integration (CI) workflow, run `mise run lint`.
 
-The rest of this section is about the iPad app, which doesn't exist yet.
+The rest of this section is about the app, which doesn't exist yet.
 
-### iPad builds
+### Android builds
 
-To build the iPad app and run it in the iOS simulator, you need a Mac with
-Xcode. A Linux machine can't build iOS apps. To install a build on the iPad:
+To build the app and install it on the tablet, you need Android Studio or the
+Android SDK on your computer. A debug build doesn't need a Google developer
+account. To install a build:
 
-1. Sign in to Xcode with your Apple ID.
-2. Connect the iPad to the Mac.
-3. Build and run the app from Xcode.
+1. On the tablet, turn on the developer options and USB debugging.
+2. Connect the tablet to the computer with a USB cable, or pair it for wireless
+   debugging.
+3. Run the app from Android Studio, or run `./gradlew installDebug`.
 
-How long an installed build works depends on the Apple account:
+The tablet has one USB-C port. While the piano is connected over USB, you can't
+connect the computer or charge the tablet without a USB-C hub.
 
-- With a free Apple ID, an app installed from Xcode stops working after 7 days.
-  You then have to install it again.
-- The paid Apple Developer Program, about €99 a year, makes an install last a
-  year and lets you use TestFlight.
-
-An Android tablet avoids this, because a sideloaded APK stays installed.
+The sandbox that Claude works in runs on ARM Linux. Google doesn't ship all the
+Android build tools for ARM Linux, so a full app build may not work there. The
+engine tests run there.
 
 ### Testing with recordings
 
@@ -134,8 +141,8 @@ rounds of feedback.
    follower that colors hits and misses. Tap a note to see it on the keyboard
    with the key signature hint. Record each session as MIDI.
    - Coding: 1–2 sessions.
-   - Testing: an evening of setup (Xcode, signing, and connecting the piano),
-     and an evening of playing.
+   - Testing: an evening of setup (Android Studio, installing the app, and
+     connecting the piano), and an evening of playing.
 2. **Follower robustness.** Jumps and restarts, chords, both hands, repeats,
    D.S. and coda, and passages that look alike.
    - Coding: several short rounds.
@@ -147,7 +154,7 @@ rounds of feedback.
    - Coding: 1–2 sessions.
    - Testing: feedback on how it feels.
 
-Later, and optional: an Android app that uses the shared Rust engine, Verovio
+Later, and optional: an iPad app that reuses the engine and the screens, Verovio
 compiled into the app, and practice statistics.
 
 The goal is a working first version within a few days, and a good one after 2–3
@@ -157,8 +164,8 @@ weeks of testing in the evenings.
 
 1. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
    what doesn't.
-2. Decide whether to pay for the Apple Developer Program, or to reinstall the
-   app every 7 days at first.
+2. Check that the piano works with the tablet. Install a free MIDI monitor app,
+   and play a few notes over USB and then over Bluetooth.
 3. Download a first test piece as MusicXML: a simple piece that the owner knows
    well.
 4. Build the phase 1 MVP.
