@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon for themed icons, where the launcher replaces the colors and keeps only the
+     opacity. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.4"
+        android:scaleY="0.4"
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.4"
+            android:pathData="M58.17,138.2A26.36,18.89 -22 0 1 107.06,118.45A26.36,18.89 -22 0 1 58.17,138.2Z M101.07,34.94A3.29,3.29 0 0 1 107.66,34.94V121.72A3.29,3.29 0 0 1 101.07,121.72Z M106.79,31.64C108.99,55.81 141.94,60.21 137.55,99.76C133.16,79.98 124.37,70.09 106.79,64.6Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M47.62,131.17A26.36,18.89 -22 0 1 96.51,111.42A26.36,18.89 -22 0 1 47.62,131.17Z M90.53,27.91A3.29,3.29 0 0 1 97.12,27.91V114.69A3.29,3.29 0 0 1 90.53,114.69Z M96.24,24.61C98.44,48.78 131.39,53.17 127,92.72C122.61,72.94 113.82,63.06 96.24,57.57Z" />
+    </group>
+</vector>

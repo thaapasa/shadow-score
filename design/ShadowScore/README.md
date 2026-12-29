@@ -46,7 +46,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 - `Assets/`: the images that the canvases use.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it. The `Character` canvas compares styles for the
-  player screen. Its `Character · Plain` variant shows the score on a plain page, without the cards.
+  player screen. Its `Character · Plain` variant shows the score on a plain page, without the cards. The
+  `AppIcon` canvas compares app icons. The app uses idea A1 in treatment B1.
 
 ## Screen sizes
 
