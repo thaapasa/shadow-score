@@ -136,19 +136,46 @@ class FollowerTest {
             follower.play(PlayedNote(65)),
         )
         assertEquals(FollowerUpdate(), follower.play(PlayedNote(66)))
-        assertEquals(FollowerUpdate(listOf(hit("5"), hit("6"), hit("7")), undone = 4), follower.play(PlayedNote(67)))
+        assertEquals(FollowerUpdate((2..7).map { hit("$it") }, undone = 4), follower.play(PlayedNote(67)))
         assertEquals(8, follower.position)
         assertEquals(FollowerUpdate(listOf(hit("8"))), follower.play(PlayedNote(68)))
     }
 
     @Test
-    fun doesntMissThePlayedNotesOfTheChordWhereTheNewVerdictsStart() {
-        val chord = event("low" to 64, "high" to 84)
-        val follower = Follower(line(60..75).toMutableList().also { it[4] = chord })
-        follower.playAll(listOf(60, 61, 62, 63, 64, 84) + (65..69))
-        val updates = listOf(62, 63, 64, 84, 65, 66).map { follower.play(PlayedNote(it)) }
-        assertEquals(listOf(hit("high"), hit("5"), hit("6")), updates.last().judgments)
-        assertEquals(7, follower.position)
+    fun judgesTheFirstNotesAgainWhenThePlayerGoesBackAfterMistakes() {
+        val follower = Follower(line(60..75))
+        follower.playAll(60..64)
+        // Events 5 and 6 played wrong.
+        val firstTry = follower.playAll(listOf(30, 31) + (67..72))
+        assertEquals(listOf(miss("5"), miss("6")) + (7..12).map { hit("$it") }, firstTry)
+        assertEquals((5..10).map { hit("$it") }, follower.playAll(65..70))
+    }
+
+    @Test
+    fun doesntMissTheEventsBetweenTheOldAndTheNewPlace() {
+        // The last two notes before the jump, 78 and 79, are also on the way to the new place.
+        val pitches = (60..79) + (100..119)
+        val follower = Follower(line(pitches.mapIndexed { i, pitch -> mapOf(21 to 78, 25 to 79)[i] ?: pitch }))
+        follower.playAll(60..79)
+        assertEquals((29..36).map { hit("$it") }, follower.playAll(109..116))
+        assertEquals(37, follower.position)
+    }
+
+    @Test
+    fun doesntMissThePlayedNotesOfAChordThatIsTooOldToJudgeAgain() {
+        // The passage at the end sounds like the start of the score for 120 notes. When the player
+        // has played the start, the difference comes so late that the history doesn't have it all.
+        val passage = (200 until 320 step 2).map { listOf(it, it + 1) }
+        fun chords(name: String) = passage.map { (low, high) -> event("$name$low" to low, "$name$high" to high) }
+        val score = line(0..19) + chords("a") + line(20..39) + chords("b") + line(40..59)
+        for (extra in 0..1) {
+            val follower = Follower(score)
+            follower.startAt(100)
+            // An extra note moves the start of the history to the other note of a chord.
+            follower.playAll(passage.flatten() + List(extra) { 500 } + (20..29))
+            val judgments = follower.playAll(passage.flatten() + (20..29))
+            assertTrue(judgments.none { it.verdict == Verdict.MISS && it.noteId.startsWith("a") }, "$judgments")
+        }
     }
 
     @Test
@@ -181,7 +208,7 @@ class FollowerTest {
         assertEquals(12, follower.position)
     }
 
-    private fun Follower.playAll(pitches: Iterable<Int>) = pitches.forEach { play(PlayedNote(it)) }
+    private fun Follower.playAll(pitches: Iterable<Int>) = pitches.flatMap { play(PlayedNote(it)).judgments }
 
     /** Single notes, with their indexes as IDs. */
     private fun line(pitches: Iterable<Int>) = pitches.mapIndexed { index, pitch -> event("$index" to pitch) }

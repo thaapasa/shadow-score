@@ -96,9 +96,6 @@ internal class Locator(events: List<ScoreEvent>, private val lookahead: Int) {
         }
     }
 
-    /** Whether no other place fits better than the event at [index]. */
-    fun isBest(index: Int): Boolean = scores[index + 1] >= scores.max()
-
     /**
      * The place that the player has jumped to, or null if the player seems to be at [current], the
      * event of the last matched note. Call this once after each note.

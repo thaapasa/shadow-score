@@ -85,9 +85,12 @@ class JumpTest {
     private fun List<ScoreEvent>.barStart(bar: Int, from: Int = 0) =
         (from..lastIndex).first { this[it].bar == bar }
 
-    /** The whole score with 3% wrong notes, 3% missing notes, and 2% extra notes. */
-    private fun pitchesWithMistakes(events: List<ScoreEvent>, random: Random): List<Int> =
-        events.flatMap { it.notes.shuffled(random) }.flatMap { (_, pitch) ->
+    /**
+     * The whole score with 3% wrong notes, 3% missing notes, and 2% extra notes. The hands are
+     * slightly apart, so 10% of the notes change places with the next one.
+     */
+    private fun pitchesWithMistakes(events: List<ScoreEvent>, random: Random): List<Int> {
+        val pitches = events.flatMap { it.notes.shuffled(random) }.flatMap { (_, pitch) ->
             val near = pitch + listOf(-2, -1, 1, 2).random(random)
             when (random.nextInt(100)) {
                 in 0..2 -> listOf(near)
@@ -95,5 +98,10 @@ class JumpTest {
                 in 6..7 -> listOf(pitch, near)
                 else -> listOf(pitch)
             }
+        }.toMutableList()
+        for (i in 0 until pitches.lastIndex) {
+            if (random.nextInt(10) == 0) pitches[i] = pitches[i + 1].also { pitches[i + 1] = pitches[i] }
         }
+        return pitches
+    }
 }

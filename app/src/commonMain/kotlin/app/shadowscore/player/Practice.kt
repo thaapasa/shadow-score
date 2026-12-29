@@ -8,6 +8,7 @@ import app.shadowscore.engine.Follower
 import app.shadowscore.engine.Judgment
 import app.shadowscore.engine.PlayedNote
 import app.shadowscore.engine.ScoreEvent
+import app.shadowscore.engine.Verdict
 
 /** One round of practice with one score: the follower and what it has decided so far. */
 class Practice(private val events: List<ScoreEvent>) {
@@ -24,11 +25,37 @@ class Practice(private val events: List<ScoreEvent>) {
     /** The bar that the player is in. */
     val bar: Int get() = (events.getOrNull(position) ?: events.lastOrNull())?.bar ?: 1
 
+    /** How many notes from the beginning start the score again after the end. */
+    private val restartNotes = minOf(3, events.take(3).sumOf { event -> event.notes.distinctBy { it.pitch }.size })
+
+    /** The latest notes that the player has played after the end of the score, at most [restartNotes]. */
+    private var notesAfterEnd = emptyList<PlayedNote>()
+
     fun play(note: PlayedNote) {
-        // At the end of the score, the first note of the score starts it again.
-        if (follower.isAtEnd && events.firstOrNull()?.notes?.any { it.pitch == note.pitch } == true) {
+        notesAfterEnd = if (follower.isAtEnd) (notesAfterEnd + note).takeLast(restartNotes) else emptyList()
+        val latest = notesAfterEnd
+        if (isStart(latest)) {
             startAt(0)
+            latest.forEach(::follow)
+        } else {
+            follow(note)
         }
+    }
+
+    /**
+     * Whether [notes] start the score again. One matching note isn't enough: the player can also go
+     * back to a later part after the end, and its first notes are often in the first chord too.
+     */
+    private fun isStart(notes: List<PlayedNote>): Boolean {
+        if (notes.isEmpty() || notes.size < restartNotes) return false
+        val start = Follower(events.take(restartNotes))
+        return notes.all { note ->
+            val judgments = start.play(note).judgments
+            judgments.isNotEmpty() && judgments.all { it.verdict == Verdict.HIT }
+        }
+    }
+
+    private fun follow(note: PlayedNote) {
         val update = follower.play(note)
         val kept = if (update.restarted) emptyList() else judgments.dropLast(update.undone)
         judgments = kept + update.judgments
@@ -38,6 +65,7 @@ class Practice(private val events: List<ScoreEvent>) {
     /** Starts following from the event at [index], such as a note that the player tapped. */
     fun startAt(index: Int) {
         follower.startAt(index)
+        notesAfterEnd = emptyList()
         if (index == 0) judgments = emptyList()
         position = follower.position
     }

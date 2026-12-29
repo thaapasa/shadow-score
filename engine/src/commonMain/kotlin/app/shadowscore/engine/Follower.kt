@@ -50,9 +50,6 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
     /** What each of the latest notes did, oldest first. */
     private val history = ArrayDeque<Step>()
 
-    /** The number of the last note after which no other place fit better than the follower's. */
-    private var lastAgreed = 0
-
     /**
      * @property verdicts how many verdicts the note gave.
      * @property matched the value of [lastMatched] after the note.
@@ -70,7 +67,6 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
         trackFrom(index)
         locator.startAt(position)
         history.clear()
-        lastAgreed = locator.noteNumber
     }
 
     /** Matches a played note against the score, and returns how it changes the verdicts. */
@@ -81,7 +77,6 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
 
         val jump = locator.findJump(lastMatched)
         if (jump != null) return follow(jump, newVerdicts = judgments.size)
-        if (locator.isBest(lastMatched)) lastAgreed = locator.noteNumber
         return FollowerUpdate(judgments)
     }
 
@@ -98,15 +93,9 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
     private fun follow(jump: Locator.Match, newVerdicts: Int): FollowerUpdate {
         val oldest = history.first().noteNumber
         val path = generateSequence(jump) { it.previous }.takeWhile { it.noteNumber >= oldest }.toList().reversed()
-        // The first notes after a jump often fit the old place too, and keep their verdicts. When
-        // the player starts the score again, the old verdicts go away, so the whole path gets new
-        // ones.
         val restart = path.indexOfFirst { it.event == 0 && history[it.noteNumber - oldest].matched != 0 }
-        val start = when {
-            restart >= 0 -> restart
-            else -> path.indexOfFirst { it.noteNumber > lastAgreed }.takeIf { it >= 0 } ?: path.lastIndex
-        }
-        val first = path[start]
+        val newPath = path.drop(if (restart >= 0) restart else likelyStart(path))
+        val first = newPath.first()
 
         var undone = 0
         while (history.isNotEmpty() && history.last().noteNumber >= first.noteNumber) {
@@ -115,17 +104,40 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
         if (restart >= 0) history.clear()
 
         trackFrom(first.event)
-        // The player has already played these notes of the first chord, so they aren't misses.
-        unplayed -= path.subList(0, start).filter { it.event == first.event }.map { it.pitch }.toSet()
+        // The history can start in the middle of a chord. The older notes of the chord aren't misses.
+        unplayed -= generateSequence(first.previous) { it.previous }
+            .takeWhile { it.event == first.event }.map { it.pitch }.toSet()
 
-        val matches = path.drop(start).associateBy { it.noteNumber }
+        val matches = newPath.associateBy { it.noteNumber }
         val judgments = (first.noteNumber..locator.noteNumber).flatMap { number ->
             val new = matches[number]?.let { skipTo(it.event) + hit(it.pitch) } ?: emptyList()
             remember(number, new)
             new
         }
-        lastAgreed = locator.noteNumber
         return FollowerUpdate(judgments, undone = undone - newVerdicts, restarted = restart >= 0)
+    }
+
+    /**
+     * The index of the first note in [path] that the player played after the jump. A path can begin
+     * with earlier notes that happen to fit but skip many events, and judging those would add misses
+     * that the player didn't make. So the path starts where its notes most outnumber the events that
+     * it skips. The search stops at a run of skips, because the notes before the jump often fit well
+     * again behind it.
+     */
+    private fun likelyStart(path: List<Locator.Match>): Int {
+        var start = path.lastIndex
+        var best = 1
+        var lead = 1
+        for (i in path.lastIndex - 1 downTo 0) {
+            val skipped = maxOf(0, path[i + 1].event - path[i].event - 1)
+            lead += 1 - skipped
+            if (lead > best) {
+                best = lead
+                start = i
+            }
+            if (lead <= best - MAX_DROP) break
+        }
+        return start
     }
 
     private fun trackFrom(index: Int) {
@@ -210,5 +222,8 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
     private companion object {
         /** Enough notes to judge again when a look-alike passage has hidden the right place. */
         const val HISTORY_SIZE = 100
+
+        /** How many more skipped events than notes end the search for the start of a path. */
+        const val MAX_DROP = 2
     }
 }

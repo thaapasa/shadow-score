@@ -101,8 +101,14 @@ other. A quicker reaction would cause more false jumps when the player makes
 mistakes.
 
 After a jump, the follower takes back the verdicts that it gave while it was
-lost, and judges the same notes at the new place. If the player started the
-score again from the beginning, all the old verdicts go away.
+lost, and judges all the notes since the jump at the new place. It finds the
+first of them by looking back until the notes stop fitting the new place without
+many skips. If the player started the score again from the beginning, all the
+old verdicts go away.
+
+After the end of the score, three notes in a row that match its beginning start
+it again, without the wait for a jump. One note isn't enough, because a later
+part that the player goes back to often shares a note with the first chord.
 
 **Repeated passages.** The passes of a repeat are the same written notes, so the
 follower goes to the closest pass. If that is the wrong one, the notes after the

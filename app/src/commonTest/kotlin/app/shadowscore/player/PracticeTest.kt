@@ -20,7 +20,7 @@ class PracticeTest {
         // The follower thinks that the player skipped events 10–12.
         assertEquals(hits(0..9) + (10..12).map { Judgment("$it", Verdict.MISS) } + hits(13..13), practice.judgments)
         play(66..67)
-        assertEquals(hits(0..9) + hits(5..7), practice.judgments)
+        assertEquals(hits(0..9) + hits(2..7), practice.judgments)
         assertEquals(8, practice.position)
     }
 
@@ -33,13 +33,39 @@ class PracticeTest {
     }
 
     @Test
-    fun startsAgainAtOnceAfterTheEnd() {
+    fun startsAgainAfterTheEndWhenThreeNotesMatchTheStart() {
         play(pitches)
+        play(60..61)
         assertEquals(pitches.size, practice.position)
-        play(listOf(60))
-        assertEquals(hits(0..0), practice.judgments)
-        assertEquals(1, practice.position)
+        assertEquals(hits(pitches.indices), practice.judgments)
+        play(listOf(62))
+        assertEquals(hits(0..2), practice.judgments)
+        assertEquals(3, practice.position)
     }
+
+    @Test
+    fun keepsTheColorsWhenThePlayerRestartsALaterBarAfterTheEnd() {
+        // The first note of the later bar is also in the first chord.
+        val practice = Practice(listOf(event("low" to 48, "high" to 67)) + (60..79).map { event("$it" to it) })
+        (listOf(48, 67) + (60..79)).forEach { practice.play(PlayedNote(it)) }
+        val colors = practice.judgments
+        (67..71).forEach { practice.play(PlayedNote(it)) }
+        assertEquals(colors, practice.judgments)
+        practice.play(PlayedNote(72))
+        assertEquals(colors + (67..72).map { Judgment("$it", Verdict.HIT) }, practice.judgments)
+        assertEquals(14, practice.position)
+    }
+
+    @Test
+    fun startsAShortScoreAgainWithAllItsNotes() {
+        val practice = Practice(listOf(event("c" to 60), event("d" to 62)))
+        listOf(60, 62, 60).forEach { practice.play(PlayedNote(it)) }
+        assertEquals(2, practice.position)
+        practice.play(PlayedNote(62))
+        assertEquals(listOf("c", "d").map { Judgment(it, Verdict.HIT) }, practice.judgments)
+    }
+
+    private fun event(vararg notes: Pair<String, Int>) = ScoreEvent(notes.map { (id, pitch) -> ScoreNote(id, pitch) })
 
     private fun play(pitches: Iterable<Int>) = pitches.forEach { practice.play(PlayedNote(it)) }
 
