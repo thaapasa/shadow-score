@@ -2,7 +2,8 @@
 
 A native tablet app for piano practice. It shows sheet music, follows the
 player's MIDI input, and marks notes as hits or misses without ever waiting for
-the player. Round 1 of the MVP is built.
+the player. For what is built and what comes later, see the
+[roadmap](README.md#roadmap).
 
 - [README.md](README.md): the concept, the platform decisions, the roadmap, and
   the development setup.
