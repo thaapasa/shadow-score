@@ -21,7 +21,7 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
   - `Primitives` holds the buttons, the icon buttons, the piano status chip, and the language
     switch.
   - `Player` holds the parts of the player screen: the tempo control, the score bar, the position
-    marker, and the line card of the cards style.
+    marker, and the line card.
   - `Library` holds the score card of the library screen.
   - `Inspector` holds the note inspector, its note rows, and the piano key that its keyboard is
     made of.
@@ -29,25 +29,26 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 - `Screens/`: one canvas per screen of the app. Each screen is a master component. Its other
   states are instances of it, so they stay in sync with it.
   - `Library` lists the imported scores.
-  - `Player` shows the score while the player practices. Its second instance shows the start of the
-    score. The third frame shows the note inspector open over the score. The fourth frame shows
-    another way to show the results: the notes turn back to black right after they are played, and
-    a strip above each line shows the hits and misses of each bar.
+  - `Player` shows the score while the player practices. Each line of the score sits on a white card
+    on a cool gray page, and the card of the current line has an amber edge. The top bar spans the
+    full width, and the cards scroll under it. The score scrolls so that the current line and the
+    next line show in full, and the line before them shows as far as the space allows.
 
-    The second row shows the same four states in the cards style. Each line of the score sits on
-    a white card on a cool gray page, and the card of the current line has an amber edge. The top
-    bar is the same full-width bar as in the plain style, and the cards scroll under it. The score scrolls so that the current line and the next line show
-    in full, and the line before them shows as far as the space allows.
+    The second frame shows the start of the score. The third frame shows the note inspector open
+    over the score. The fourth frame shows another way to show the results: the notes turn back to
+    black right after they are played, and a strip above each line shows the hits and misses of each
+    bar.
 - `Assets/`: the images that the canvases use.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
-  sync with the code and aren't a source for it.
+  sync with the code and aren't a source for it. The `Character` canvas compares styles for the
+  player screen. Its `Character · Plain` variant shows the score on a plain page, without the cards.
 
 ## Screen sizes
 
 The app runs in landscape only, on two tablets. Each screen canvas shows both:
 
-- The first rows are the iPad Pro 11", at 1194 × 834.
-- The rows below, named `· Galaxy Tab`, are the Samsung Galaxy Tab A11+, at
+- The first row is the iPad Pro 11", at 1194 × 834.
+- The row below, named `· Galaxy Tab`, is the Samsung Galaxy Tab A11+, at
   1280 × 800 dp. Its screen is 1920 × 1200 pixels, and the owner's tablet reports
   a density of 240 dpi, which is 1.5 pixels per dp.
 
@@ -56,7 +57,8 @@ show how the layout adapts:
 
 - The top bar and the library header stretch to the width of the screen. The
   score cards in the library share the width of each row.
-- The score view takes the height that the top bar leaves.
+- The score view reaches the bottom of the screen and continues under the top
+  bar.
 - The sheet and the position marker stay centered, and keep their distance from
   the bottom of the score view, so that the current line and the next line
   still show in full. The line before shows less on the Galaxy Tab, because its
