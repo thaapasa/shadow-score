@@ -275,3 +275,8 @@ color.key.note.container:      position.faint
 color.on-key-note-container:   position.bold
 
 color.keysig.soft: keysig.soft
+
+// The notes that the playback plays: dark orange, so that they stand out from
+// the amber marker behind them, and from the hits and misses.
+playing: boldness(color(#D95F00))
+color.playing: playing.mid

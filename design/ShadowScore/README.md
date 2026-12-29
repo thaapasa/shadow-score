@@ -20,8 +20,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
   in `app/`:
   - `Primitives` holds the buttons, the icon buttons, the piano status chip, and the language
     switch.
-  - `Player` holds the parts of the player screen: the tempo control, the score bar, the position
-    marker, and the line card.
+  - `Player` holds the parts of the player screen: the play button, the tempo control, the score
+    bar, the position marker, and the line card.
   - `Library` holds the score card of the library screen.
   - `Inspector` holds the note inspector, its note rows, and the piano key that its keyboard is
     made of.
@@ -37,7 +37,12 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
     The second frame shows the start of the score. The third frame shows the note inspector open
     over the score. The fourth frame shows another way to show the results: the notes turn back to
     black right after they are played, and a strip above each line shows the hits and misses of each
-    bar.
+    bar. The fifth frame shows the playback: the play button shows a stop icon, the notes that sound
+    are dark orange, and the position marker is on them. The other notes keep their hit and miss
+    colors.
+
+    The score bar and the metronome button are plans, and the strip is an alternative. The app has
+    none of them yet.
 - `Assets/`: the images that the canvases use.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it. The `Character` canvas compares styles for the
@@ -110,7 +115,8 @@ to match.
 The design follows the code by name:
 
 - The token `color.X` is the color `X` of the app, with the same value. The token `spacing.X`
-  is the spacing step `X` in the code.
+  is the spacing step `X` in the code. The token `color.playing` is the exception: it is the
+  `--playing` color of the score page.
 - A master component has the same name as its composable in the code. Its variant axes match the
   properties or the states that change how it looks.
 - The sample texts are the texts of the app.
