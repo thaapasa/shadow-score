@@ -71,8 +71,12 @@ sealed interface ScoreViewMessage {
         val notes: List<TappedNote>,
     ) : ScoreViewMessage
 
-    /** The player tapped a bar, but no note. [event] is the first event of that bar. */
-    data class TapBar(val event: Int) : ScoreViewMessage
+    /**
+     * The player tapped the score, but no note.
+     *
+     * @property event the first event of the tapped bar, or null if there is no event to move to.
+     */
+    data class TapBar(val event: Int?) : ScoreViewMessage
 }
 
 /**
@@ -144,7 +148,7 @@ object ScoreViewProtocol {
             "error" -> ScoreViewMessage.Error(message.message ?: "")
             "tapNote" ->
                 ScoreViewMessage.TapNote(message.event, message.bar, message.staves, message.x, message.notes)
-            "tapBar" -> message.event?.let { ScoreViewMessage.TapBar(it) }
+            "tapBar" -> ScoreViewMessage.TapBar(message.event)
             else -> null
         }
     }

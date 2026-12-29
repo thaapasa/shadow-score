@@ -15,8 +15,9 @@
 //   comes after a tied note at the end. The bar is the one of the tapped note,
 //   x is the center of its note head, and staves is the number of staves. The
 //   notes are the ones to show: { pitch, step, key, staff, onLine, held }.
-// - { type: "tapBar", event } when the player taps anywhere else in a line. The
-//   event is the index of the first event of the tapped bar.
+// - { type: "tapBar", event } when the player taps anywhere else. The event is
+//   the index of the first event of the tapped bar, or null if the tap is
+//   between the lines, or if no note comes after the start of the bar.
 //
 // When a repeat plays the tapped note or bar several times, the event is in the
 // pass closest to the position.
@@ -126,7 +127,9 @@ const ScoreView = (() => {
       music.style.marginTop = `${missing}px`;
       layoutCards();
     }
-    sheet.style.minHeight = `${lines[lines.length - 1].bottom + CARD_GAP}px`;
+    // At least the height of the screen, so that a tap below a short score still
+    // reaches the sheet.
+    sheet.style.minHeight = `max(100vh, ${lines[lines.length - 1].bottom + CARD_GAP}px)`;
     restyleMarks();
     showSounding();
     showPosition(false);
@@ -233,7 +236,7 @@ const ScoreView = (() => {
       }
     }
     if (closest) tapNote(closest);
-    else tapBar(x, y);
+    else post({ type: "tapBar", event: barEventAt(x, y) });
   });
 
   function tapNote(id) {
@@ -267,10 +270,10 @@ const ScoreView = (() => {
     });
   }
 
-  function tapBar(x, y) {
+  function barEventAt(x, y) {
     const top = sheet.getBoundingClientRect().top;
     const line = lines.find((l) => y >= top + l.top && y <= top + l.bottom);
-    if (!line) return;
+    if (!line) return null;
     const inLine = [...line.system.querySelectorAll("g.measure")];
     // The staff ends at the bar line. The box of the whole measure also has its
     // ties and slurs, which can reach into the next bar.
@@ -281,7 +284,7 @@ const ScoreView = (() => {
     const bar = [...music.querySelectorAll("g.measure")].indexOf(measure) + 1;
     // A bar of rests has no event, so the next note is the place to start.
     const event = closestPass((barBeats.get(bar) || []).map(eventFrom));
-    if (event < events.length) post({ type: "tapBar", event });
+    return event < events.length ? event : null;
   }
 
   // The index of the first event at the beat or after it. At the end, the

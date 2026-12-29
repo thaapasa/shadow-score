@@ -1,6 +1,7 @@
 package app.shadowscore.inspector
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,12 +20,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,8 +71,8 @@ internal fun inspectedNotes(notes: List<TappedNote>): List<InspectedNote> = note
  * The note inspector: a card next to the note that the player tapped. It shows the notes that start
  * there, where they are on the keyboard, and what the key signature changes.
  *
- * It covers the whole score, so that a tap outside the card closes the inspector and doesn't reach
- * the score.
+ * A tap on the card doesn't reach the score, but a tap outside it does, so that the player can go from
+ * one note to another. The card stays in its place when the player scrolls the score.
  */
 @Composable
 fun NoteInspector(tap: ScoreViewMessage.TapNote, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -79,7 +80,7 @@ fun NoteInspector(tap: ScoreViewMessage.TapNote, onClose: () -> Unit, modifier: 
     val notes = inspectedNotes(tap.notes)
     val key = KeySignature(tap.notes.first().key)
 
-    BoxWithConstraints(modifier.fillMaxSize().pointerInput(onClose) { detectTapGestures { onClose() } }) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
         // The card goes to the side of the note that has more room.
         val left = if (tap.x.dp < maxWidth / 2) tap.x.dp + NOTE_DISTANCE else tap.x.dp - NOTE_DISTANCE - CARD_WIDTH
         val shape = RoundedCornerShape(12.dp)
@@ -109,7 +110,7 @@ fun NoteInspector(tap: ScoreViewMessage.TapNote, onClose: () -> Unit, modifier: 
             }
             // A big chord scrolls, so that the keyboard stays in view.
             Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                Modifier.weight(1f, fill = false).verticalScroll(remember(tap) { ScrollState(0) }),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 notes.forEach { NoteRow(it, tap.staves) }

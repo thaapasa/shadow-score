@@ -159,7 +159,9 @@ fun PlayerScreen(
                                 message.event?.let(tapped::startAt)
                                 inspected = message to tapped.position
                             }
-                            is ScoreViewMessage.TapBar -> model?.practice?.startAt(message.event)
+                            // With the inspector open, the tap only closes it, and the position stays.
+                            is ScoreViewMessage.TapBar ->
+                                if (inspected != null) inspected = null else message.event?.let { model?.practice?.startAt(it) }
                             ScoreViewMessage.Ready -> Unit
                         }
                     },

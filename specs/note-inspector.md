@@ -10,8 +10,10 @@ Tapping a note in the score to see what it is and where it is on the keyboard.
       play, at the tapped note or after it.
 - [x] The inspector says when a tie holds the tapped note, so that the player
       doesn't play it again.
-- [x] While the inspector is open, a tap elsewhere on the score only closes it.
-      The position stays.
+- [x] While the inspector is open, the player can tap another note to see that
+      note instead. The position moves to it.
+- [x] While the inspector is open, a tap on the score that isn't on a note only
+      closes the inspector. The position stays.
 - [x] The inspector shows the name of the note.
 - [x] The inspector shows where the note is on a piano keyboard.
 - [x] If the key signature changes the note, the inspector says so. For example:

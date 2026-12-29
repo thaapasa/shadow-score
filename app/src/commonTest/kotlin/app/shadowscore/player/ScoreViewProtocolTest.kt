@@ -41,6 +41,7 @@ class ScoreViewProtocolTest {
         assertEquals(ScoreViewMessage.Ready, ScoreViewProtocol.parse("""{"type":"ready"}"""))
         assertEquals(ScoreViewMessage.Error("bad"), ScoreViewProtocol.parse("""{"type":"error","message":"bad"}"""))
         assertEquals(ScoreViewMessage.TapBar(12), ScoreViewProtocol.parse("""{"type":"tapBar","event":12}"""))
+        assertEquals(ScoreViewMessage.TapBar(null), ScoreViewProtocol.parse("""{"type":"tapBar","event":null}"""))
     }
 
     @Test

@@ -195,6 +195,10 @@ current position. For each note, the page sends the letter of the written note,
 the key signature, the staff, and the pitch that the player plays. Verovio knows
 all of these.
 
+While the inspector is open, a tap on another note shows that note instead. Any
+other tap on the score only closes the inspector. The page doesn't know whether
+the inspector is open, so the app decides what to do with each tap.
+
 The app computes the rest in shared code. The difference between the letter and
 the pitch gives the accidental and the octave. If the key signature alters the
 letter in the same way, the app shows a hint such as "on the F line, but you
