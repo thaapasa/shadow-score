@@ -18,7 +18,7 @@ see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
       color. Older notes keep a faint tint, so that the player can still tell a
       hit from a miss.
 - [x] The follower handles chords. A chord is one event in the score.
-- [ ] The follower handles both hands.
+- [ ] The follower handles both hands. It matches them together.
 
 ## Position
 
@@ -26,6 +26,9 @@ see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
 - [ ] If the player restarts a hard part or jumps somewhere else, the follower
       finds the new position and keeps tracking from there.
 - [ ] The follower follows repeats, D.S., and coda.
+- [ ] If the player plays a repeated section again after the follower has moved
+      on, the follower returns to that section once the notes show where the
+      player is.
 - [ ] The follower doesn't jump between passages that look alike. When the
       position is ambiguous, it waits until the music tells the passages apart.
 
@@ -44,8 +47,3 @@ never moves on without the player.
   warping, or a hidden Markov model.
 - The size of the window of recent notes that the follower uses to find the
   player after a jump, and how much it prefers to stay where it was.
-
-## Open questions
-
-- Should the follower match the two hands separately or together? The choice
-  gets tuned in the follower robustness phase.

@@ -105,8 +105,7 @@ The plan for the later phases:
    against a metronome. It estimates your current pace from the last few matched
    notes. Then it scores how closely each gap between two notes fits the written
    note lengths at that pace.
-5. **Both hands.** The engine can match the two hands separately or together.
-   The choice gets tuned in the follower robustness phase.
+5. **Both hands.** The engine matches the two hands together.
 
 ## Score view
 

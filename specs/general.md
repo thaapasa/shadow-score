@@ -11,8 +11,10 @@ accounts, and no sharing between users.
       the Galaxy Tab A11+ and the iPad Pro 11".
 - [x] The app takes its input only from a digital piano over MIDI. See
       [MIDI input](midi.md).
-- [x] The app never waits for the player and never pushes the player along with
-      a timer. It follows the player. See [Follower](follower.md).
+- [x] While the player practices, the app never waits for the player and never
+      pushes the player along with a timer. It follows the player. See
+      [Follower](follower.md). [Playback](playback.md) is a different mode,
+      where the app controls the position.
 - [x] The follower engine has no platform or UI code, so that an iPad app can
       use it later.
 

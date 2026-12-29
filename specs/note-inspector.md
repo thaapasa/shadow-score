@@ -3,6 +3,8 @@
 Tapping a note in the score to see what it is and where it is on the keyboard.
 
 - [ ] The player can tap a note in the score to open the note inspector.
+- [ ] Tapping a note also moves the position to that note, so that the player
+      can start from the middle of a bar.
 - [ ] The inspector shows the name of the note.
 - [ ] The inspector shows where the note is on a piano keyboard.
 - [ ] If the key signature changes the note, the inspector says so. For example:
