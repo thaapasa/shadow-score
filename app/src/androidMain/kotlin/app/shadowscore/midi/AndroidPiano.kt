@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.media.midi.MidiDevice
 import android.media.midi.MidiDeviceInfo
+import android.media.midi.MidiDeviceStatus
 import android.media.midi.MidiInputPort
 import android.media.midi.MidiManager
 import android.media.midi.MidiOutputPort
@@ -63,6 +64,14 @@ class AndroidPiano(context: Context) : Piano {
                 connectFirst()
             }
         }
+
+        /** Android calls this when a port opens or closes, such as when another app frees the input port. */
+        override fun onDeviceStatusChanged(status: MidiDeviceStatus) {
+            val info = status.deviceInfo
+            if (info.id != deviceInfo?.id || inputPort != null) return
+            val number = inputPortNumber(info) ?: return
+            if (!status.isInputPortOpen(number)) openInputPort(info)
+        }
     }
 
     /** Starts to listen for the piano. */
@@ -114,12 +123,22 @@ class AndroidPiano(context: Context) : Piano {
             device = opened
             port = openedPort
             openedPort?.connect(Receiver())
-            // This is null if another app has the port open. The follower works without it.
-            inputPort = info.ports.firstOrNull { it.type == MidiDeviceInfo.PortInfo.TYPE_INPUT }
-                ?.let { opened.openInputPort(it.portNumber) }
-            mutableStatus.value = PianoStatus.Connected(deviceName(info), canPlay = inputPort != null)
+            openInputPort(info)
         }, handler)
     }
+
+    /**
+     * Opens the port that plays notes on the connected piano, and updates the status. Only one app
+     * can have the port open. If another app has it, the follower still works.
+     */
+    private fun openInputPort(info: MidiDeviceInfo) {
+        val device = device ?: return
+        inputPort = inputPortNumber(info)?.let(device::openInputPort)
+        mutableStatus.value = PianoStatus.Connected(deviceName(info), canPlay = inputPort != null)
+    }
+
+    private fun inputPortNumber(info: MidiDeviceInfo): Int? =
+        info.ports.firstOrNull { it.type == MidiDeviceInfo.PortInfo.TYPE_INPUT }?.portNumber
 
     private fun disconnect() {
         inputPort?.close()

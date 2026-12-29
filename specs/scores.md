@@ -29,8 +29,9 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
       the player is on and the line after it always show in full. The line
       before shows as far as the space allows. At the start of the score, the
       first line is at the top of the screen.
-- [x] The score scrolls with the position that the [follower](follower.md)
-      gives, not with a timer.
+- [x] While the player practices, the score scrolls with the position that the
+      [follower](follower.md) gives, not with a timer. [Playback](playback.md)
+      is a different mode, where the app controls the position.
 - [x] A marker shows the place in the score where the follower thinks the player
       is.
 - [x] Tapping the score where there is no note moves the position to the start
