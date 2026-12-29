@@ -15,6 +15,12 @@ class TextsTest {
     }
 
     @Test
+    fun comparesThePracticeTempoToTheWrittenOne() {
+        assertEquals("80 % of 104", EnglishTexts.percentOf(80, 104))
+        assertEquals("80 % (104)", FinnishTexts.percentOf(80, 104))
+    }
+
+    @Test
     fun translatesTheKeysOfTheLibrary() {
         assertEquals("G major", EnglishTexts.keyName("G major"))
         assertEquals("G-duuri", FinnishTexts.keyName("G major"))

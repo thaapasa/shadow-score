@@ -34,7 +34,10 @@ import app.shadowscore.theme.Icons
 import app.shadowscore.theme.Spacing
 import app.shadowscore.theme.Type
 
-/** A round 44 dp button with an icon. The active state is filled with the primary color. */
+/**
+ * A round 44 dp button with an icon. The active state is filled with the primary color, and the
+ * disabled state has a pale icon.
+ */
 @Composable
 fun IconButton(
     icon: ImageVector,
@@ -42,6 +45,7 @@ fun IconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     active: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val shape = CircleShape
     val base = modifier.size(44.dp).clip(shape)
@@ -51,14 +55,20 @@ fun IconButton(
         base.background(Colors.surface).border(1.5.dp, Colors.outlineVariant, shape)
     }
     Box(
-        styled.clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
+        styled.clickable(enabled, role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Image(
             icon,
             contentDescription = contentDescription,
             modifier = Modifier.size(24.dp),
-            colorFilter = ColorFilter.tint(if (active) Colors.onPrimary else Colors.textPrimary),
+            colorFilter = ColorFilter.tint(
+                when {
+                    !enabled -> Colors.textDisabled
+                    active -> Colors.onPrimary
+                    else -> Colors.textPrimary
+                },
+            ),
         )
     }
 }

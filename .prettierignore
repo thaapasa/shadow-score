@@ -1,1 +1,3 @@
 design/
+# The library index of an old version, exactly as the app wrote it.
+testdata/library/

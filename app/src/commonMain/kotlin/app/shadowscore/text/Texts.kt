@@ -54,6 +54,12 @@ interface Texts {
     val noPiano: String
     val back: String
     fun barOf(bar: Int, bars: Int): String
+    val slower: String
+    val faster: String
+
+    /** The practice tempo as a percentage of the written tempo, which is [bpm]. */
+    fun percentOf(percent: Int, bpm: Int): String
+    val bpm: String
     val debugKeyboard: String
     val playNext: String
 

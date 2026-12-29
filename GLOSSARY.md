@@ -18,7 +18,8 @@ musical terms, and the second part the parts of the app.
   eighth notes, instead of a flag on each note.
 - **Beat**: the steady pulse of the music. The time signature says how many
   beats a bar has.
-- **BPM**: beats per minute, the unit of tempo.
+- **BPM**: beats per minute, the unit of tempo. The BPM counts the note that the
+  tempo mark shows, such as a dotted quarter note in 6/8.
 - **Chord**: several notes that start at the same time.
 - **Clef**: the sign at the start of each staff that tells which line is which
   note. Piano music uses the treble clef and the bass clef.
@@ -119,4 +120,5 @@ musical terms, and the second part the parts of the app.
   session as MIDI.
 - **Tempo control**: the part of the player screen that shows the practice
   tempo, with buttons to make it slower or faster and to turn the metronome on.
-- **Written tempo**: the tempo printed in the score.
+- **Written tempo**: the tempo written in the score. If the tempo changes in the
+  middle, the written tempo is the first one.

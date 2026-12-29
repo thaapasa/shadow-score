@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.shadowscore.PlatformBackHandler
 import app.shadowscore.engine.PlayedNote
+import app.shadowscore.engine.PracticeTempo
 import app.shadowscore.inspector.NoteInspector
 import app.shadowscore.library.LibraryEntry
 import app.shadowscore.midi.Piano
@@ -45,6 +47,7 @@ import app.shadowscore.ui.PianoStatus
  *
  * @param loadScore reads the MusicXML text of the score.
  * @param debugTools whether to offer the debug keyboard, which plays notes without a piano.
+ * @param onTempo saves the practice tempo of the score, as a percentage of the written tempo.
  */
 @Composable
 fun PlayerScreen(
@@ -52,6 +55,7 @@ fun PlayerScreen(
     loadScore: suspend () -> String,
     piano: Piano,
     debugTools: Boolean,
+    onTempo: (Int) -> Unit,
     onBack: () -> Unit,
 ) {
     val texts = LocalTexts.current
@@ -59,6 +63,8 @@ fun PlayerScreen(
     val musicXml = loaded?.getOrNull()
     var practice by remember(musicXml) { mutableStateOf<Practice?>(null) }
     var bars by remember(musicXml) { mutableStateOf(entry.score.bars) }
+    var tempo by remember(musicXml) { mutableStateOf<PracticeTempo?>(null) }
+    var tempoPercent by remember { mutableIntStateOf(entry.score.tempoPercent ?: 100) }
     var renderFailed by remember(musicXml) { mutableStateOf(false) }
     val failed = renderFailed || loaded?.isFailure == true
     // The note inspector, with the position that the tap moved to.
@@ -85,6 +91,12 @@ fun PlayerScreen(
             ).joinToString(" · "),
             onBack = onBack,
         ) {
+            tempo?.let {
+                TempoControl(it, tempoPercent, onPercent = { percent ->
+                    tempoPercent = percent
+                    onTempo(percent)
+                })
+            }
             if (debugTools) {
                 IconButton(
                     Icons.keyboard,
@@ -107,6 +119,7 @@ fun PlayerScreen(
                             is ScoreViewMessage.Loaded -> {
                                 practice = Practice(message.events)
                                 bars = message.bars
+                                tempo = PracticeTempo(message.tempos, message.tempoBeat, entry.score.time)
                             }
                             is ScoreViewMessage.Error -> renderFailed = true
                             is ScoreViewMessage.TapNote -> practice?.let { tapped ->

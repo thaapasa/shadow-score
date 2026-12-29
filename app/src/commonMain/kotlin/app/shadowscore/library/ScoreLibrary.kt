@@ -21,7 +21,12 @@ import kotlinx.serialization.json.Json
 /** A score file that the player opened, before the app has read it. */
 class ImportedFile(val name: String, val bytes: ByteArray)
 
-/** A score in the library, as the library index saves it. */
+/**
+ * A score in the library, as the library index saves it.
+ *
+ * @property tempoPercent the practice tempo as a percentage of the written tempo, or null if the
+ *   player hasn't changed it.
+ */
 @Serializable
 data class StoredScore(
     val id: String,
@@ -32,6 +37,7 @@ data class StoredScore(
     val key: String? = null,
     val time: String? = null,
     val bars: Int = 0,
+    val tempoPercent: Int? = null,
 )
 
 /** One score of the library screen. A broken score has lost its file. */
@@ -40,6 +46,10 @@ data class LibraryEntry(val score: StoredScore, val broken: Boolean) {
     val title: String get() = score.title ?: score.fileName.substringBeforeLast('.')
 }
 
+/**
+ * The contents of `library.json`. The first version of the file has no version number, so the
+ * default must stay 1. Version 2 added [StoredScore.tempoPercent].
+ */
 @Serializable
 private data class LibraryIndex(val version: Int = 1, val scores: List<StoredScore> = emptyList())
 
@@ -97,6 +107,13 @@ class ScoreLibrary(private val dir: Path, private val fileSystem: FileSystem = S
         readText(Path(dir, score.file))
     }
 
+    /** Saves the practice tempo of a score, as a percentage of the written tempo. */
+    suspend fun setTempo(id: String, percent: Int) = io {
+        scores = scores.map { if (it.id == id) it.copy(tempoPercent = percent) else it }
+        writeIndex()
+        publish()
+    }
+
     suspend fun remove(id: String) = io {
         val score = scores.firstOrNull { it.id == id } ?: return@io
         val path = Path(dir, score.file)
@@ -119,7 +136,7 @@ class ScoreLibrary(private val dir: Path, private val fileSystem: FileSystem = S
     }
 
     private fun writeIndex() {
-        fileSystem.writeTextAtomically(indexPath, json.encodeToString(LibraryIndex(scores = scores)))
+        fileSystem.writeTextAtomically(indexPath, json.encodeToString(LibraryIndex(INDEX_VERSION, scores)))
     }
 
     private fun readText(path: Path): String =
@@ -140,5 +157,6 @@ class ScoreLibrary(private val dir: Path, private val fileSystem: FileSystem = S
 
     private companion object {
         const val SCORE_EXTENSION = ".musicxml"
+        const val INDEX_VERSION = 2
     }
 }

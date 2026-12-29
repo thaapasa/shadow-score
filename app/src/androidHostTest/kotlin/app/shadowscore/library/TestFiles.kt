@@ -9,7 +9,9 @@ import java.util.zip.ZipOutputStream
 object TestFiles {
     private val dir = File(System.getProperty("testdata.dir") ?: error("The testdata.dir property is not set"))
 
-    fun minuet(): ByteArray = File(dir, "minuet.musicxml").readBytes()
+    fun minuet(): ByteArray = file("minuet.musicxml")
+
+    fun file(name: String): ByteArray = File(dir, name).readBytes()
 
     /** The notes of `notes.musicxml`, from the file that `testdata/tools/score-events.mjs` writes. */
     fun notes(): List<TappedNote> = File(dir, "notes.notes.txt").readLines().map { line ->

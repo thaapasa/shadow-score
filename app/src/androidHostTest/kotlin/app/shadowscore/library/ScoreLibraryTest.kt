@@ -65,4 +65,51 @@ class ScoreLibraryTest {
         val reopened = library().apply { load() }
         assertEquals(listOf("Minuet in G"), reopened.entries.value.map { it.title })
     }
+
+    @Test
+    fun remembersThePracticeTempoOfEachScore() = runTest {
+        val library = library().apply { load() }
+        val slow = library.import(ImportedFile("slow.musicxml", TestFiles.minuet()))
+        library.import(ImportedFile("other.musicxml", TestFiles.minuet()))
+        library.setTempo(slow.id, 80)
+        assertEquals(listOf(80, null), library.entries.value.map { it.score.tempoPercent })
+
+        val reopened = library().apply { load() }
+        assertEquals(listOf(80, null), reopened.entries.value.map { it.score.tempoPercent })
+    }
+
+    /** The file is a copy of what the app wrote before it had a practice tempo. */
+    @Test
+    fun opensTheLibraryOfVersion1() = runTest {
+        val index = File(dir, "library.json").apply { writeBytes(TestFiles.file("library/version-1.json")) }
+        File(dir, "d3928b6e9036c622.musicxml").writeBytes(TestFiles.minuet())
+        File(dir, "c04d95a968f193eb.musicxml").writeBytes(TestFiles.file("coda.musicxml"))
+
+        val library = library().apply { load() }
+        val minuet = StoredScore(
+            id = "d3928b6e9036c622",
+            file = "d3928b6e9036c622.musicxml",
+            fileName = "minuet.musicxml",
+            title = "Minuet in G",
+            composer = "Christian Petzold",
+            key = "G major",
+            time = "3/4",
+            bars = 32,
+        )
+        val coda = StoredScore(
+            id = "c04d95a968f193eb",
+            file = "c04d95a968f193eb.musicxml",
+            fileName = "coda.musicxml",
+            title = "Endings and D.S. al Coda",
+            time = "4/4",
+            bars = 12,
+        )
+        assertEquals(listOf(minuet, coda).map { LibraryEntry(it, broken = false) }, library.entries.value)
+        assertTrue(library.read(minuet.id).contains("<work-title>Minuet in G</work-title>"))
+
+        library.setTempo(minuet.id, 75)
+        assertTrue(index.readText().contains("\"version\": 2"))
+        val reopened = library().apply { load() }
+        assertEquals(listOf(minuet.copy(tempoPercent = 75), coda), reopened.entries.value.map { it.score })
+    }
 }

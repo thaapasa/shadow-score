@@ -27,6 +27,11 @@ object FinnishTexts : Texts {
     override val noPiano = "Ei pianoa"
     override val back = "Takaisin"
     override fun barOf(bar: Int, bars: Int) = "Tahti $bar/$bars"
+    override val slower = "Hitaammin"
+    override val faster = "Nopeammin"
+    // Without words, because the ending of the number would depend on how it's read: 104:stä, 106:sta.
+    override fun percentOf(percent: Int, bpm: Int) = "$percent % ($bpm)"
+    override val bpm = "BPM"
     override val debugKeyboard = "Testikoskettimet"
     override val playNext = "Soita seuraava"
 

@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -96,13 +97,15 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                 )
                 is Screen.Player -> {
                     val entry = entries.firstOrNull { it.id == current.scoreId }
-                    if (entry != null) {
+                    // Each score gets a new screen, so that nothing carries over from the last one.
+                    if (entry != null) key(entry.id) {
                         PlatformBackHandler { screen = Screen.Library }
                         PlayerScreen(
                             entry = entry,
                             loadScore = { library.read(entry.id) },
                             piano = services.piano,
                             debugTools = services.debugTools,
+                            onTempo = { percent -> scope.launch { library.setTempo(entry.id, percent) } },
                             onBack = { screen = Screen.Library },
                         )
                     }

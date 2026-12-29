@@ -20,6 +20,10 @@ object EnglishTexts : Texts {
     override val noPiano = "No piano"
     override val back = "Back"
     override fun barOf(bar: Int, bars: Int) = "Bar $bar of $bars"
+    override val slower = "Slower"
+    override val faster = "Faster"
+    override fun percentOf(percent: Int, bpm: Int) = "$percent % of $bpm"
+    override val bpm = "BPM"
     override val debugKeyboard = "Debug keyboard"
     override val playNext = "Play next"
 

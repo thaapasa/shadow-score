@@ -92,6 +92,27 @@ object Type {
     val body: TextStyle
         @Composable get() = label.copy(fontWeight = FontWeight.Normal)
 
+    /** A number that changes in place, such as the tempo. All digits have the same width. */
+    val number: TextStyle
+        @Composable get() = TextStyle(
+            fontFamily = Fonts.sans,
+            fontSize = 24.sp,
+            lineHeight = 29.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = "tnum",
+            color = Colors.textPrimary,
+        )
+
+    val numberDetail: TextStyle
+        @Composable get() = TextStyle(
+            fontFamily = Fonts.sans,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.Medium,
+            fontFeatureSettings = "tnum",
+            color = Colors.textSecondary,
+        )
+
     val button: TextStyle
         @Composable get() = TextStyle(
             fontFamily = Fonts.sans,
