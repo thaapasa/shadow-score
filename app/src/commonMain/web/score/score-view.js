@@ -6,8 +6,9 @@
 // with JSON messages through the bridge that the app adds:
 //
 // - { type: "ready" } when Verovio has started.
-// - { type: "loaded", events, bars } when a score is rendered. The events are
-//   the ones that scoreEvents() returns, with the line index of each event.
+// - { type: "loaded", events, bars, tempos, tempoBeat } when a score is
+//   rendered. The events and the tempos are the ones that scoreEvents()
+//   returns, with the line index of each event.
 // - { type: "error", message } when Verovio can't render the score.
 // - { type: "tapNote", event, bar, staves, x, notes } when the player taps a
 //   note. The event is the index of the event to move to, or null if no note
@@ -40,6 +41,8 @@ const ScoreView = (() => {
   let events = [];
   let held = [];
   let barBeats = new Map();
+  let tempos = [];
+  let tempoBeat = null;
   let details = new Map();
   let eventLines = [];
   let lines = [];
@@ -79,6 +82,8 @@ const ScoreView = (() => {
       post({
         type: "loaded",
         bars,
+        tempos,
+        tempoBeat,
         events: events.map((event, index) => ({
           ...event,
           line: eventLines[index],
@@ -147,7 +152,7 @@ const ScoreView = (() => {
     if (!toolkit.loadData(score))
       throw new Error("Verovio can't read the score");
     music.innerHTML = toolkit.renderToSVG(1);
-    ({ events, held, barBeats } = scoreEvents(toolkit));
+    ({ events, held, barBeats, tempos, tempoBeat } = scoreEvents(toolkit));
     details = noteDetails(toolkit.getMEI());
   }
 

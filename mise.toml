@@ -20,7 +20,7 @@ description = "Build the debug app"
 run = "./gradlew :androidApp:assembleDebug"
 
 [tasks.testdata]
-description = "Write the follower events of the test scores for the engine tests"
+description = "Write the events of the test scores for the engine tests"
 dir = "testdata/tools"
 run = [
   "npm ci --silent",
@@ -30,6 +30,7 @@ run = [
   "node score-events.mjs ../coda.musicxml ../coda.events.txt",
   "node score-events.mjs ../fine.musicxml ../fine.events.txt",
   "node score-events.mjs ../notes.musicxml ../notes.events.txt ../notes.notes.txt",
+  "node score-events.mjs ../tempo.musicxml ../tempo.events.txt ../tempo.tempos.txt",
 ]
 
 [tasks.lint]

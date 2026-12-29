@@ -5,8 +5,9 @@ package app.shadowscore.engine
  *
  * @property id the ID of the note in the rendered score, so that the score view can color it.
  * @property pitch the MIDI note number, such as 60 for middle C.
+ * @property beats how long the note sounds, in quarter notes, with the notes that are tied to it.
  */
-data class ScoreNote(val id: String, val pitch: Int)
+data class ScoreNote(val id: String, val pitch: Int, val beats: Double = 0.0)
 
 /**
  * The notes that start at the same time, such as a chord, or a melody note and the bass note under
@@ -20,6 +21,9 @@ data class ScoreEvent(val notes: List<ScoreNote>, val beat: Double = 0.0, val ba
         require(notes.isNotEmpty()) { "An event needs at least one note" }
     }
 }
+
+/** The tempo from [beat] on, in quarter notes per minute. The beat counts like the one of [ScoreEvent]. */
+data class TempoMark(val beat: Double, val bpm: Double)
 
 /** A note that the player played on the piano. */
 data class PlayedNote(val pitch: Int, val timeMillis: Long = 0)

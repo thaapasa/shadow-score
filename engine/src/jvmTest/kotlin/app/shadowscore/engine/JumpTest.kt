@@ -68,7 +68,7 @@ class JumpTest {
      */
     private fun assertFinds(follower: Follower, events: List<ScoreEvent>, range: IntRange, withinNotes: Int) {
         fun isWithPlayer(event: Int) =
-            (follower.position - 1..follower.position).any { events.getOrNull(it)?.notes == events[event].notes }
+            (follower.position - 1..follower.position).any { ids(events.getOrNull(it)) == ids(events[event]) }
 
         assertFalse(isWithPlayer(range.first))
         var played = 0
@@ -78,6 +78,8 @@ class JumpTest {
             if (played >= withinNotes) assertTrue(isWithPlayer(event), "Lost at event $event after $played notes")
         }
     }
+
+    private fun ids(event: ScoreEvent?) = event?.notes?.map { it.id }
 
     private fun Follower.playEvents(events: List<ScoreEvent>, range: IntRange) =
         range.forEach { index -> events[index].notes.forEach { play(PlayedNote(it.pitch)) } }

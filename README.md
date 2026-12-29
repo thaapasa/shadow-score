@@ -115,7 +115,7 @@ The tasks:
   Prettier.
 - `mise run lint`: run the same checks as the continuous integration (CI)
   workflow: the format check and the tests.
-- `mise run testdata`: write the follower events of the test scores again. See
+- `mise run testdata`: write the events of the test scores again. See
   [Test scores](#test-scores).
 
 ### Project layout
@@ -156,10 +156,11 @@ build work there, but the emulator doesn't.
 
 ### Test scores
 
-The engine tests read the follower events of the scores in `testdata/`. The
-events come from Verovio, through the same code that the score view uses, so
-that the tests match the app. After you add a score or update Verovio, add the
-score to the `testdata` task in `mise.toml`, and run `mise run testdata`.
+The engine tests read the events of the scores in `testdata/`: the notes, their
+lengths, and for some scores the tempos. The events come from Verovio, through
+the same code that the score view uses, so that the tests match the app. After
+you add a score or update Verovio, add the score to the `testdata` task in
+`mise.toml`, and run `mise run testdata`.
 
 ### Testing with recordings
 

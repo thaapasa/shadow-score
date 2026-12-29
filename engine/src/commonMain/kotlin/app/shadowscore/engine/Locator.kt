@@ -39,8 +39,11 @@ internal class Locator(events: List<ScoreEvent>, private val lookahead: Int) {
     private var ambiguousNotes = 0
 
     init {
-        val numbers = mutableMapOf<List<ScoreNote>, Int>()
-        written = IntArray(events.size) { numbers.getOrPut(events[it].notes) { numbers.size } }
+        // The IDs tell the written notes. The length of a note can differ between the passes.
+        val numbers = mutableMapOf<List<String>, Int>()
+        written = IntArray(events.size) { index ->
+            numbers.getOrPut(events[index].notes.map { it.id }) { numbers.size }
+        }
         startAt(0)
     }
 

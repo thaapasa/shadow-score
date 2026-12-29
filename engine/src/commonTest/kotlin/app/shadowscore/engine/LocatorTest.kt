@@ -34,9 +34,11 @@ class LocatorTest {
 
     @Test
     fun returnsToARepeatThatThePlayerPlaysAThirdTime() {
+        // A tie at the end of the section makes a note longer in one pass only.
         val section = line(60..67, "section")
+        val longer = section.map { event -> event.copy(notes = event.notes.map { it.copy(beats = 2.0) }) }
         val ending = line(80..89, "ending")
-        val follower = Follower(section + section + ending)
+        val follower = Follower(section + longer + ending)
         repeat(2) { follower.playAll(60..67) }
         follower.playAll(80..82)
         // The passes look the same, but they are one written passage, so there is no extra wait.

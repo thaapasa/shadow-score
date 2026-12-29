@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import app.shadowscore.engine.Judgment
 import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.ScoreNote
+import app.shadowscore.engine.TempoMark
 import app.shadowscore.engine.Verdict
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -32,8 +33,21 @@ expect fun ScoreView(
 sealed interface ScoreViewMessage {
     data object Ready : ScoreViewMessage
 
-    /** The page has rendered the score. [lines] holds the line index of each event. */
-    data class Loaded(val events: List<ScoreEvent>, val lines: List<Int>, val bars: Int) : ScoreViewMessage
+    /**
+     * The page has rendered the score.
+     *
+     * @property lines the line index of each event.
+     * @property tempos the tempos of the score in playing order, or an empty list if it has none.
+     * @property tempoBeat how many quarter notes long the beat of the first tempo mark is, or null
+     *   if the score doesn't print one.
+     */
+    data class Loaded(
+        val events: List<ScoreEvent>,
+        val lines: List<Int>,
+        val bars: Int,
+        val tempos: List<TempoMark> = emptyList(),
+        val tempoBeat: Double? = null,
+    ) : ScoreViewMessage
 
     data class Error(val message: String) : ScoreViewMessage
 
@@ -93,13 +107,18 @@ object ScoreViewProtocol {
         val staves: Int = 1,
         val x: Float = 0f,
         val notes: List<TappedNote> = emptyList(),
+        val tempos: List<Tempo> = emptyList(),
+        val tempoBeat: Double? = null,
     )
 
     @Serializable
     private data class Event(val beat: Double, val bar: Int, val line: Int = 0, val notes: List<Note>)
 
     @Serializable
-    private data class Note(val id: String, val pitch: Int)
+    private data class Note(val id: String, val pitch: Int, val beats: Double = 0.0)
+
+    @Serializable
+    private data class Tempo(val beat: Double, val bpm: Double)
 
     @Serializable
     private data class Mark(val id: String, val verdict: String)
@@ -111,10 +130,13 @@ object ScoreViewProtocol {
             "ready" -> ScoreViewMessage.Ready
             "loaded" -> ScoreViewMessage.Loaded(
                 events = message.events.map { event ->
-                    ScoreEvent(event.notes.map { ScoreNote(it.id, it.pitch) }, beat = event.beat, bar = event.bar)
+                    val notes = event.notes.map { ScoreNote(it.id, it.pitch, it.beats) }
+                    ScoreEvent(notes, beat = event.beat, bar = event.bar)
                 },
                 lines = message.events.map { it.line },
                 bars = message.bars,
+                tempos = message.tempos.map { TempoMark(it.beat, it.bpm) },
+                tempoBeat = message.tempoBeat,
             )
             "error" -> ScoreViewMessage.Error(message.message ?: "")
             "tapNote" ->

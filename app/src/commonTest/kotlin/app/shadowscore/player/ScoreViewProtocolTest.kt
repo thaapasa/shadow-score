@@ -3,6 +3,7 @@ package app.shadowscore.player
 import app.shadowscore.engine.Judgment
 import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.ScoreNote
+import app.shadowscore.engine.TempoMark
 import app.shadowscore.engine.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,19 +13,27 @@ class ScoreViewProtocolTest {
     @Test
     fun readsTheEventsOfALoadedScore() {
         val message = ScoreViewProtocol.parse(
-            """{"type":"loaded","bars":2,"events":[
-                {"beat":0,"bar":1,"line":0,"notes":[{"id":"a","pitch":74},{"id":"b","pitch":55}]},
+            """{"type":"loaded","bars":2,"tempos":[{"beat":0,"bpm":90},{"beat":1.5,"bpm":61.5}],"tempoBeat":1.5,"events":[
+                {"beat":0,"bar":1,"line":0,"notes":[{"id":"a","pitch":74,"beats":1.5},{"id":"b","pitch":55,"beats":3}]},
                 {"beat":1.5,"bar":2,"line":1,"notes":[{"id":"c","pitch":67}]}]}""",
         )
         val expected = ScoreViewMessage.Loaded(
             events = listOf(
-                ScoreEvent(listOf(ScoreNote("a", 74), ScoreNote("b", 55)), beat = 0.0, bar = 1),
+                ScoreEvent(listOf(ScoreNote("a", 74, 1.5), ScoreNote("b", 55, 3.0)), beat = 0.0, bar = 1),
                 ScoreEvent(listOf(ScoreNote("c", 67)), beat = 1.5, bar = 2),
             ),
             lines = listOf(0, 1),
             bars = 2,
+            tempos = listOf(TempoMark(0.0, 90.0), TempoMark(1.5, 61.5)),
+            tempoBeat = 1.5,
         )
         assertEquals(expected, message)
+    }
+
+    @Test
+    fun readsAScoreWithoutATempo() {
+        val message = ScoreViewProtocol.parse("""{"type":"loaded","bars":1,"tempos":[],"tempoBeat":null,"events":[]}""")
+        assertEquals(ScoreViewMessage.Loaded(emptyList(), emptyList(), bars = 1), message)
     }
 
     @Test

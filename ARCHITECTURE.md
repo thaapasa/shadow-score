@@ -153,6 +153,13 @@ Verovio C++ library into the app is a cleaner option for later.
 [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) is an alternative to
 Verovio.
 
+The page also reads how long each note sounds, and the tempos of the score. The
+length runs from the start of a note to its end in the timemap, over the ties.
+The tempos come from the `<tempo>` elements of the MEI, which is Verovio's own
+score format, and not from the timemap. Verovio 6.5.0 uses 120 in the timemap
+when the score has no tempo, applies a change in the middle of a bar to the
+whole bar, and keeps the old tempo after a jump back.
+
 ## Note inspector
 
 When the player taps the score, the page finds the note head closest to the tap

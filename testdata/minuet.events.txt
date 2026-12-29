@@ -1,123 +1,123 @@
-0 1 74:qhghzyb 55:y1waypqj 59:a3ie8ud 62:b37hn12
-1 1 67:s82fpt
-1.5 1 69:t3elz0m
-2 1 71:v6sh6uc 57:c1kyp1ws
-2.5 1 72:wgj8qwy
-3 2 74:p1r78e3w 59:tmeaduc
-4 2 67:qjepdrb
-5 2 67:r1y47wy7
-6 3 76:g1ho95rp 60:pmwmthe
-7 3 72:i4s4uc4
-7.5 3 74:jo3qcsy
-8 3 76:l1wb3e2s
-8.5 3 78:m1c77hfv
-9 4 79:cfjak8c 59:goma0gm
-10 4 67:d16zdwlv
-11 4 67:e11izfdo
-12 5 72:t16fzqxk 57:b1bp6nfw
-13 5 74:v1n4j8tk
-13.5 5 72:w1qijfro
-14 5 71:y1ccvmbx
-14.5 5 69:z1onwf8y
-15 6 71:o186unp8 55:w1905d68
-16 6 72:qqy4i76
-16.5 6 71:r3ruo0a
-17 6 69:t12l1c7g
-17.5 6 67:u19knp2v
-18 7 66:j1rmtrje 62:s82tfll
-19 7 67:m1sctd0l
-19.5 7 69:n41nhpl
-20 7 71:p1pgsif9 59:t14q1aig
-20.5 7 67:q1m10xie
-21 8 69:g1gv1amb 62:i1yz9fdu
-22 8 50:j16qode7
-23 8 48:k16e8mly
-24 9 74:xl2xv5c 59:f9n3x7f
-25 9 67:z1f9wq1
-25.5 9 69:a1cyeyp3
-26 9 71:c1vlx8nz 57:g1a9x3r7
-26.5 9 72:d442sxk
-27 10 74:tbrzaff 59:x1azmn68
-28 10 67:uh31vrx 55:yj3q1z9
-29 10 67:v1aak2lp 59:zymttu
-30 11 76:m56ze40 60:v1vwdyp
-31 11 72:ojdvior
-31.5 11 74:p1lbogsu
-32 11 76:r11fu5of
-32.5 11 78:s12rtncy
-33 12 79:i1nb62c3 59:mb06m4d
-34 12 67:jkg2d2a 60:n10ahdpa
-35 12 67:kccwrwf 59:p1k68kr4
-35.5 12 57:qop993u
-36 13 72:dvn23fz 55:l1gqfmuu
-37 13 74:f72br06
-37.5 13 72:g14vagd9
-38 13 71:i12soi0 57:mdco0s4
-38.5 13 69:jrbgpnr
-39 14 71:z855ag 59:h1s3hncn
-40 14 72:bfnxpbz
-40.5 14 71:cjxbu3k
-41 14 69:ex2e5iz 55:illa1sy
-41.5 14 67:f1eiswrh
-42 15 69:v5g8y4a 60:ete8iez
-43 15 71:x1itv918
-43.5 15 69:y12mu2tn
-44 15 67:a1xd8ah 62:ffvkmz9
-44.5 15 66:b15on24b
-45 16 67:s1q4sot3 55:ue19588
-47 16 43:v1v5lexf
-48 17 83:i1i53k8 55:q158rxyr
-49 17 79:k18bi7ed
-49.5 17 81:l1l16zx8
-50 17 83:n14v1yax
-50.5 17 79:osg2r92
-51 18 81:d94u6tm 54:mljomxz
-52 18 74:fj9tvs9
-52.5 18 76:g1fmtxfr
-53 18 78:i1jr5o5t
-53.5 18 74:k1p4eiuf
-54 19 79:acjw24t 52:je24g09
-55 19 76:cul4ydu
-55.5 19 78:d1e1gp6n
-56 19 79:gjbszel
-56.5 19 76:h17f76cc
-57 20 78:w1pod1si 50:f1vel1qc
-58 20 69:zxa0yl0
-58.5 20 71:a1frtass
-59 20 72:cqbos32
-59.5 20 69:d1sa0f3w
-60 21 71:sf8x3r0 55:aclg8qy
-61 21 72:u8emhoz
-61.5 21 74:vto7s5d
-62 21 76:x1cuz1d6
-62.5 21 72:yvtoi16
-63 22 74:np7rqg5 54:pltt4fm
-65 22 50:rjcvnmm
-66 23 74:e1vzzh9j 52:lh296ix
-67 23 67:gje7t91 54:m85g0ir
-67.5 23 66:h1n5rxeb
-68 23 67:j1tt1sod 55:oneger5
-69 24 69:b18p0a84 50:d1opx3r4
-72 25 74:q17y899w 59:x1etp5ej
-73 25 67:sgs7ve
-73.5 25 66:t14im9y2
-74 25 67:v1sgsbxi 55:y1brak5q
-75 26 69:l17e23iy 60:tmig1o
-76 26 66:nxs708d
-76.5 26 64:p1yxgblg
-77 26 66:q1wxr7dk 57:u1mvpbku
-78 27 67:h1ypnu6v 59:m149133l
-79 27 64:izlez9 60:n1692ago
-80 27 66:j1jdruzw 62:o1lw3jr2
-81 28 67:b1npfdko 55:f13y77es
-82 28 59:c3vauea
-83 28 60:ds0otju 57:g1h3d79m
-84 29 62:tpu5syc 59:y134mn5f
-85 29 64:u1osa0as 55:z1sac6ov
-86 29 66:v1lss1k5 57:a1h02eot
-87 30 67:n1qm935x 59:r5qtfn6
-89 30 66:ooa3xd2 50:s1j3i627
-90 31 59:fy88c66 55:j5nk4wk
-91 31 57:g8b2cud 50:k1o7y0zb
-92 31 59:h17q0103 52:l18vr0ov
-93 32 55:y15km9ep 43:a1vymhpb
+0 1 74:qhghzyb:1 55:y1waypqj:2 59:a3ie8ud:2 62:b37hn12:2
+1 1 67:s82fpt:0.5
+1.5 1 69:t3elz0m:0.5
+2 1 71:v6sh6uc:0.5 57:c1kyp1ws:1
+2.5 1 72:wgj8qwy:0.5
+3 2 74:p1r78e3w:1 59:tmeaduc:3
+4 2 67:qjepdrb:1
+5 2 67:r1y47wy7:1
+6 3 76:g1ho95rp:1 60:pmwmthe:3
+7 3 72:i4s4uc4:0.5
+7.5 3 74:jo3qcsy:0.5
+8 3 76:l1wb3e2s:0.5
+8.5 3 78:m1c77hfv:0.5
+9 4 79:cfjak8c:1 59:goma0gm:3
+10 4 67:d16zdwlv:1
+11 4 67:e11izfdo:1
+12 5 72:t16fzqxk:1 57:b1bp6nfw:3
+13 5 74:v1n4j8tk:0.5
+13.5 5 72:w1qijfro:0.5
+14 5 71:y1ccvmbx:0.5
+14.5 5 69:z1onwf8y:0.5
+15 6 71:o186unp8:1 55:w1905d68:3
+16 6 72:qqy4i76:0.5
+16.5 6 71:r3ruo0a:0.5
+17 6 69:t12l1c7g:0.5
+17.5 6 67:u19knp2v:0.5
+18 7 66:j1rmtrje:1 62:s82tfll:2
+19 7 67:m1sctd0l:0.5
+19.5 7 69:n41nhpl:0.5
+20 7 71:p1pgsif9:0.5 59:t14q1aig:1
+20.5 7 67:q1m10xie:0.5
+21 8 69:g1gv1amb:3 62:i1yz9fdu:1
+22 8 50:j16qode7:1
+23 8 48:k16e8mly:1
+24 9 74:xl2xv5c:1 59:f9n3x7f:2
+25 9 67:z1f9wq1:0.5
+25.5 9 69:a1cyeyp3:0.5
+26 9 71:c1vlx8nz:0.5 57:g1a9x3r7:1
+26.5 9 72:d442sxk:0.5
+27 10 74:tbrzaff:1 59:x1azmn68:1
+28 10 67:uh31vrx:1 55:yj3q1z9:1
+29 10 67:v1aak2lp:1 59:zymttu:1
+30 11 76:m56ze40:1 60:v1vwdyp:3
+31 11 72:ojdvior:0.5
+31.5 11 74:p1lbogsu:0.5
+32 11 76:r11fu5of:0.5
+32.5 11 78:s12rtncy:0.5
+33 12 79:i1nb62c3:1 59:mb06m4d:1
+34 12 67:jkg2d2a:1 60:n10ahdpa:1
+35 12 67:kccwrwf:1 59:p1k68kr4:0.5
+35.5 12 57:qop993u:0.5
+36 13 72:dvn23fz:1 55:l1gqfmuu:2
+37 13 74:f72br06:0.5
+37.5 13 72:g14vagd9:0.5
+38 13 71:i12soi0:0.5 57:mdco0s4:1
+38.5 13 69:jrbgpnr:0.5
+39 14 71:z855ag:1 59:h1s3hncn:2
+40 14 72:bfnxpbz:0.5
+40.5 14 71:cjxbu3k:0.5
+41 14 69:ex2e5iz:0.5 55:illa1sy:1
+41.5 14 67:f1eiswrh:0.5
+42 15 69:v5g8y4a:1 60:ete8iez:2
+43 15 71:x1itv918:0.5
+43.5 15 69:y12mu2tn:0.5
+44 15 67:a1xd8ah:0.5 62:ffvkmz9:1
+44.5 15 66:b15on24b:0.5
+45 16 67:s1q4sot3:3 55:ue19588:2
+47 16 43:v1v5lexf:1
+48 17 83:i1i53k8:1 55:q158rxyr:3
+49 17 79:k18bi7ed:0.5
+49.5 17 81:l1l16zx8:0.5
+50 17 83:n14v1yax:0.5
+50.5 17 79:osg2r92:0.5
+51 18 81:d94u6tm:1 54:mljomxz:3
+52 18 74:fj9tvs9:0.5
+52.5 18 76:g1fmtxfr:0.5
+53 18 78:i1jr5o5t:0.5
+53.5 18 74:k1p4eiuf:0.5
+54 19 79:acjw24t:1 52:je24g09:3
+55 19 76:cul4ydu:0.5
+55.5 19 78:d1e1gp6n:0.5
+56 19 79:gjbszel:0.5
+56.5 19 76:h17f76cc:0.5
+57 20 78:w1pod1si:1 50:f1vel1qc:3
+58 20 69:zxa0yl0:0.5
+58.5 20 71:a1frtass:0.5
+59 20 72:cqbos32:0.5
+59.5 20 69:d1sa0f3w:0.5
+60 21 71:sf8x3r0:1 55:aclg8qy:3
+61 21 72:u8emhoz:0.5
+61.5 21 74:vto7s5d:0.5
+62 21 76:x1cuz1d6:0.5
+62.5 21 72:yvtoi16:0.5
+63 22 74:np7rqg5:3 54:pltt4fm:2
+65 22 50:rjcvnmm:1
+66 23 74:e1vzzh9j:1 52:lh296ix:1
+67 23 67:gje7t91:0.5 54:m85g0ir:1
+67.5 23 66:h1n5rxeb:0.5
+68 23 67:j1tt1sod:1 55:oneger5:1
+69 24 69:b18p0a84:3 50:d1opx3r4:3
+72 25 74:q17y899w:1 59:x1etp5ej:2
+73 25 67:sgs7ve:0.5
+73.5 25 66:t14im9y2:0.5
+74 25 67:v1sgsbxi:1 55:y1brak5q:1
+75 26 69:l17e23iy:1 60:tmig1o:2
+76 26 66:nxs708d:0.5
+76.5 26 64:p1yxgblg:0.5
+77 26 66:q1wxr7dk:1 57:u1mvpbku:1
+78 27 67:h1ypnu6v:1 59:m149133l:1
+79 27 64:izlez9:1 60:n1692ago:1
+80 27 66:j1jdruzw:1 62:o1lw3jr2:1
+81 28 67:b1npfdko:1 55:f13y77es:2
+82 28 59:c3vauea:1
+83 28 60:ds0otju:1 57:g1h3d79m:1
+84 29 62:tpu5syc:1 59:y134mn5f:1
+85 29 64:u1osa0as:1 55:z1sac6ov:1
+86 29 66:v1lss1k5:1 57:a1h02eot:1
+87 30 67:n1qm935x:2 59:r5qtfn6:2
+89 30 66:ooa3xd2:1 50:s1j3i627:1
+90 31 59:fy88c66:1 55:j5nk4wk:1
+91 31 57:g8b2cud:1 50:k1o7y0zb:1
+92 31 59:h17q0103:1 52:l18vr0ov:1
+93 32 55:y15km9ep:3 43:a1vymhpb:3

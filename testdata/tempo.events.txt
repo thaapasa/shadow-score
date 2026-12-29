@@ -1,0 +1,16 @@
+0 1 72:o1w2vfrn:1.5 48:rgx8bjh:3
+1.5 1 74:pk6xyvl:1.5
+3 2 76:f12ecyql:1.5 55:o1nwbnw5:3
+4.5 2 79:lcz237t:3
+6 3 57:e11rutd2:3
+7.5 3 77:c1yevvwh:1.5
+9 4 60:rivwb27:1 60:vyt4ad:3
+10 4 60:s1f31sgl:0.5
+10.5 4 64:t1ajik95:1.5
+12 2 76:f12ecyql:1.5 55:o1nwbnw5:3
+13.5 2 79:lcz237t:3
+15 3 57:e11rutd2:3
+16.5 3 77:c1yevvwh:1.5
+18 4 60:rivwb27:1 60:vyt4ad:3
+19 4 60:s1f31sgl:0.5
+19.5 4 64:t1ajik95:1.5
