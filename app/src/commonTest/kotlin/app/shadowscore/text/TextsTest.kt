@@ -98,6 +98,6 @@ class TextsTest {
             "Etumerkintä: 2 alennusmerkkiä. Jokainen H ja E soitetaan alennettuna: B ja Es.",
             FinnishTexts.keySignature(KeySignature(-2)),
         )
-        assertEquals("Etumerkintä: ei ylennyksiä eikä alennuksia.", FinnishTexts.keySignature(KeySignature(0)))
+        assertEquals("Etumerkintä: ei ylennysmerkkejä eikä alennusmerkkejä.", FinnishTexts.keySignature(KeySignature(0)))
     }
 }

@@ -73,7 +73,7 @@ object FinnishTexts : Texts {
         val from = key.steps.map { noteName(it, 0) }
         val to = key.steps.map { noteName(it, key.alteration) }
         return when (from.size) {
-            0 -> "Etumerkintä: ei ylennyksiä eikä alennuksia."
+            0 -> "Etumerkintä: ei ylennysmerkkejä eikä alennusmerkkejä."
             1 -> "Etumerkintä: 1 ${if (flats) "alennusmerkki" else "ylennysmerkki"}. Jokainen ${from[0]} soitetaan ${to[0]}-nuottina."
             else -> "Etumerkintä: ${from.size} ${if (flats) "alennusmerkkiä" else "ylennysmerkkiä"}. " +
                 "Jokainen ${list(from)} soitetaan ${if (flats) "alennettuna" else "ylennettynä"}: ${list(to)}."
