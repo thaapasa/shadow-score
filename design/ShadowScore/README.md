@@ -105,7 +105,7 @@ to match.
 
 ## Keeping the design and the code in sync
 
-The app doesn't exist yet. When it does, the design follows the code by name:
+The design follows the code by name:
 
 - The token `color.X` is the color `X` of the app, with the same value. The token `spacing.X`
   is the spacing step `X` in the code.

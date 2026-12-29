@@ -273,3 +273,5 @@ color.key.black:           neutral.intense
 color.key.note:                position.mid
 color.key.note.container:      position.faint
 color.on-key-note-container:   position.bold
+
+color.keysig.soft: keysig.soft
