@@ -1,9 +1,10 @@
 # Architecture
 
 This document describes the parts of Shadow Score and how the follower works.
-Round 1 of the MVP is built. The parts that later phases add are marked as
-plans. For the requirements, see [specs/README.md](specs/README.md). For the UI
-design, see [design/ShadowScore/README.md](design/ShadowScore/README.md).
+Some parts, such as the session recorder, aren't built yet. The
+[roadmap](README.md#roadmap) lists them. For the requirements, see
+[specs/README.md](specs/README.md). For the UI design, see
+[design/ShadowScore/README.md](design/ShadowScore/README.md).
 
 ## Overview
 
@@ -126,10 +127,10 @@ player practices one hand, the follower gets lost more often. The constants of
 the locator come from simulated mistakes. Recorded sessions can give better
 ones.
 
-The plan for the later phases is a **tempo score**. The engine measures tempo
-against your own local tempo, not against a metronome. It estimates your current
-pace from the last few matched notes. Then it scores how closely each gap
-between two notes fits the written note lengths at that pace.
+A later addition is a **tempo score**. The engine measures tempo against your
+own local tempo, not against a metronome. It estimates your current pace from
+the last few matched notes. Then it scores how closely each gap between two
+notes fits the written note lengths at that pace.
 
 ## Score view
 
@@ -209,7 +210,6 @@ and the note names can follow the grammar of each language.
 
 ## Testing
 
-The app will record every practice session as MIDI, from round 2 of the MVP on.
-When the follower gets lost, the recording of that session and the score become
-a regression test for the engine: fix the engine against the recording, and keep
-the test in the suite.
+The app will record every practice session as MIDI. When the follower gets lost,
+the recording of that session and the score become a regression test for the
+engine: fix the engine against the recording, and keep the test in the suite.

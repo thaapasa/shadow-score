@@ -28,12 +28,9 @@ both the sheet music and your hit rate.
 
 ## Status
 
-The first round of the MVP is built: the app opens MusicXML files, shows them
-with Verovio, connects to the piano over USB MIDI, and marks hits and misses.
-From the second round, the note inspector works, and the app has its texts in
-Finnish and English. The app also finds you after a jump, plays the score on the
-piano, and has a practice tempo for each score. See [Roadmap](#roadmap) for the
-phases.
+The app opens MusicXML files, follows you over USB MIDI, and marks hits and
+misses. It isn't complete yet. See [Roadmap](#roadmap) for what works and what
+comes later.
 
 ## Platform
 
@@ -176,41 +173,46 @@ suite. See [ARCHITECTURE.md](ARCHITECTURE.md#testing).
 ## Roadmap
 
 The code is written by Claude, so the slow part is testing at the piano and the
-rounds of feedback.
+rounds of feedback. The unticked requirements in [specs/](specs/README.md) hold
+the details of the work that is left.
 
-1. **MVP**, in two rounds. Each round takes a session of coding.
-   1. Set up the project. Open a MusicXML or MXL file, render it with Verovio,
-      connect the piano over USB MIDI, and add a basic follower that colors hits
-      and misses. Testing: an evening of setup (Android Studio, installing the
-      app, and connecting the piano) and playing.
-   2. Connect the piano over Bluetooth MIDI. Tap a note to see it on the
-      keyboard with the key signature hint. Record each session as MIDI, and
-      share the recording. Testing: an evening of playing.
-2. **Follower robustness.** Jumps and restarts, chords, both hands, repeats,
-   D.S. and coda, and passages that look alike.
-   - Coding: several short rounds.
-   - Testing: the main cost. Play, note where the follower got lost, and share
-     the recorded MIDI. A week or two of evenings, on and off.
-3. **Tempo score and polish.** The local tempo estimate, the score bar, the
-   scrolling score, the metronome, and a small score library.
-   - Coding: 1–2 sessions.
-   - Testing: feedback on how it feels.
+Done:
 
-Later, and optional: an iPad app that reuses the engine and the screens, Verovio
-compiled into the app, and practice statistics.
+- **Scores:** open MusicXML and MXL files, keep them in a small library, and
+  show them with Verovio as a score that scrolls as you play.
+- **Piano:** receive notes and play them over USB MIDI.
+- **Follower:** mark hits and misses, match both hands together, and follow
+  repeats, D.S., and coda. After a jump or a restart, the follower finds you
+  again.
+- **Note inspector:** tap a note to see its name, its place on the keyboard, and
+  what the key signature changes.
+- **Playback and practice tempo:** listen to the score on the piano, at a tempo
+  that the app remembers for each score.
+- **Languages:** Finnish and English.
 
-The goal is a working first version within a few days, and a good one after 2–3
-weeks of testing in the evenings.
+Later, in no fixed order:
+
+- **Session recording:** record each session as MIDI, and share the recording.
+  See [Sessions](specs/sessions.md).
+- **Practicing one hand:** choose the right hand, the left hand, or both. See
+  [Follower](specs/follower.md#practicing-one-hand).
+- **Metronome:** see [Tempo](specs/tempo.md).
+- **Score bar:** show the hit rate and how evenly in tempo you play. See
+  [Score bar](specs/score-bar.md).
+- **Bluetooth MIDI:** connect the piano without a cable. See
+  [MIDI input](specs/midi.md).
+
+Optional: an iPad app that reuses the engine and the screens, a synthesizer for
+playback without a piano, practice statistics, and Verovio compiled into the
+app.
 
 ### Next steps
 
-1. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
+1. Test the follower at the piano with jumps, restarts, and repeats. Note the
+   bar where it gets lost.
+2. Test the note inspector, playback, and the practice tempo on the tablet.
+3. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
    what doesn't.
-2. Check that the piano works with the tablet. Install a free MIDI monitor app,
-   and play a few notes over USB and then over Bluetooth.
-3. Download a first test piece as MusicXML: a simple piece that the owner knows
-   well.
-4. Test round 1 of the MVP at the piano.
 
 ## Out of scope
 
