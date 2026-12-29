@@ -100,7 +100,8 @@ fun PlayerScreen(
                                 bars = message.bars
                             }
                             is ScoreViewMessage.Error -> renderFailed = true
-                            is ScoreViewMessage.TapLine -> practice?.startAt(message.event)
+                            is ScoreViewMessage.TapNote -> message.event?.let { practice?.startAt(it) }
+                            is ScoreViewMessage.TapBar -> practice?.startAt(message.event)
                             ScoreViewMessage.Ready -> Unit
                         }
                     },

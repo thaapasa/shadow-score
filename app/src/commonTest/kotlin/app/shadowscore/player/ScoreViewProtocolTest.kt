@@ -31,7 +31,20 @@ class ScoreViewProtocolTest {
     fun readsTheOtherMessages() {
         assertEquals(ScoreViewMessage.Ready, ScoreViewProtocol.parse("""{"type":"ready"}"""))
         assertEquals(ScoreViewMessage.Error("bad"), ScoreViewProtocol.parse("""{"type":"error","message":"bad"}"""))
-        assertEquals(ScoreViewMessage.TapLine(12), ScoreViewProtocol.parse("""{"type":"tapLine","event":12}"""))
+        assertEquals(ScoreViewMessage.TapBar(12), ScoreViewProtocol.parse("""{"type":"tapBar","event":12}"""))
+    }
+
+    @Test
+    fun readsATapOnANote() {
+        val note = """{"pitch":66,"step":"f","key":1,"staff":1,"onLine":false,"held":true}"""
+        assertEquals(
+            ScoreViewMessage.TapNote(12, 3, 2, 412.5f, listOf(TappedNote(66, "f", 1, 1, onLine = false, held = true))),
+            ScoreViewProtocol.parse("""{"type":"tapNote","event":12,"bar":3,"staves":2,"x":412.5,"notes":[$note]}"""),
+        )
+        assertEquals(
+            ScoreViewMessage.TapNote(null, 3, 1, 9f, emptyList()),
+            ScoreViewProtocol.parse("""{"type":"tapNote","event":null,"bar":3,"staves":1,"x":9,"notes":[]}"""),
+        )
     }
 
     @Test

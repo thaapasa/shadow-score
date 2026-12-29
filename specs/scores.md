@@ -33,6 +33,9 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
       gives, not with a timer.
 - [x] A marker shows the place in the score where the follower thinks the player
       is.
+- [x] Tapping the score where there is no note moves the position to the start
+      of the tapped bar. For a tap on a note, see
+      [Note inspector](note-inspector.md).
 
 ## Library
 

@@ -34,7 +34,7 @@ class Practice(private val events: List<ScoreEvent>) {
         position = follower.position
     }
 
-    /** Starts following from the event at [index], such as the start of a line that the player tapped. */
+    /** Starts following from the event at [index], such as a note that the player tapped. */
     fun startAt(index: Int) {
         follower.startAt(index)
         if (index == 0) judgments = emptyList()

@@ -37,9 +37,46 @@ sealed interface ScoreViewMessage {
 
     data class Error(val message: String) : ScoreViewMessage
 
-    /** The player tapped a line. [event] is the first event of that line. */
-    data class TapLine(val event: Int) : ScoreViewMessage
+    /**
+     * The player tapped a note.
+     *
+     * @property event the event to move to, or null if the tapped note is tied and no note comes after it.
+     * @property bar the bar of the tapped note.
+     * @property staves how many staves a line of the score has.
+     * @property x the center of the tapped note head, in dp from the left edge of the score view.
+     * @property notes the notes that start at the same time, and the tapped note.
+     */
+    data class TapNote(
+        val event: Int?,
+        val bar: Int,
+        val staves: Int,
+        val x: Float,
+        val notes: List<TappedNote>,
+    ) : ScoreViewMessage
+
+    /** The player tapped a bar, but no note. [event] is the first event of that bar. */
+    data class TapBar(val event: Int) : ScoreViewMessage
 }
+
+/**
+ * A note at the place that the player tapped.
+ *
+ * @property pitch the MIDI note number that the player plays.
+ * @property step the letter of the written note in English, from "a" to "g".
+ * @property key the number of sharps in the key signature. Flats are negative.
+ * @property staff the staff that the note is on, counted from 1 at the top.
+ * @property onLine whether the note sits on a line of the staff, and not in a space.
+ * @property held whether a tie holds the note from an earlier one, so that the player doesn't play it again.
+ */
+@Serializable
+data class TappedNote(
+    val pitch: Int,
+    val step: String,
+    val key: Int,
+    val staff: Int,
+    val onLine: Boolean,
+    val held: Boolean = false,
+)
 
 /** Reads and writes the JSON messages between the app and the score view page. */
 object ScoreViewProtocol {
@@ -52,6 +89,10 @@ object ScoreViewProtocol {
         val event: Int? = null,
         val bars: Int = 0,
         val events: List<Event> = emptyList(),
+        val bar: Int = 1,
+        val staves: Int = 1,
+        val x: Float = 0f,
+        val notes: List<TappedNote> = emptyList(),
     )
 
     @Serializable
@@ -76,7 +117,9 @@ object ScoreViewProtocol {
                 bars = message.bars,
             )
             "error" -> ScoreViewMessage.Error(message.message ?: "")
-            "tapLine" -> message.event?.let { ScoreViewMessage.TapLine(it) }
+            "tapNote" ->
+                ScoreViewMessage.TapNote(message.event, message.bar, message.staves, message.x, message.notes)
+            "tapBar" -> message.event?.let { ScoreViewMessage.TapBar(it) }
             else -> null
         }
     }

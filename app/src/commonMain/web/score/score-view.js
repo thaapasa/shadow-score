@@ -9,8 +9,13 @@
 // - { type: "loaded", events, bars } when a score is rendered. The events are
 //   the ones that scoreEvents() returns, with the line index of each event.
 // - { type: "error", message } when Verovio can't render the score.
-// - { type: "tapLine", event } when the player taps a line. The event is the
-//   index of the first event of that line.
+// - { type: "tapNote", event, bar, staves, x, notes } when the player taps a
+//   note. The event is the index of the event to move to, or null if no note
+//   comes after a tied note at the end. The bar is the one of the tapped note,
+//   x is the center of its note head, and staves is the number of staves. The
+//   notes are the ones to show: { pitch, step, key, staff, onLine, held }.
+// - { type: "tapBar", event } when the player taps anywhere else in a line. The
+//   event is the index of the first event of the tapped bar.
 "use strict";
 
 const ScoreView = (() => {
@@ -24,10 +29,14 @@ const ScoreView = (() => {
   const CARD_PADDING = 20;
   // The score is sized so that about this many lines fit on the screen.
   const LINES_ON_SCREEN = 3.1;
+  // How far from the edge of a note head a tap still hits the note.
+  const TAP_DISTANCE = 24;
 
   let toolkit = null;
   let score = null;
   let events = [];
+  let held = [];
+  let details = new Map();
   let eventLines = [];
   let lines = [];
   let marks = [];
@@ -127,11 +136,15 @@ const ScoreView = (() => {
       pageMarginBottom: units(CARD_PADDING + 12),
       spacingSystem: 14,
       xmlIdSeed: 1,
+      // Shows the notes that the player plays, instead of the written notes of
+      // a transposing part.
+      transposeToSoundingPitch: score.includes("<transpose"),
     });
     if (!toolkit.loadData(score))
       throw new Error("Verovio can't read the score");
     music.innerHTML = toolkit.renderToSVG(1);
-    ({ events } = scoreEvents(toolkit));
+    ({ events, held } = scoreEvents(toolkit));
+    details = noteDetails(toolkit.getMEI());
   }
 
   // The distance from the top of one line to the top of the next, in pixels.
@@ -172,22 +185,14 @@ const ScoreView = (() => {
       };
     });
     cards.innerHTML = "";
-    lines.forEach((line, index) => {
+    lines.forEach((line) => {
       const card = document.createElement("div");
       card.className = "card";
       card.style.top = `${line.top}px`;
       card.style.height = `${line.bottom - line.top}px`;
-      card.addEventListener("click", () => tapLine(index));
       line.card = card;
       cards.appendChild(card);
     });
-    music.onclick = (e) => {
-      const y = e.clientY - sheet.getBoundingClientRect().top;
-      const index = lines.findIndex(
-        (line) => y >= line.top && y <= line.bottom,
-      );
-      if (index >= 0) tapLine(index);
-    };
     const lineOfSystem = new Map(systems.map((g, i) => [g, i]));
     eventLines = events.map((event) => {
       const note = document.getElementById(event.notes[0].id);
@@ -196,9 +201,91 @@ const ScoreView = (() => {
     });
   }
 
-  function tapLine(index) {
-    const event = eventLines.indexOf(index);
-    if (event >= 0) post({ type: "tapLine", event });
+  // A tap on a note head is hard to aim, so it goes to the closest note.
+  sheet.addEventListener("click", ({ clientX: x, clientY: y }) => {
+    let closest = null;
+    let distance = TAP_DISTANCE;
+    const ids = events.flatMap((event) => event.notes.map((note) => note.id));
+    for (const id of new Set([...ids, ...held.map((note) => note.id)])) {
+      const box = headBox(document.getElementById(id));
+      const away = Math.hypot(
+        Math.max(box.left - x, 0, x - box.right),
+        Math.max(box.top - y, 0, y - box.bottom),
+      );
+      if (away <= distance) {
+        closest = id;
+        distance = away;
+      }
+    }
+    if (closest) tapNote(closest);
+    else tapBar(x, y);
+  });
+
+  function tapNote(id) {
+    const tied = held.find((note) => note.id === id);
+    // The first event with the note is in the first pass of a repeat. The
+    // player doesn't strike a tied note, so it leads to the next note.
+    const index = events.findIndex((event) =>
+      tied
+        ? event.beat >= tied.beat
+        : event.notes.some((note) => note.id === id),
+    );
+    const event = events[index];
+    const notes = tied
+      ? [tied, ...(event && event.beat === tied.beat ? event.notes : [])]
+      : event.notes;
+    const element = document.getElementById(id);
+    const box = headBox(element);
+    post({
+      type: "tapNote",
+      event: event ? index : null,
+      bar: (tied || event).bar,
+      staves: element.closest("g.measure").querySelectorAll("g.staff").length,
+      x: (box.left + box.right) / 2,
+      notes: notes.map((note) => ({
+        pitch: note.pitch,
+        ...details.get(note.id),
+        onLine: isOnLine(note.id),
+        held: note === tied,
+      })),
+    });
+  }
+
+  function tapBar(x, y) {
+    const top = sheet.getBoundingClientRect().top;
+    const line = lines.find((l) => y >= top + l.top && y <= top + l.bottom);
+    if (!line) return;
+    const inLine = [...line.system.querySelectorAll("g.measure")];
+    const measure =
+      inLine.find((g) => x <= g.getBoundingClientRect().right) ||
+      inLine[inLine.length - 1];
+    const bar = [...music.querySelectorAll("g.measure")].indexOf(measure) + 1;
+    let event = events.findIndex((e) => e.bar === bar);
+    // A bar of rests has no event, so the next note is the place to start.
+    if (event < 0) event = events.findIndex((e) => e.bar > bar);
+    if (event >= 0) post({ type: "tapBar", event });
+  }
+
+  function headBox(note) {
+    return (note.querySelector(".notehead") || note).getBoundingClientRect();
+  }
+
+  // Whether the note sits on a line of its staff, or on a ledger line, and not
+  // in a space.
+  function isOnLine(id) {
+    const note = document.getElementById(id);
+    const staves = note.closest("g.measure").querySelectorAll("g.staff");
+    const staff = staves[details.get(id).staff - 1] || note.closest("g.staff");
+    const ys = [...staff.querySelectorAll(":scope > path")].map(middle);
+    const step = (ys[ys.length - 1] - ys[0]) / (ys.length - 1) / 2;
+    const steps =
+      (middle(note.querySelector(".notehead") || note) - ys[0]) / step;
+    return Math.round(steps) % 2 === 0;
+  }
+
+  function middle(element) {
+    const box = element.getBoundingClientRect();
+    return (box.top + box.bottom) / 2;
   }
 
   // Adds the verdicts of the follower: [{ id, verdict: "hit" | "miss" }], in
@@ -277,9 +364,7 @@ const ScoreView = (() => {
       return;
     }
     const origin = sheet.getBoundingClientRect();
-    const head = (
-      note.querySelector(".notehead") || note
-    ).getBoundingClientRect();
+    const head = headBox(note);
     const staves = [
       ...note.closest("g.system").querySelectorAll("g.staff"),
     ].map((g) => g.getBoundingClientRect());

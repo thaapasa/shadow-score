@@ -53,3 +53,51 @@ function scoreEvents(toolkit) {
 function writtenId(id) {
   return id.replace(/-rend\d+$/, "");
 }
+
+// Returns a map from the ID of each note to { step, key, staff }: the letter
+// of the written note, the number of sharps in the key signature at the note,
+// with flats as a negative number, and the number of the staff it's drawn on.
+//
+// It reads the tags of the MEI with a regular expression, because the tool
+// that writes the test data runs in Node, which has no XML parser.
+function noteDetails(mei) {
+  const details = new Map();
+  const attribute = (attributes, name) => {
+    const match = attributes.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`));
+    return match ? match[1] : null;
+  };
+  const keys = new Map();
+  let keyOfAll = 0;
+  let staffDef = null;
+  let staff = 1;
+  let chordStaff = null;
+  const tags = /<(\/?)(staffDef|staff|chord|note|keySig)\b([^>]*?)(\/?)>/g;
+  for (const [, closing, name, attributes, empty] of mei.matchAll(tags)) {
+    const opens = !closing && !empty;
+    if (name === "staffDef")
+      staffDef = opens ? Number(attribute(attributes, "n")) : null;
+    else if (name === "staff" && opens)
+      staff = Number(attribute(attributes, "n"));
+    else if (name === "chord")
+      chordStaff = opens ? attribute(attributes, "staff") : null;
+    else if (name === "keySig" && !closing) {
+      const [, count, sign] =
+        (attribute(attributes, "sig") || "0").match(/^(\d+)([sf]?)$/) || [];
+      const key = Number(count || 0) * (sign === "f" ? -1 : 1);
+      if (staffDef !== null) keys.set(staffDef, key);
+      else {
+        keys.clear();
+        keyOfAll = key;
+      }
+    } else if (name === "note" && !closing) {
+      // A note can sit on the other staff than the rest of its voice.
+      const own = attribute(attributes, "staff") || chordStaff;
+      details.set(attribute(attributes, "xml:id"), {
+        step: attribute(attributes, "pname"),
+        key: keys.has(staff) ? keys.get(staff) : keyOfAll,
+        staff: own ? Number(own) : staff,
+      });
+    }
+  }
+  return details;
+}
