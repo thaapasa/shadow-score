@@ -18,13 +18,16 @@ import kotlinx.serialization.json.Json
  *
  * @param judgments every verdict of the follower so far, oldest first. The follower can take back
  *   the latest ones.
- * @param position the index of the event that the player is expected to play next.
+ * @param position the index of the event that the marker shows: the one that the player is expected
+ *   to play next, or the one that the playback plays.
+ * @param sounding the IDs of the notes that the playback plays, to highlight.
  */
 @Composable
 expect fun ScoreView(
     musicXml: String,
     judgments: List<Judgment>,
     position: Int,
+    sounding: List<String>,
     onMessage: (ScoreViewMessage) -> Unit,
     modifier: Modifier = Modifier,
 )
@@ -166,6 +169,9 @@ object ScoreViewProtocol {
             mark(judgments.subList(sent.size, judgments.size))
         else -> "ScoreView.clearMarks(); ${mark(judgments)}"
     }
+
+    /** The JavaScript that highlights the notes that sound, and no others. */
+    fun playing(sounding: List<String>) = "ScoreView.playing(${json.encodeToString(sounding)})"
 
     fun moveTo(position: Int) = "ScoreView.moveTo($position)"
 }

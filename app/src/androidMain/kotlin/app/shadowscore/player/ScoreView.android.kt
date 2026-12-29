@@ -26,6 +26,7 @@ actual fun ScoreView(
     musicXml: String,
     judgments: List<Judgment>,
     position: Int,
+    sounding: List<String>,
     onMessage: (ScoreViewMessage) -> Unit,
     modifier: Modifier,
 ) {
@@ -82,7 +83,7 @@ actual fun ScoreView(
         webViewHolder[0]?.evaluateJavascript(ScoreViewProtocol.load(musicXml), null)
     }
 
-    LaunchedEffect(loaded, judgments, position) {
+    LaunchedEffect(loaded, judgments, position, sounding) {
         val webView = webViewHolder[0] ?: return@LaunchedEffect
         if (!loaded) return@LaunchedEffect
         ScoreViewProtocol.updateMarks(sent.judgments, judgments)?.let { webView.evaluateJavascript(it, null) }
@@ -91,6 +92,10 @@ actual fun ScoreView(
             webView.evaluateJavascript(ScoreViewProtocol.moveTo(position), null)
             sent.position = position
         }
+        if (sounding != sent.sounding) {
+            webView.evaluateJavascript(ScoreViewProtocol.playing(sounding), null)
+            sent.sounding = sounding
+        }
     }
 }
 
@@ -98,9 +103,11 @@ actual fun ScoreView(
 private class SentState {
     var judgments = emptyList<Judgment>()
     var position = 0
+    var sounding = emptyList<String>()
 
     fun reset() {
         judgments = emptyList()
         position = 0
+        sounding = emptyList()
     }
 }

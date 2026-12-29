@@ -106,8 +106,11 @@ musical terms, and the second part the parts of the app.
 - **Note inspector**: the popup that opens when the player taps a note. It shows
   the notes that start at that place and where they are on the keyboard.
 - **Piano status**: the chip that shows whether the digital piano is connected.
+- **Playback**: the app plays the score on the digital piano. The app controls
+  the position then, and it doesn't mark hits or misses.
 - **Player screen**: the screen that shows the score while the player practices.
 - **Position**: the place in the score where the follower thinks the player is.
+  Playback has a position of its own.
 - **Position marker**: the amber bar on the score that shows the position.
 - **Practice tempo**: the tempo that the player sets for practice. It starts at
   the written tempo, and the player can make it slower or faster.

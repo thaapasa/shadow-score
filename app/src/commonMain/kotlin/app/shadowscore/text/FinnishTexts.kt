@@ -27,6 +27,8 @@ object FinnishTexts : Texts {
     override val noPiano = "Ei pianoa"
     override val back = "Takaisin"
     override fun barOf(bar: Int, bars: Int) = "Tahti $bar/$bars"
+    override val startPlayback = "Kuuntele kappale"
+    override val stopPlayback = "Lopeta kuuntelu"
     override val slower = "Hitaammin"
     override val faster = "Nopeammin"
     // Without words, because the ending of the number would depend on how it's read: 104:stä, 106:sta.

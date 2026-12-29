@@ -48,6 +48,7 @@ const ScoreView = (() => {
   let lines = [];
   let marks = [];
   let position = 0;
+  let sounding = [];
   let renderedWidth = 0;
 
   const sheet = document.getElementById("sheet");
@@ -75,6 +76,7 @@ const ScoreView = (() => {
   function load(musicXml) {
     score = musicXml;
     marks = [];
+    sounding = [];
     position = 0;
     try {
       render();
@@ -126,6 +128,7 @@ const ScoreView = (() => {
     }
     sheet.style.minHeight = `${lines[lines.length - 1].bottom + CARD_GAP}px`;
     restyleMarks();
+    showSounding();
     showPosition(false);
   }
 
@@ -370,6 +373,22 @@ const ScoreView = (() => {
     return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
   }
 
+  // Highlights the notes that the playback plays: the notes with the given IDs,
+  // and no others. The hit and miss colors stay under the highlight.
+  function playing(ids) {
+    sounding = ids;
+    showSounding();
+  }
+
+  function showSounding() {
+    for (const note of music.querySelectorAll(".note.playing"))
+      note.classList.remove("playing");
+    for (const id of sounding) {
+      const note = document.getElementById(id);
+      if (note) note.classList.add("playing");
+    }
+  }
+
   // Moves the position marker to the event at the given index, and scrolls so
   // that the current line and the next one show in full.
   function moveTo(index) {
@@ -433,7 +452,7 @@ const ScoreView = (() => {
     }
   });
 
-  return { start, load, mark, clearMarks, moveTo };
+  return { start, load, mark, clearMarks, playing, moveTo };
 })();
 
 // The Verovio script, which loads after this one, defines verovio.module.

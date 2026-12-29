@@ -19,6 +19,7 @@ shell, a score view, and a follower engine:
 │  • Library, player, note inspector, score bar,   │
 │    settings                                      │
 │  • Session recorder (saves played MIDI)          │
+│  • Playback (plays the score on the piano)       │
 │                                                  │
 │  Android code                                    │
 │  • MIDI connection (android.media.midi,          │
@@ -35,10 +36,11 @@ shell, a score view, and a follower engine:
 └──────────────────────────────────────────────────┘
 ```
 
-- **The app shell** connects to the piano over MIDI, imports score files, shows
-  the screens, and records each session as a MIDI file. The screens are shared
-  code. The MIDI connection and the file import are Android code. An iPad app
-  would add its own versions of these with CoreMIDI and the Files app.
+- **The app shell** connects to the piano over MIDI in both directions, imports
+  score files, shows the screens, and records each session as a MIDI file. The
+  screens are shared code. The MIDI connection and the file import are Android
+  code. An iPad app would add its own versions of these with CoreMIDI and the
+  Files app.
 - **The score view** renders the score. The follower tells it which notes to
   mark as hits or misses.
 - **The follower engine** matches the notes you play against the score.
@@ -159,6 +161,30 @@ The tempos come from the `<tempo>` elements of the MEI, which is Verovio's own
 score format, and not from the timemap. Verovio 6.5.0 uses 120 in the timemap
 when the score has no tempo, applies a change in the middle of a bar to the
 whole bar, and keeps the old tempo after a jump back.
+
+## Playback
+
+`playbackSchedule` in the engine turns the events and the tempos of a score into
+steps: which piano keys go up and down, and when. It lifts a key a moment before
+the same key goes down again, because the piano wouldn't play the note
+otherwise. `Playback` in the shared code walks through the steps and sends each
+note to the piano when it's due.
+
+Three decisions shape it:
+
+- Playback has a position of its own, and it never touches the follower. When it
+  stops, the position, the colors, and the follower are as they were.
+- It sends no notes ahead of time. A stop or a new tempo then takes effect right
+  away, and there is nothing to take back. It runs on a thread of its own, so
+  that drawing the score doesn't delay the notes.
+- The code that plays also releases the keys, whatever ends it. The app stops
+  playback when it goes to the background, which is before it closes the
+  connection to the piano. A release that comes too late would leave a note
+  ringing.
+
+The practice tempo is a percentage, which the library saves for each score. The
+steps have the times of the written tempo, and playback divides them by the
+percentage.
 
 ## Note inspector
 

@@ -12,6 +12,8 @@ follows your playing, instead of making you follow a timer.
   follows you.
 - **Scrolling score.** The score scrolls as you play, with the line you're on in
   the middle of the screen. There are no pages to turn.
+- **Playback.** Hear what the score should sound like: the app plays it on your
+  piano from where you are, and highlights the notes.
 - **Practice tempo.** Slow the tempo down to practice a hard part, or turn on
   the metronome. The metronome only keeps time for you: the app still follows
   you.
@@ -29,7 +31,9 @@ both the sheet music and your hit rate.
 The first round of the MVP is built: the app opens MusicXML files, shows them
 with Verovio, connects to the piano over USB MIDI, and marks hits and misses.
 From the second round, the note inspector works, and the app has its texts in
-Finnish and English. See [Roadmap](#roadmap) for the phases.
+Finnish and English. The app also finds you after a jump, plays the score on the
+piano, and has a practice tempo for each score. See [Roadmap](#roadmap) for the
+phases.
 
 ## Platform
 
@@ -188,8 +192,7 @@ rounds of feedback.
    - Testing: the main cost. Play, note where the follower got lost, and share
      the recorded MIDI. A week or two of evenings, on and off.
 3. **Tempo score and polish.** The local tempo estimate, the score bar, the
-   scrolling score, the practice tempo and the metronome, and a small score
-   library.
+   scrolling score, the metronome, and a small score library.
    - Coding: 1–2 sessions.
    - Testing: feedback on how it feels.
 

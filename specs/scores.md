@@ -35,7 +35,8 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
       is.
 - [x] Tapping the score where there is no note moves the position to the start
       of the tapped bar. For a tap on a note, see
-      [Note inspector](note-inspector.md).
+      [Note inspector](note-inspector.md). For a tap during playback, see
+      [Playback](playback.md).
 
 ## Library
 

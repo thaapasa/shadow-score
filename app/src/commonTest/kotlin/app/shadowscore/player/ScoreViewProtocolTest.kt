@@ -70,6 +70,8 @@ class ScoreViewProtocolTest {
         )
         assertEquals("""ScoreView.load("<a x=\"1\">\n</a>")""", ScoreViewProtocol.load("<a x=\"1\">\n</a>"))
         assertEquals("ScoreView.moveTo(3)", ScoreViewProtocol.moveTo(3))
+        assertEquals("""ScoreView.playing(["a","b"])""", ScoreViewProtocol.playing(listOf("a", "b")))
+        assertEquals("ScoreView.playing([])", ScoreViewProtocol.playing(emptyList()))
     }
 
     @Test

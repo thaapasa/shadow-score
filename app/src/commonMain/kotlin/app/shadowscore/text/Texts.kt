@@ -54,6 +54,8 @@ interface Texts {
     val noPiano: String
     val back: String
     fun barOf(bar: Int, bars: Int): String
+    val startPlayback: String
+    val stopPlayback: String
     val slower: String
     val faster: String
 

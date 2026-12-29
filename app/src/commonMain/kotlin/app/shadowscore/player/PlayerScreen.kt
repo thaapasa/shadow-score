@@ -1,6 +1,7 @@
 package app.shadowscore.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,19 +21,25 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.shadowscore.PlatformBackHandler
 import app.shadowscore.engine.PlayedNote
 import app.shadowscore.engine.PracticeTempo
 import app.shadowscore.inspector.NoteInspector
 import app.shadowscore.library.LibraryEntry
 import app.shadowscore.midi.Piano
+import app.shadowscore.midi.PianoStatus
 import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Icons
@@ -61,9 +68,8 @@ fun PlayerScreen(
     val texts = LocalTexts.current
     val loaded by produceState<Result<String>?>(null, entry.id) { value = runCatching { loadScore() } }
     val musicXml = loaded?.getOrNull()
-    var practice by remember(musicXml) { mutableStateOf<Practice?>(null) }
+    var model by remember(musicXml) { mutableStateOf<PlayerModel?>(null) }
     var bars by remember(musicXml) { mutableStateOf(entry.score.bars) }
-    var tempo by remember(musicXml) { mutableStateOf<PracticeTempo?>(null) }
     var tempoPercent by remember { mutableIntStateOf(entry.score.tempoPercent ?: 100) }
     var renderFailed by remember(musicXml) { mutableStateOf(false) }
     val failed = renderFailed || loaded?.isFailure == true
@@ -71,29 +77,54 @@ fun PlayerScreen(
     var inspected by remember(musicXml) { mutableStateOf<Pair<ScoreViewMessage.TapNote, Int>?>(null) }
     var showKeyboard by remember { mutableStateOf(false) }
     val status by piano.status.collectAsState()
+    val canPlay = (status as? PianoStatus.Connected)?.canPlay == true
+    val isPlaying = model?.isPlaying == true
+    val scope = rememberCoroutineScope()
 
-    LaunchedEffect(practice) {
-        val current = practice ?: return@LaunchedEffect
-        piano.notes.collect { current.play(it) }
+    LaunchedEffect(model) {
+        val current = model ?: return@LaunchedEffect
+        piano.notes.collect(current::play)
     }
 
     // Once the player plays on, the inspector would only cover the score.
-    LaunchedEffect(practice?.position) {
-        if (inspected?.second != practice?.position) inspected = null
+    LaunchedEffect(model?.position) {
+        if (inspected?.second != model?.position) inspected = null
     }
 
-    Column(Modifier.fillMaxSize().background(Colors.cardsPage)) {
+    LaunchedEffect(canPlay) {
+        if (!canPlay) model?.stopPlayback()
+    }
+    // The app closes the connection to the piano when it stops. The keys have to be up before that.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model?.stopPlayback() }
+
+    // The player plays the piano and doesn't touch the screen, so the tablet would turn it off.
+    Column(Modifier.fillMaxSize().keepScreenOn().background(Colors.cardsPage)) {
         TopBar(
             title = entry.title,
             detail = listOfNotNull(
                 entry.score.composer,
-                practice?.let { texts.barOf(it.bar, bars) },
+                model?.let { texts.barOf(it.bar, bars) },
             ).joinToString(" · "),
             onBack = onBack,
         ) {
-            tempo?.let {
-                TempoControl(it, tempoPercent, onPercent = { percent ->
+            model?.let { current ->
+                IconButton(
+                    if (isPlaying) Icons.stop else Icons.play,
+                    contentDescription = if (isPlaying) texts.stopPlayback else texts.startPlayback,
+                    onClick = {
+                        if (isPlaying) {
+                            current.stopPlayback()
+                        } else {
+                            inspected = null
+                            current.startPlayback()
+                        }
+                    },
+                    active = isPlaying,
+                    enabled = canPlay,
+                )
+                TempoControl(current.tempo, tempoPercent, onPercent = { percent ->
                     tempoPercent = percent
+                    current.setTempo(percent)
                     onTempo(percent)
                 })
             }
@@ -109,29 +140,35 @@ fun PlayerScreen(
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (musicXml != null && !failed) {
-                val current = practice
+                val current = model
                 ScoreView(
                     musicXml = musicXml,
-                    judgments = current?.judgments ?: emptyList(),
+                    judgments = current?.practice?.judgments ?: emptyList(),
                     position = current?.position ?: 0,
+                    sounding = current?.sounding ?: emptyList(),
                     onMessage = { message ->
                         when (message) {
                             is ScoreViewMessage.Loaded -> {
-                                practice = Practice(message.events)
+                                val tempo = PracticeTempo(message.tempos, message.tempoBeat, entry.score.time)
+                                val playback = Playback(message.events, tempo.marks, tempoPercent, piano, scope)
+                                model = PlayerModel(Practice(message.events), tempo, playback)
                                 bars = message.bars
-                                tempo = PracticeTempo(message.tempos, message.tempoBeat, entry.score.time)
                             }
                             is ScoreViewMessage.Error -> renderFailed = true
-                            is ScoreViewMessage.TapNote -> practice?.let { tapped ->
+                            is ScoreViewMessage.TapNote -> model?.practice?.let { tapped ->
                                 message.event?.let(tapped::startAt)
                                 inspected = message to tapped.position
                             }
-                            is ScoreViewMessage.TapBar -> practice?.startAt(message.event)
+                            is ScoreViewMessage.TapBar -> model?.practice?.startAt(message.event)
                             ScoreViewMessage.Ready -> Unit
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
+                if (isPlaying) {
+                    // Covers the score, so that a tap anywhere only stops the playback.
+                    Box(Modifier.fillMaxSize().pointerInput(current) { detectTapGestures { current?.stopPlayback() } })
+                }
                 inspected?.let { (tap, _) ->
                     PlatformBackHandler { inspected = null }
                     NoteInspector(tap, onClose = { inspected = null })
@@ -145,10 +182,10 @@ fun PlayerScreen(
                 )
             }
         }
-        val current = practice
+        val current = model
         if (showKeyboard && current != null) {
             DebugKeyboard(
-                expected = current.expectedPitches(),
+                expected = current.practice.expectedPitches(),
                 onPlay = { pitch -> current.play(PlayedNote(pitch)) },
             )
         }

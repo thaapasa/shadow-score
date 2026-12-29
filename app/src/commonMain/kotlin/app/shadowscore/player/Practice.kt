@@ -22,8 +22,8 @@ class Practice(private val events: List<ScoreEvent>) {
     var position by mutableIntStateOf(0)
         private set
 
-    /** The bar that the player is in. */
-    val bar: Int get() = (events.getOrNull(position) ?: events.lastOrNull())?.bar ?: 1
+    /** The bar of the event at [index]. At the end of the score, the last bar. */
+    fun barAt(index: Int): Int = (events.getOrNull(index) ?: events.lastOrNull())?.bar ?: 1
 
     /** How many notes from the beginning start the score again after the end. */
     private val restartNotes = minOf(3, events.take(3).sumOf { event -> event.notes.distinctBy { it.pitch }.size })

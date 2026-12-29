@@ -15,6 +15,8 @@ accounts, and no sharing between users.
       pushes the player along with a timer. It follows the player. See
       [Follower](follower.md). [Playback](playback.md) is a different mode,
       where the app controls the position.
+- [x] The screen of the tablet stays on while the player screen is open, because
+      the player doesn't touch the tablet while playing.
 - [x] The follower engine has no platform or UI code, so that an iPad app can
       use it later.
 

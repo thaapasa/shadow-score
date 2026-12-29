@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.media.midi.MidiDevice
 import android.media.midi.MidiDeviceInfo
+import android.media.midi.MidiInputPort
 import android.media.midi.MidiManager
 import android.media.midi.MidiOutputPort
 import android.media.midi.MidiReceiver
@@ -11,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import app.shadowscore.engine.PlayedNote
 import app.shadowscore.engine.midi.MidiParser
+import java.io.IOException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -44,6 +46,10 @@ class AndroidPiano(context: Context) : Piano {
 
     private var device: MidiDevice? = null
     private var port: MidiOutputPort? = null
+
+    /** The port that plays notes on the piano. The playback uses it from a thread of its own. */
+    @Volatile
+    private var inputPort: MidiInputPort? = null
     private var deviceInfo: MidiDeviceInfo? = null
 
     private val callback = object : MidiManager.DeviceCallback() {
@@ -71,6 +77,18 @@ class AndroidPiano(context: Context) : Piano {
         disconnect()
     }
 
+    override fun noteOn(pitch: Int) = send(NOTE_ON, pitch, VELOCITY)
+
+    override fun noteOff(pitch: Int) = send(NOTE_OFF, pitch, 0)
+
+    private fun send(status: Int, pitch: Int, velocity: Int) {
+        try {
+            inputPort?.send(byteArrayOf(status.toByte(), pitch.toByte(), velocity.toByte()), 0, 3)
+        } catch (_: IOException) {
+            // The piano was unplugged. The device callback tells the rest of the app.
+        }
+    }
+
     private fun connectFirst() {
         val manager = manager ?: return
         manager.getDevicesForTransport(MidiManager.TRANSPORT_MIDI_BYTE_STREAM)
@@ -96,11 +114,16 @@ class AndroidPiano(context: Context) : Piano {
             device = opened
             port = openedPort
             openedPort?.connect(Receiver())
-            mutableStatus.value = PianoStatus.Connected(deviceName(info))
+            // This is null if another app has the port open. The follower works without it.
+            inputPort = info.ports.firstOrNull { it.type == MidiDeviceInfo.PortInfo.TYPE_INPUT }
+                ?.let { opened.openInputPort(it.portNumber) }
+            mutableStatus.value = PianoStatus.Connected(deviceName(info), canPlay = inputPort != null)
         }, handler)
     }
 
     private fun disconnect() {
+        inputPort?.close()
+        inputPort = null
         port?.close()
         device?.close()
         port = null
@@ -113,6 +136,15 @@ class AndroidPiano(context: Context) : Piano {
         info.properties.getString(MidiDeviceInfo.PROPERTY_NAME)
             ?: info.properties.getString(MidiDeviceInfo.PROPERTY_PRODUCT)
             ?: "MIDI"
+
+    private companion object {
+        /** The status bytes of the messages on MIDI channel 1. */
+        const val NOTE_ON = 0x90
+        const val NOTE_OFF = 0x80
+
+        /** How hard the playback presses the keys, from 1 to 127. */
+        const val VELOCITY = 70
+    }
 
     /** Reads the bytes from the piano. Android calls it on a MIDI thread. */
     private inner class Receiver : MidiReceiver() {

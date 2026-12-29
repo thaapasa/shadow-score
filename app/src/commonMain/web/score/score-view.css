@@ -6,6 +6,7 @@
   --ink: #1d2440;
   --staff: #a3aec8;
   --position: #ffb020;
+  --playing: #d95f00;
   --card-shadow: rgba(29, 36, 64, 0.05);
   --card-shadow-current: rgba(29, 36, 64, 0.14);
 }
@@ -64,6 +65,13 @@ body {
 
 #music svg .staff > path {
   stroke: var(--staff);
+}
+
+/* A note that the playback plays. The colors of the hits and misses are inline
+   styles, so this needs !important to cover them. */
+#music svg .note.playing {
+  fill: var(--playing) !important;
+  stroke: var(--playing) !important;
 }
 
 /* The part names, such as "Piano", which piano music doesn't need. */

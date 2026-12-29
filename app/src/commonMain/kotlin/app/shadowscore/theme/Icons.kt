@@ -28,6 +28,25 @@ object Icons {
         }
     }
 
+    val play: ImageVector by lazy {
+        icon("Play") {
+            moveTo(7f, 4.5f)
+            lineTo(19f, 12f)
+            lineTo(7f, 19.5f)
+            close()
+        }
+    }
+
+    val stop: ImageVector by lazy {
+        icon("Stop") {
+            moveTo(6f, 6f)
+            lineTo(18f, 6f)
+            lineTo(18f, 18f)
+            lineTo(6f, 18f)
+            close()
+        }
+    }
+
     val minus: ImageVector by lazy {
         icon("Minus") {
             moveTo(4f, 12f)
