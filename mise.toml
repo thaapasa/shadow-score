@@ -27,6 +27,8 @@ run = [
   "node score-events.mjs ../minuet.musicxml ../minuet.events.txt",
   "node score-events.mjs ../tie.musicxml ../tie.events.txt",
   "node score-events.mjs ../repeat.musicxml ../repeat.events.txt",
+  "node score-events.mjs ../coda.musicxml ../coda.events.txt",
+  "node score-events.mjs ../fine.musicxml ../fine.events.txt",
   "node score-events.mjs ../notes.musicxml ../notes.events.txt ../notes.notes.txt",
 ]
 

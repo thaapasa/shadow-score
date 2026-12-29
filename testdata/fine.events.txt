@@ -1,0 +1,27 @@
+0 1 60:j1mj6nxn 48:n16gprxv
+0.5 1 64:k1d0qcvg
+1 1 67:leeh8fz
+2 2 65:a3ie8ud 43:ewtw03u
+2.5 2 62:b37hn12
+3 2 59:c1kyp1ws
+4 1 60:j1mj6nxn 48:n16gprxv
+4.5 1 64:k1d0qcvg
+5 1 67:leeh8fz
+6 2 65:a3ie8ud 43:ewtw03u
+6.5 2 62:b37hn12
+7 2 59:c1kyp1ws
+8 3 64:r1y47wy7 45:u4oqxce
+9 3 60:sqqgytg 48:v1bpmbr1
+10 4 69:l1wb3e2s 53:pmwmthe
+10.5 4 67:m1c77hfv
+11 4 65:n1p91bt0
+12 5 62:cfjak8c 47:fqn9gl2
+13 5 67:d16zdwlv 43:goma0gm
+14 1 60:j1mj6nxn 48:n16gprxv
+14.5 1 64:k1d0qcvg
+15 1 67:leeh8fz
+16 2 65:a3ie8ud 43:ewtw03u
+16.5 2 62:b37hn12
+17 2 59:c1kyp1ws
+18 3 64:r1y47wy7 45:u4oqxce
+19 3 60:sqqgytg 48:v1bpmbr1

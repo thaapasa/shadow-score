@@ -25,7 +25,7 @@ see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
 - [x] The follower keeps track of where the player is in the score.
 - [ ] If the player restarts a hard part or jumps somewhere else, the follower
       finds the new position and keeps tracking from there.
-- [ ] The follower follows repeats, D.S., and coda.
+- [x] The follower follows repeats, D.S., and coda.
 - [ ] If the player plays a repeated section again after the follower has moved
       on, the follower returns to that section once the notes show where the
       player is.
