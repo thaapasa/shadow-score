@@ -22,13 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import app.shadowscore.resources.Res
-import app.shadowscore.resources.play_next
+import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Spacing
 import app.shadowscore.theme.Type
 import app.shadowscore.ui.PrimaryButton
-import org.jetbrains.compose.resources.stringResource
 
 private const val LOWEST = 36 // C2
 private const val HIGHEST = 84 // C6
@@ -45,7 +43,7 @@ fun DebugKeyboard(expected: List<Int>, onPlay: (Int) -> Unit, modifier: Modifier
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PrimaryButton(stringResource(Res.string.play_next), icon = null, onClick = { expected.forEach(onPlay) })
+        PrimaryButton(LocalTexts.current.playNext, icon = null, onClick = { expected.forEach(onPlay) })
         Keys(expected.toSet(), onPlay, Modifier.weight(1f).fillMaxHeight())
     }
 }

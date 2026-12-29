@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import app.shadowscore.library.ImportedFile
 import app.shadowscore.library.LibraryScreen
@@ -25,19 +27,20 @@ import app.shadowscore.library.ScoreFileException
 import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.Piano
 import app.shadowscore.player.PlayerScreen
-import app.shadowscore.resources.Res
-import app.shadowscore.resources.cant_read_named_file
+import app.shadowscore.settings.SettingsStore
+import app.shadowscore.text.Language
+import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Spacing
 import app.shadowscore.theme.Type
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 /** What the platform gives the app. */
 class AppServices(
     val library: ScoreLibrary,
+    val settings: SettingsStore,
     val piano: Piano,
     /** Whether to offer tools for testing, such as the debug keyboard. */
     val debugTools: Boolean,
@@ -58,9 +61,11 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
     val library = services.library
     val scope = rememberCoroutineScope()
     var screen by remember { mutableStateOf<Screen>(Screen.Library) }
-    var notice by remember { mutableStateOf<String?>(null) }
+    var unreadableFile by remember { mutableStateOf<String?>(null) }
     val entries by library.entries.collectAsState()
     val pianoStatus by services.piano.status.collectAsState()
+    val settings by services.settings.settings.collectAsState()
+    val language = settings.language ?: Language.ofDevice(LocalLocale.current.language)
 
     fun importAndOpen(file: ImportedFile) {
         scope.launch {
@@ -68,7 +73,7 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                 val score = library.import(file)
                 screen = Screen.Player(score.id)
             } catch (_: ScoreFileException) {
-                notice = getString(Res.string.cant_read_named_file, file.name)
+                unreadableFile = file.name
             }
         }
     }
@@ -77,34 +82,38 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
     LaunchedEffect(openedFiles) { openedFiles.collect(::importAndOpen) }
     val pickFile = rememberScoreFilePicker(onPicked = ::importAndOpen)
 
-    Box(Modifier.fillMaxSize()) {
-        when (val current = screen) {
-            Screen.Library -> LibraryScreen(
-                entries = entries,
-                pianoStatus = pianoStatus,
-                onImport = pickFile,
-                onOpen = { screen = Screen.Player(it.id) },
-                onRemove = { scope.launch { library.remove(it.id) } },
-            )
-            is Screen.Player -> {
-                val entry = entries.firstOrNull { it.id == current.scoreId }
-                if (entry != null) {
-                    PlatformBackHandler { screen = Screen.Library }
-                    PlayerScreen(
-                        entry = entry,
-                        loadScore = { library.read(entry.id) },
-                        piano = services.piano,
-                        debugTools = services.debugTools,
-                        onBack = { screen = Screen.Library },
-                    )
+    CompositionLocalProvider(LocalTexts provides language.texts) {
+        Box(Modifier.fillMaxSize()) {
+            when (val current = screen) {
+                Screen.Library -> LibraryScreen(
+                    entries = entries,
+                    pianoStatus = pianoStatus,
+                    language = language,
+                    onLanguage = services.settings::setLanguage,
+                    onImport = pickFile,
+                    onOpen = { screen = Screen.Player(it.id) },
+                    onRemove = { scope.launch { library.remove(it.id) } },
+                )
+                is Screen.Player -> {
+                    val entry = entries.firstOrNull { it.id == current.scoreId }
+                    if (entry != null) {
+                        PlatformBackHandler { screen = Screen.Library }
+                        PlayerScreen(
+                            entry = entry,
+                            loadScore = { library.read(entry.id) },
+                            piano = services.piano,
+                            debugTools = services.debugTools,
+                            onBack = { screen = Screen.Library },
+                        )
+                    }
                 }
             }
-        }
-        notice?.let { text ->
-            Notice(text, Modifier.align(Alignment.BottomCenter))
-            LaunchedEffect(text) {
-                delay(6_000)
-                notice = null
+            unreadableFile?.let { name ->
+                Notice(LocalTexts.current.cantReadFile(name), Modifier.align(Alignment.BottomCenter))
+                LaunchedEffect(name) {
+                    delay(6_000)
+                    unreadableFile = null
+                }
             }
         }
     }

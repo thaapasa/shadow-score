@@ -1,5 +1,7 @@
 package app.shadowscore.library
 
+import app.shadowscore.writeTextAtomically
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +17,6 @@ import kotlinx.io.readByteArray
 import kotlinx.io.writeString
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.random.Random
 
 /** A score file that the player opened, before the app has read it. */
 class ImportedFile(val name: String, val bytes: ByteArray)
@@ -118,9 +119,7 @@ class ScoreLibrary(private val dir: Path, private val fileSystem: FileSystem = S
     }
 
     private fun writeIndex() {
-        val temporary = Path(dir, "library.json.new")
-        fileSystem.sink(temporary).buffered().use { it.writeString(json.encodeToString(LibraryIndex(scores = scores))) }
-        fileSystem.atomicMove(temporary, indexPath)
+        fileSystem.writeTextAtomically(indexPath, json.encodeToString(LibraryIndex(scores = scores)))
     }
 
     private fun readText(path: Path): String =

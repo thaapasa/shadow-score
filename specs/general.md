@@ -20,8 +20,8 @@ accounts, and no sharing between users.
 
 ## Language
 
-- [ ] The app has a Finnish and an English version of all its texts.
-- [ ] The player can switch the language in the app. The app remembers the
+- [x] The app has a Finnish and an English version of all its texts.
+- [x] The player can switch the language in the app. The app remembers the
       choice.
 - [ ] The note names follow the language. See
       [Note inspector](note-inspector.md).

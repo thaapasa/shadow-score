@@ -16,6 +16,7 @@ import app.shadowscore.library.ImportedFile
 import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.AndroidPiano
 import app.shadowscore.readImportedFile
+import app.shadowscore.settings.SettingsStore
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
         piano = AndroidPiano(applicationContext)
         val services = AppServices(
             library = ScoreLibrary(Path(filesDir.absolutePath, "scores")),
+            settings = SettingsStore(Path(filesDir.absolutePath)),
             piano = piano,
             debugTools = BuildConfig.DEBUG,
         )

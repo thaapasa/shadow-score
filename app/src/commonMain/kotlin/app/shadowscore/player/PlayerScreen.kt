@@ -29,18 +29,13 @@ import androidx.compose.ui.unit.dp
 import app.shadowscore.engine.PlayedNote
 import app.shadowscore.library.LibraryEntry
 import app.shadowscore.midi.Piano
-import app.shadowscore.resources.Res
-import app.shadowscore.resources.back
-import app.shadowscore.resources.bar_of
-import app.shadowscore.resources.cant_read_file
-import app.shadowscore.resources.debug_keyboard
+import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Icons
 import app.shadowscore.theme.Spacing
 import app.shadowscore.theme.Type
 import app.shadowscore.ui.IconButton
 import app.shadowscore.ui.PianoStatus
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * The player screen: the score in line cards under the top bar. The follower marks the notes that
@@ -57,6 +52,7 @@ fun PlayerScreen(
     debugTools: Boolean,
     onBack: () -> Unit,
 ) {
+    val texts = LocalTexts.current
     val loaded by produceState<Result<String>?>(null, entry.id) { value = runCatching { loadScore() } }
     val musicXml = loaded?.getOrNull()
     var practice by remember(musicXml) { mutableStateOf<Practice?>(null) }
@@ -76,14 +72,14 @@ fun PlayerScreen(
             title = entry.title,
             detail = listOfNotNull(
                 entry.score.composer,
-                practice?.let { stringResource(Res.string.bar_of, it.bar, bars) },
+                practice?.let { texts.barOf(it.bar, bars) },
             ).joinToString(" · "),
             onBack = onBack,
         ) {
             if (debugTools) {
                 IconButton(
                     Icons.keyboard,
-                    contentDescription = stringResource(Res.string.debug_keyboard),
+                    contentDescription = texts.debugKeyboard,
                     onClick = { showKeyboard = !showKeyboard },
                     active = showKeyboard,
                 )
@@ -113,7 +109,7 @@ fun PlayerScreen(
             }
             if (failed) {
                 BasicText(
-                    stringResource(Res.string.cant_read_file),
+                    texts.cantReadFile,
                     style = Type.body,
                     modifier = Modifier.align(Alignment.Center).padding(Spacing.xxl),
                 )
@@ -145,7 +141,7 @@ private fun TopBar(title: String, detail: String, onBack: () -> Unit, actions: @
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        IconButton(Icons.back, contentDescription = stringResource(Res.string.back), onClick = onBack)
+        IconButton(Icons.back, contentDescription = LocalTexts.current.back, onClick = onBack)
         Column(Modifier.weight(1f)) {
             BasicText(title, style = Type.scoreTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (detail.isNotEmpty()) {
