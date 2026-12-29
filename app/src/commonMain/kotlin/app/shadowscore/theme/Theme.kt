@@ -23,6 +23,7 @@ object Colors {
     val outlineVariant = Color(0xFFE1E0DF)
     val textPrimary = Color(0xFF393733)
     val textSecondary = Color(0xFF46443F)
+    val textDisabled = Color(0xFFC7C5C3)
     val primary = Color(0xFF1E2F55)
     val onPrimary = Color(0xFFF8F8F8)
     val primaryContainer = Color(0xFFF4F5F7)

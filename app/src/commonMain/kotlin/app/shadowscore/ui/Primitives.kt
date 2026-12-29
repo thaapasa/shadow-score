@@ -98,12 +98,17 @@ fun PianoStatus(status: PianoStatus, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        Image(Icons.pianoKeys, contentDescription = null, Modifier.size(16.dp), colorFilter = ColorFilter.tint(Colors.textPrimary))
+        Image(
+            Icons.pianoKeys,
+            contentDescription = null,
+            Modifier.size(16.dp),
+            colorFilter = ColorFilter.tint(if (connected) Colors.textSecondary else Colors.textDisabled),
+        )
         BasicText(
             if (connected) texts.pianoConnected else texts.noPiano,
-            style = Type.label.copy(color = Colors.textPrimary),
+            style = Type.label.copy(color = if (connected) Colors.textPrimary else Colors.textSecondary),
         )
-        if (connected) Box(Modifier.size(8.dp).clip(CircleShape).background(Colors.success))
+        Box(Modifier.size(8.dp).clip(CircleShape).background(if (connected) Colors.success else Colors.textDisabled))
     }
 }
 
