@@ -1,5 +1,6 @@
 .DS_Store
 *.local.toml
+CLAUDE.local.md
 .mcp.json
 
 .idea
