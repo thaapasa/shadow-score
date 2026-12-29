@@ -28,3 +28,18 @@ enum class Verdict { HIT, MISS }
 
 /** The verdict of the follower on one note of the score. */
 data class Judgment(val noteId: String, val verdict: Verdict)
+
+/**
+ * What a played note changes in the verdicts of the follower.
+ *
+ * @property judgments the new verdicts, oldest first.
+ * @property undone how many of the latest verdicts to take back before adding [judgments]. The
+ *   follower takes verdicts back when it notices that the player has jumped.
+ * @property restarted whether the player has started the score again from the beginning. All the
+ *   earlier verdicts are then out of date.
+ */
+data class FollowerUpdate(
+    val judgments: List<Judgment> = emptyList(),
+    val undone: Int = 0,
+    val restarted: Boolean = false,
+)

@@ -76,36 +76,52 @@ without a device.
 
 ### How the follower works
 
-Round 1 has a basic follower. It keeps the position as the next event to play,
-and allows skipped, extra, and wrong notes. When a played note belongs to one of
-the next few events, the follower skips ahead at once if the player has already
-played part of the current chord, or if wrong notes before it explain the skip.
-Otherwise it waits for one more note to confirm the skip, so that a wrong note
-that happens to be in the next events doesn't move the position. It matches both
-hands together, and doesn't relocate after a jump yet.
+The engine treats the score as a sequence of events. An event is all the notes
+that start at the same time, in both hands. Two parts look at each played note:
 
-The plan for the later phases:
+- The **follower** keeps the position as the next event to play, and gives the
+  verdicts. It looks only at the next few events, so it can color a note at
+  once.
+- The **locator** compares the latest notes with the whole score, and tells the
+  follower when the player has jumped.
 
-1. **Forgiving matching.** The engine treats the score as a sequence of note
-   events, with each chord as one event. It lines up the notes you play against
-   that sequence, and allows skipped notes, extra notes, and wrong notes. The
-   candidate methods are an edit-distance alignment on note events, online
-   dynamic time warping (DTW), and a hidden Markov model (HMM). The
-   edit-distance alignment is good enough to start with, because MIDI gives
-   exact pitches.
-2. **Relocation after a jump.** The engine keeps a short window of the last 5–8
-   notes you played and fuzzy-searches the whole score for it. It scores each
-   candidate position and gives a small bonus to the position that continues
-   from the current one. It jumps when another position clearly wins.
-3. **Repeated passages.** Repeats and near-identical sections are ambiguous. The
-   engine tracks several possible positions at once, with a small beam search or
-   a particle filter. It commits to one position only when the music tells them
-   apart.
-4. **Tempo score.** The engine measures tempo against your own local tempo, not
-   against a metronome. It estimates your current pace from the last few matched
-   notes. Then it scores how closely each gap between two notes fits the written
-   note lengths at that pace.
-5. **Both hands.** The engine matches the two hands together.
+**Following.** The follower allows skipped, extra, and wrong notes. When a
+played note belongs to one of the next few events, the follower skips ahead at
+once if the player has already played part of the current chord, or if wrong
+notes before it explain the skip. Otherwise it waits for one more note to
+confirm the skip, so that a wrong note that happens to be in the next events
+doesn't move the position.
+
+**Relocation after a jump.** The locator keeps a score for every event, which
+tells how well the latest notes fit if the player is there. A right note raises
+the score, and a wrong note or a skipped event lowers it. Old notes fade out.
+The follower moves when another place has a clearly higher score than its own.
+In simulated playing, that takes about 8 notes in a place that sounds like no
+other. A quicker reaction would cause more false jumps when the player makes
+mistakes.
+
+After a jump, the follower takes back the verdicts that it gave while it was
+lost, and judges the same notes at the new place. If the player started the
+score again from the beginning, all the old verdicts go away.
+
+**Repeated passages.** The passes of a repeat are the same written notes, so the
+follower goes to the closest pass. If that is the wrong one, the notes after the
+repeat show it. Passages that are written in different places but sound alike
+are harder. The follower waits a few more notes for a difference. If there is
+none, it goes to the passage that fits best, or to the closest one of those that
+fit equally well. The locator keeps the scores of the other passages, so the
+follower moves to the right one after the music differs. The wait is on trial,
+and `Locator.findJump` has the whole rule.
+
+**Limits.** The engine doesn't know which hand a note belongs to. When the
+player practices one hand, the follower gets lost more often. The constants of
+the locator come from simulated mistakes. Recorded sessions can give better
+ones.
+
+The plan for the later phases is a **tempo score**. The engine measures tempo
+against your own local tempo, not against a metronome. It estimates your current
+pace from the last few matched notes. Then it scores how closely each gap
+between two notes fits the written note lengths at that pace.
 
 ## Score view
 

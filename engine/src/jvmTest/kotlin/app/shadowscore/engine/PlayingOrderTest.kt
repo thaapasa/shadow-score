@@ -24,7 +24,7 @@ class PlayingOrderTest {
         assertEquals(bars, starts.map { events[it].bar })
 
         val follower = Follower(events)
-        val judgments = events.flatMap { event -> event.notes.flatMap { follower.play(PlayedNote(it.pitch)) } }
+        val judgments = events.flatMap { event -> event.notes.flatMap { follower.play(PlayedNote(it.pitch)).judgments } }
         assertEquals(events.flatMap { event -> event.notes.map { Judgment(it.id, Verdict.HIT) } }, judgments)
         assertTrue(follower.isAtEnd)
     }

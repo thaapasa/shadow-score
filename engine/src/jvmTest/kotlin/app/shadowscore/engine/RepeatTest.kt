@@ -11,7 +11,7 @@ class RepeatTest {
     @Test
     fun playsTheRepeatedBarsTwice() {
         val follower = Follower(events)
-        val judgments = listOf(60, 62, 64, 60, 62, 64, 65).flatMap { follower.play(PlayedNote(it)) }
+        val judgments = listOf(60, 62, 64, 60, 62, 64, 65).flatMap { follower.play(PlayedNote(it)).judgments }
         assertEquals(7, judgments.size)
         assertTrue(judgments.all { it.verdict == Verdict.HIT })
         assertTrue(follower.isAtEnd)

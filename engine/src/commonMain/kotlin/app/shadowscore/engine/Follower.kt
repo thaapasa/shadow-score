@@ -21,7 +21,9 @@ package app.shadowscore.engine
  *
  * A note that matches nothing nearby is a wrong or an extra note, and doesn't move the position.
  *
- * This version doesn't find the player again after a jump.
+ * When the player jumps somewhere else, the rules above don't find the new place. A [Locator]
+ * compares the latest notes with the whole score at the same time. When another place clearly fits
+ * better, the follower moves there and judges the latest notes again.
  *
  * @param lookahead how many events past the current one a played note can skip to.
  */
@@ -40,6 +42,23 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
     /** A note that would skip ahead to the event at the given index, waiting for the next note. */
     private var pendingSkip: Pair<PlayedNote, Int>? = null
 
+    /** The event of the last note that matched the score, or the one before the start. */
+    private var lastMatched = -1
+
+    private val locator = Locator(events, lookahead)
+
+    /** What each of the latest notes did, oldest first. */
+    private val history = ArrayDeque<Step>()
+
+    /** The number of the last note after which no other place fit better than the follower's. */
+    private var lastAgreed = 0
+
+    /**
+     * @property verdicts how many verdicts the note gave.
+     * @property matched the value of [lastMatched] after the note.
+     */
+    private class Step(val noteNumber: Int, val verdicts: Int, val matched: Int)
+
     init {
         startAt(0)
     }
@@ -48,13 +67,76 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
 
     /** Moves the position to [index], and forgets what the player played in the current event. */
     fun startAt(index: Int) {
+        trackFrom(index)
+        locator.startAt(position)
+        history.clear()
+        lastAgreed = locator.noteNumber
+    }
+
+    /** Matches a played note against the score, and returns how it changes the verdicts. */
+    fun play(note: PlayedNote): FollowerUpdate {
+        val judgments = track(note)
+        locator.play(note.pitch)
+        remember(locator.noteNumber, judgments)
+
+        val jump = locator.findJump(lastMatched)
+        if (jump != null) return follow(jump, newVerdicts = judgments.size)
+        if (locator.isBest(lastMatched)) lastAgreed = locator.noteNumber
+        return FollowerUpdate(judgments)
+    }
+
+    private fun remember(noteNumber: Int, judgments: List<Judgment>) {
+        history.addLast(Step(noteNumber, judgments.size, lastMatched))
+        if (history.size > HISTORY_SIZE) history.removeFirst()
+    }
+
+    /**
+     * Moves to the place of [jump], and judges the notes that led there again.
+     *
+     * @param newVerdicts how many verdicts the latest note gave. The caller hasn't seen them.
+     */
+    private fun follow(jump: Locator.Match, newVerdicts: Int): FollowerUpdate {
+        val oldest = history.first().noteNumber
+        val path = generateSequence(jump) { it.previous }.takeWhile { it.noteNumber >= oldest }.toList().reversed()
+        // The first notes after a jump often fit the old place too, and keep their verdicts. When
+        // the player starts the score again, the old verdicts go away, so the whole path gets new
+        // ones.
+        val restart = path.indexOfFirst { it.event == 0 && history[it.noteNumber - oldest].matched != 0 }
+        val start = when {
+            restart >= 0 -> restart
+            else -> path.indexOfFirst { it.noteNumber > lastAgreed }.takeIf { it >= 0 } ?: path.lastIndex
+        }
+        val first = path[start]
+
+        var undone = 0
+        while (history.isNotEmpty() && history.last().noteNumber >= first.noteNumber) {
+            undone += history.removeLast().verdicts
+        }
+        if (restart >= 0) history.clear()
+
+        trackFrom(first.event)
+        // The player has already played these notes of the first chord, so they aren't misses.
+        unplayed -= path.subList(0, start).filter { it.event == first.event }.map { it.pitch }.toSet()
+
+        val matches = path.drop(start).associateBy { it.noteNumber }
+        val judgments = (first.noteNumber..locator.noteNumber).flatMap { number ->
+            val new = matches[number]?.let { skipTo(it.event) + hit(it.pitch) } ?: emptyList()
+            remember(number, new)
+            new
+        }
+        lastAgreed = locator.noteNumber
+        return FollowerUpdate(judgments, undone = undone - newVerdicts, restarted = restart >= 0)
+    }
+
+    private fun trackFrom(index: Int) {
         moveTo(index)
+        lastMatched = position - 1
         unmatched = 0
         pendingSkip = null
     }
 
-    /** Matches a played note against the score, and returns the notes that it decides on. */
-    fun play(note: PlayedNote): List<Judgment> {
+    /** Matches a played note against the next few events, and returns the notes that it decides on. */
+    private fun track(note: PlayedNote): List<Judgment> {
         if (isAtEnd) return emptyList()
 
         val pending = pendingSkip
@@ -63,7 +145,7 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
             val (pendingNote, target) = pending
             if (note.pitch !in unplayed && continuesFrom(target, pendingNote.pitch, note.pitch)) {
                 val judgments = skipTo(target) + hit(pendingNote.pitch)
-                return judgments + play(note)
+                return judgments + track(note)
             }
             // The pending note was a wrong note.
             unmatched++
@@ -101,6 +183,7 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
         val event = events[position]
         unplayed -= pitch
         unmatched = 0
+        lastMatched = position
         val hits = event.notes.filter { it.pitch == pitch }.map { Judgment(it.id, Verdict.HIT) }
         if (unplayed.isEmpty()) moveTo(position + 1)
         return hits
@@ -108,6 +191,7 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
 
     /** Marks the unplayed notes of the events before [index] as misses, and moves to [index]. */
     private fun skipTo(index: Int): List<Judgment> {
+        if (index == position) return emptyList()
         val misses = mutableListOf<Judgment>()
         misses += events[position].notes.filter { it.pitch in unplayed }.map { Judgment(it.id, Verdict.MISS) }
         for (skipped in position + 1 until index) {
@@ -121,5 +205,10 @@ class Follower(private val events: List<ScoreEvent>, private val lookahead: Int 
         position = index.coerceIn(0, events.size)
         unplayed.clear()
         events.getOrNull(position)?.let { event -> unplayed += event.notes.map { it.pitch } }
+    }
+
+    private companion object {
+        /** Enough notes to judge again when a look-alike passage has hidden the right place. */
+        const val HISTORY_SIZE = 100
     }
 }

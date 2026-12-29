@@ -29,8 +29,9 @@ class Practice(private val events: List<ScoreEvent>) {
         if (follower.isAtEnd && events.firstOrNull()?.notes?.any { it.pitch == note.pitch } == true) {
             startAt(0)
         }
-        val new = follower.play(note)
-        if (new.isNotEmpty()) judgments = judgments + new
+        val update = follower.play(note)
+        val kept = if (update.restarted) emptyList() else judgments.dropLast(update.undone)
+        judgments = kept + update.judgments
         position = follower.position
     }
 
