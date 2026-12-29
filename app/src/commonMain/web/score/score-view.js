@@ -131,7 +131,7 @@ const ScoreView = (() => {
     if (!toolkit.loadData(score))
       throw new Error("Verovio can't read the score");
     music.innerHTML = toolkit.renderToSVG(1);
-    events = scoreEvents(toolkit);
+    ({ events } = scoreEvents(toolkit));
   }
 
   // The distance from the top of one line to the top of the next, in pixels.

@@ -22,7 +22,7 @@ const toolkit = new VerovioToolkit(await createVerovioModule());
 toolkit.setOptions({ xmlIdSeed: 1 });
 if (!toolkit.loadData(fs.readFileSync(input, "utf8")))
   throw new Error(`Verovio can't read ${input}`);
-const lines = scoreEvents(toolkit).map(
+const lines = scoreEvents(toolkit).events.map(
   (event) =>
     `${event.beat} ${event.bar} ${event.notes.map((n) => `${n.pitch}:${n.id}`).join(" ")}`,
 );

@@ -121,7 +121,9 @@ marker, and scrolls. The app and the page talk through JSON messages.
 The follower gets its note events from Verovio too: the page reads the onsets
 from Verovio's timemap and the pitch of each note from its MIDI values. The IDs
 of the events are then the IDs of the rendered notes, and the app doesn't need a
-MusicXML parser of its own. The engine tests use events that
+MusicXML parser of its own. Verovio plays out the repeats, so the notes of a
+repeated bar are in several events with the same IDs. The index of an event is
+unique, but a note ID is not. The engine tests use events that
 `testdata/tools/score-events.mjs` writes with the same code. Compiling the
 Verovio C++ library into the app is a cleaner option for later.
 [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) is an alternative to

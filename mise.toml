@@ -26,6 +26,7 @@ run = [
   "npm ci --silent",
   "node score-events.mjs ../minuet.musicxml ../minuet.events.txt",
   "node score-events.mjs ../tie.musicxml ../tie.events.txt",
+  "node score-events.mjs ../repeat.musicxml ../repeat.events.txt",
 ]
 
 [tasks.lint]
