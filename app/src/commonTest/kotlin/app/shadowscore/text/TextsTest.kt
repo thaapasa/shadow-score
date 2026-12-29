@@ -1,5 +1,7 @@
 package app.shadowscore.text
 
+import app.shadowscore.music.KeySignature
+import app.shadowscore.music.WrittenNote
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -28,5 +30,68 @@ class TextsTest {
         assertEquals(Language.FINNISH, Language.ofDevice("fi"))
         assertEquals(Language.ENGLISH, Language.ofDevice("en"))
         assertEquals(Language.ENGLISH, Language.ofDevice("sv"))
+    }
+
+    @Test
+    fun namesTheOctaves() {
+        val expected = listOf(
+            Triple(WrittenNote('a', 0, 0), "A0", "A₂"),
+            Triple(WrittenNote('c', 0, 1), "C1", "C₁"),
+            Triple(WrittenNote('c', 0, 2), "C2", "C"),
+            Triple(WrittenNote('c', 0, 3), "C3", "c"),
+            Triple(WrittenNote('c', 0, 4), "C4", "c¹"),
+            Triple(WrittenNote('c', 0, 5), "C5", "c²"),
+            Triple(WrittenNote('c', 0, 6), "C6", "c³"),
+            Triple(WrittenNote('c', 0, 7), "C7", "c⁴"),
+            Triple(WrittenNote('c', 0, 8), "C8", "c⁵"),
+        )
+        assertEquals(expected.map { it.second }, expected.map { EnglishTexts.noteName(it.first) })
+        assertEquals(expected.map { it.third }, expected.map { FinnishTexts.noteName(it.first) })
+        assertEquals("subkontraoktaavi", FinnishTexts.octaveName(0))
+        assertEquals("yksiviivainen oktaavi", FinnishTexts.octaveName(4))
+        assertEquals("viisiviivainen oktaavi", FinnishTexts.octaveName(8))
+        assertEquals("one-line octave", EnglishTexts.octaveName(4))
+    }
+
+    @Test
+    fun namesTheSharpsAndFlats() {
+        fun names(step: Char, alteration: Int) =
+            WrittenNote(step, alteration, 4).let { EnglishTexts.noteName(it) to FinnishTexts.noteName(it) }
+        assertEquals("F♯4" to "fis¹", names('f', 1))
+        assertEquals("E♭4" to "es¹", names('e', -1))
+        assertEquals("A♭4" to "as¹", names('a', -1))
+        assertEquals("D♭4" to "des¹", names('d', -1))
+        assertEquals("B♭4" to "b¹", names('b', -1))
+        assertEquals("B4" to "h¹", names('b', 0))
+        assertEquals("B♯4" to "his¹", names('b', 1))
+        assertEquals("F♯♯4" to "fisis¹", names('f', 2))
+        assertEquals("E♭♭4" to "eses¹", names('e', -2))
+        assertEquals("A♭♭4" to "ases¹", names('a', -2))
+        assertEquals("B♭♭4" to "heses¹", names('b', -2))
+        assertEquals("Fis", FinnishTexts.noteName('f', 1))
+    }
+
+    @Test
+    fun explainsTheKeySignature() {
+        val note = WrittenNote('f', 1, 4)
+        assertEquals(
+            "This note sits on the F line, but you play F♯ because of the key signature.",
+            EnglishTexts.keyHint(note, onLine = true),
+        )
+        assertEquals(
+            "Nuotti on F-välissä, mutta etumerkinnän takia soitetaan Fis.",
+            FinnishTexts.keyHint(note, onLine = false),
+        )
+        assertEquals("Key signature: 1 sharp. Every F is played as F♯.", EnglishTexts.keySignature(KeySignature(1)))
+        assertEquals(
+            "Key signature: 3 flats. Every B, E, and A is played flat: B♭, E♭, and A♭.",
+            EnglishTexts.keySignature(KeySignature(-3)),
+        )
+        assertEquals("Etumerkintä: 1 ylennys. Jokainen F soitetaan Fis-nuottina.", FinnishTexts.keySignature(KeySignature(1)))
+        assertEquals(
+            "Etumerkintä: 2 alennusta. Jokainen H ja E soitetaan alennettuna: B ja Es.",
+            FinnishTexts.keySignature(KeySignature(-2)),
+        )
+        assertEquals("Etumerkintä: ei ylennyksiä eikä alennuksia.", FinnishTexts.keySignature(KeySignature(0)))
     }
 }

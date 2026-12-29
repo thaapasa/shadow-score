@@ -2,28 +2,28 @@
 
 Tapping a note in the score to see what it is and where it is on the keyboard.
 
-- [ ] The player can tap a note in the score to open the note inspector.
+- [x] The player can tap a note in the score to open the note inspector.
 - [x] Tapping a note also moves the position to that note, so that the player
       can start from the middle of a bar.
 - [x] Tapping a note that a tie holds moves the position to the next note to
       play, at the tapped note or after it.
-- [ ] The inspector says when a tie holds the tapped note, so that the player
+- [x] The inspector says when a tie holds the tapped note, so that the player
       doesn't play it again.
-- [ ] While the inspector is open, a tap elsewhere on the score only closes it.
+- [x] While the inspector is open, a tap elsewhere on the score only closes it.
       The position stays.
-- [ ] The inspector shows the name of the note.
-- [ ] The inspector shows where the note is on a piano keyboard.
-- [ ] If the key signature changes the note, the inspector says so. For example:
+- [x] The inspector shows the name of the note.
+- [x] The inspector shows where the note is on a piano keyboard.
+- [x] If the key signature changes the note, the inspector says so. For example:
       "This note sits on the F line, but you play F♯ because of the key
       signature."
-- [ ] If several notes start at the place that the player taps, such as a chord
+- [x] If several notes start at the place that the player taps, such as a chord
       or notes in both hands, the inspector shows all of them and marks them all
       on the keyboard.
-- [ ] The inspector marks the notes that the key signature changes in a color of
+- [x] The inspector marks the notes that the key signature changes in a color of
       their own, both in its list of notes and on the keyboard.
-- [ ] The keyboard also marks the other piano keys that the key signature
+- [x] The keyboard also marks the other piano keys that the key signature
       changes, so that the player learns which piano keys belong to the key.
-- [ ] The note names follow the language of the app, and show the octave in the
+- [x] The note names follow the language of the app, and show the octave in the
       way that is usual in that language:
   - In English: C, D, E, F, G, A, and B, with ♯ and ♭, such as F♯ and B♭. The
     octave is a number that goes up by one at each C, so middle C is C4 and the
@@ -48,9 +48,9 @@ Tapping a note in the score to see what it is and where it is on the keyboard.
 
     So middle C is c¹, and the F♯ above it is fis¹.
 
-- [ ] The inspector names the octave of the note, such as "yksiviivainen
+- [x] The inspector names the octave of the note, such as "yksiviivainen
       oktaavi" in Finnish.
-- [ ] The inspector names the key signature and what it changes. For example:
+- [x] The inspector names the key signature and what it changes. For example:
       "Key signature: 1 sharp. Every F is played as F♯."
 
 ## Free choices
@@ -61,6 +61,7 @@ Tapping a note in the score to see what it is and where it is on the keyboard.
 
 ## Technical notes
 
-- MusicXML stores the pitch that the player plays (the step and the alteration)
-  and whether the score prints an accidental. The app computes the hint from
-  these two.
+- The score view page reads the letter of the written note and the key signature
+  from Verovio, and the pitch that the player plays from its MIDI values. The
+  app computes the accidental, the octave, and the hint from these, so it
+  doesn't need a MusicXML parser of its own.

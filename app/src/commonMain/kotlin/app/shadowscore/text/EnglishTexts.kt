@@ -1,5 +1,9 @@
 package app.shadowscore.text
 
+import app.shadowscore.music.KeySignature
+import app.shadowscore.music.WrittenNote
+import kotlin.math.abs
+
 object EnglishTexts : Texts {
     override val scores = "Scores"
     override fun scoresCount(count: Int) =
@@ -18,4 +22,56 @@ object EnglishTexts : Texts {
     override fun barOf(bar: Int, bars: Int) = "Bar $bar of $bars"
     override val debugKeyboard = "Debug keyboard"
     override val playNext = "Play next"
+
+    override fun notesToPlay(count: Int) = when (count) {
+        0 -> "No notes to play"
+        1 -> "1 note to play"
+        else -> "$count notes to play together"
+    }
+    override fun bar(bar: Int) = "Bar $bar"
+    override val close = "Close"
+    override val leftHand = "Left hand"
+    override val rightHand = "Right hand"
+
+    // Two sharp signs stand for the double sharp sign, which many fonts don't have.
+    override fun noteName(step: Char, alteration: Int) =
+        step.uppercase() + (if (alteration < 0) "♭" else "♯").repeat(abs(alteration))
+
+    override fun noteName(note: WrittenNote) = noteName(note.step, note.alteration) + note.octave
+
+    override fun octaveName(octave: Int) = octaves.getOrElse(octave) { "" }
+
+    override fun keyHint(note: WrittenNote, onLine: Boolean): String {
+        val letter = noteName(note.step, 0)
+        val place = if (onLine) "on the $letter line" else "in the $letter space"
+        return "This note sits $place, but you play ${noteName(note.step, note.alteration)} because of the key signature."
+    }
+
+    override val heldHint = "Held from the note before. Don't play it again."
+
+    override fun keySignature(key: KeySignature): String {
+        val sign = if (key.sharps < 0) "flat" else "sharp"
+        val from = key.steps.map { noteName(it, 0) }
+        val to = key.steps.map { noteName(it, key.alteration) }
+        return when (from.size) {
+            0 -> "Key signature: no sharps or flats."
+            1 -> "Key signature: 1 $sign. Every ${from[0]} is played as ${to[0]}."
+            else -> "Key signature: ${from.size} ${sign}s. Every ${list(from)} is played $sign: ${list(to)}."
+        }
+    }
+
+    private fun list(names: List<String>) =
+        if (names.size == 2) names.joinToString(" and ") else "${names.dropLast(1).joinToString(", ")}, and ${names.last()}"
+
+    private val octaves = listOf(
+        "sub-contra octave",
+        "contra octave",
+        "great octave",
+        "small octave",
+        "one-line octave",
+        "two-line octave",
+        "three-line octave",
+        "four-line octave",
+        "five-line octave",
+    )
 }

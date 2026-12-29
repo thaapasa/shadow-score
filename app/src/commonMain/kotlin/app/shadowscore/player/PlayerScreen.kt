@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.shadowscore.engine.PlayedNote
+import app.shadowscore.inspector.NoteInspector
 import app.shadowscore.library.LibraryEntry
 import app.shadowscore.midi.Piano
 import app.shadowscore.text.LocalTexts
@@ -59,12 +60,19 @@ fun PlayerScreen(
     var bars by remember(musicXml) { mutableStateOf(entry.score.bars) }
     var renderFailed by remember(musicXml) { mutableStateOf(false) }
     val failed = renderFailed || loaded?.isFailure == true
+    // The note inspector, with the position that the tap moved to.
+    var inspected by remember(musicXml) { mutableStateOf<Pair<ScoreViewMessage.TapNote, Int>?>(null) }
     var showKeyboard by remember { mutableStateOf(false) }
     val status by piano.status.collectAsState()
 
     LaunchedEffect(practice) {
         val current = practice ?: return@LaunchedEffect
         piano.notes.collect { current.play(it) }
+    }
+
+    // Once the player plays on, the inspector would only cover the score.
+    LaunchedEffect(practice?.position) {
+        if (inspected?.second != practice?.position) inspected = null
     }
 
     Column(Modifier.fillMaxSize().background(Colors.cardsPage)) {
@@ -100,13 +108,17 @@ fun PlayerScreen(
                                 bars = message.bars
                             }
                             is ScoreViewMessage.Error -> renderFailed = true
-                            is ScoreViewMessage.TapNote -> message.event?.let { practice?.startAt(it) }
+                            is ScoreViewMessage.TapNote -> practice?.let { tapped ->
+                                message.event?.let(tapped::startAt)
+                                inspected = message to tapped.position
+                            }
                             is ScoreViewMessage.TapBar -> practice?.startAt(message.event)
                             ScoreViewMessage.Ready -> Unit
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
+                inspected?.let { (tap, _) -> NoteInspector(tap, onClose = { inspected = null }) }
             }
             if (failed) {
                 BasicText(

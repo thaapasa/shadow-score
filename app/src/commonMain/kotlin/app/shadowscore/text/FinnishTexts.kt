@@ -1,5 +1,8 @@
 package app.shadowscore.text
 
+import app.shadowscore.music.KeySignature
+import app.shadowscore.music.WrittenNote
+
 object FinnishTexts : Texts {
     override val scores = "Nuotit"
     override fun scoresCount(count: Int) =
@@ -17,7 +20,7 @@ object FinnishTexts : Texts {
         val (tonic, mode) = english.split(" ", limit = 2).takeIf { it.size == 2 } ?: return english
         val alteration = tonic.count { it == '♯' } - tonic.count { it == '♭' }
         val name = finnishNoteName(tonic.first(), alteration)
-        return if (mode == "minor") "$name-molli" else "${name.replaceFirstChar { it.uppercase() }}-duuri"
+        return if (mode == "minor") "$name-molli" else "${capitalized(name)}-duuri"
     }
 
     override val pianoConnected = "Piano yhdistetty"
@@ -26,6 +29,69 @@ object FinnishTexts : Texts {
     override fun barOf(bar: Int, bars: Int) = "Tahti $bar/$bars"
     override val debugKeyboard = "Testikoskettimet"
     override val playNext = "Soita seuraava"
+
+    override fun notesToPlay(count: Int) = when (count) {
+        0 -> "Ei soitettavia nuotteja"
+        1 -> "Soita 1 nuotti"
+        else -> "Soita $count nuottia yhtä aikaa"
+    }
+    override fun bar(bar: Int) = "Tahti $bar"
+    override val close = "Sulje"
+    override val leftHand = "Vasen käsi"
+    override val rightHand = "Oikea käsi"
+
+    override fun noteName(step: Char, alteration: Int) = capitalized(finnishNoteName(step, alteration))
+
+    override fun noteName(note: WrittenNote): String {
+        val name = finnishNoteName(note.step, note.alteration)
+        return when {
+            note.octave < 2 -> capitalized(name) + digit(2 - note.octave, zero = '₀')
+            note.octave == 2 -> capitalized(name)
+            note.octave == 3 -> name
+            else -> name + digit(note.octave - 3, zero = '⁰')
+        }
+    }
+
+    override fun octaveName(octave: Int) = octaves.getOrElse(octave) { "" }
+
+    override fun keyHint(note: WrittenNote, onLine: Boolean): String {
+        val place = noteName(note.step, 0) + if (onLine) "-viivalla" else "-välissä"
+        return "Nuotti on $place, mutta etumerkinnän takia soitetaan ${noteName(note.step, note.alteration)}."
+    }
+
+    override val heldHint = "Sidottu edelliseen nuottiin. Älä soita uudestaan."
+
+    override fun keySignature(key: KeySignature): String {
+        val flats = key.sharps < 0
+        val from = key.steps.map { noteName(it, 0) }
+        val to = key.steps.map { noteName(it, key.alteration) }
+        return when (from.size) {
+            0 -> "Etumerkintä: ei ylennyksiä eikä alennuksia."
+            1 -> "Etumerkintä: 1 ${if (flats) "alennus" else "ylennys"}. Jokainen ${from[0]} soitetaan ${to[0]}-nuottina."
+            else -> "Etumerkintä: ${from.size} ${if (flats) "alennusta" else "ylennystä"}. " +
+                "Jokainen ${list(from)} soitetaan ${if (flats) "alennettuna" else "ylennettynä"}: ${list(to)}."
+        }
+    }
+
+    private fun list(names: List<String>) = "${names.dropLast(1).joinToString(", ")} ja ${names.last()}"
+
+    private fun capitalized(name: String) = name.replaceFirstChar { it.uppercase() }
+
+    /** A raised or lowered digit. Most raised digits follow ⁰ in Unicode, but ¹, ², and ³ don't. */
+    private fun digit(value: Int, zero: Char) =
+        if (zero == '⁰' && value in 1..3) "¹²³"[value - 1] else zero + value
+
+    private val octaves = listOf(
+        "subkontraoktaavi",
+        "kontraoktaavi",
+        "suuri oktaavi",
+        "pieni oktaavi",
+        "yksiviivainen oktaavi",
+        "kaksiviivainen oktaavi",
+        "kolmiviivainen oktaavi",
+        "neliviivainen oktaavi",
+        "viisiviivainen oktaavi",
+    )
 }
 
 /**

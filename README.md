@@ -28,7 +28,8 @@ both the sheet music and your hit rate.
 
 The first round of the MVP is built: the app opens MusicXML files, shows them
 with Verovio, connects to the piano over USB MIDI, and marks hits and misses.
-See [Roadmap](#roadmap) for the phases.
+From the second round, the note inspector works, and the app has its texts in
+Finnish and English. See [Roadmap](#roadmap) for the phases.
 
 ## Platform
 

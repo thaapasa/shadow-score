@@ -1,6 +1,8 @@
 package app.shadowscore.text
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.shadowscore.music.KeySignature
+import app.shadowscore.music.WrittenNote
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -54,4 +56,29 @@ interface Texts {
     fun barOf(bar: Int, bars: Int): String
     val debugKeyboard: String
     val playNext: String
+
+    /** The title of the note inspector. [count] is 0 if the player tapped a tied note and no other note starts there. */
+    fun notesToPlay(count: Int): String
+    fun bar(bar: Int): String
+    val close: String
+    val leftHand: String
+    val rightHand: String
+
+    /** The name of a note without its octave, such as "F♯". */
+    fun noteName(step: Char, alteration: Int): String
+
+    /** The name of a note with its octave, such as "F♯4". */
+    fun noteName(note: WrittenNote): String
+
+    /** The name of the octave with the given English number. Middle C starts octave 4. */
+    fun octaveName(octave: Int): String
+
+    /** Explains why the player plays [note] and not the note of its line or space on the staff. */
+    fun keyHint(note: WrittenNote, onLine: Boolean): String
+
+    /** Tells the player that a tie holds the note. */
+    val heldHint: String
+
+    /** Names the key signature and what it changes. */
+    fun keySignature(key: KeySignature): String
 }

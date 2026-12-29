@@ -31,6 +31,14 @@ object Colors {
     val onHitContainer = Color(0xFF004E9A)
     val miss = Color(0xFFF0479B)
     val position = Color(0xFFFFB020)
+    val keyNote = position
+    val keyNoteContainer = Color(0xFFF7EFE5)
+    val onKeyNoteContainer = Color(0xFF8B5D00)
+    val keyBlack = Color(0xFF2A2826)
+    val keySignature = Color(0xFF7B61FF)
+    val keySignatureSoft = Color(0xFFB5B3F6)
+    val keySignatureContainer = Color(0xFFE9E9F8)
+    val onKeySignatureContainer = Color(0xFF4830A4)
     val success = Color(0xFF00C950)
     val shadow = Color(0xFF1E1D1B)
 

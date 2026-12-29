@@ -37,8 +37,9 @@ musical terms, and the second part the parts of the app.
   also means a piano key, so the docs say "piano key" for that one.
 - **Key signature**: the sharps or flats at the start of each line of the score,
   right after the clef. They apply to every note of that name in every octave,
-  for the whole piece. For example, the key signature of G major has one sharp
-  on the F line, so every F is played as F♯. In Finnish, _etumerkintä_.
+  until the score changes the key signature. For example, the key signature of G
+  major has one sharp on the F line, so every F is played as F♯. In Finnish,
+  _etumerkintä_.
 - **Ledger line**: a short extra line above or below a staff, for a note that
   doesn't fit on the staff.
 - **Line**: see _system_. On a staff, a line is also one of its five lines, as

@@ -19,6 +19,15 @@ object Icons {
         }
     }
 
+    val close: ImageVector by lazy {
+        icon("Close") {
+            moveTo(5f, 5f)
+            lineTo(19f, 19f)
+            moveTo(19f, 5f)
+            lineTo(5f, 19f)
+        }
+    }
+
     val pianoKeys: ImageVector by lazy {
         icon("PianoKeys") {
             moveTo(4f, 3.5f)
