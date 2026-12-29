@@ -34,6 +34,13 @@ see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
       it goes to the closest one, and moves to the right one once the music
       shows where the player is. It doesn't leave a passage that fits.
 
+## Practicing one hand
+
+- [ ] The player can choose which hand to practice: right, left, or both. The
+      follower then expects only the notes of that hand.
+- [ ] The score shows the hand that the player doesn't practice less
+      prominently.
+
 ## Not required
 
 ### Timer and wait mode
@@ -45,6 +52,8 @@ never moves on without the player.
 
 - How many notes keep the full color, how fast the color fades, and how strong
   the faint tint is.
+- How the score tones down the hand that the player doesn't practice, such as
+  translucent notes or a gray background.
 - The matching method, such as an edit-distance alignment, online dynamic time
   warping, or a hidden Markov model.
 - The size of the window of recent notes that the follower uses to find the
