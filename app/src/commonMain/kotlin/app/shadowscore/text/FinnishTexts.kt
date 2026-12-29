@@ -6,7 +6,7 @@ import app.shadowscore.music.WrittenNote
 object FinnishTexts : Texts {
     override val scores = "Nuotit"
     override fun scoresCount(count: Int) =
-        if (count == 1) "1 kappale · Harjoittele napauttamalla sitä" else "$count kappaletta · Harjoittele napauttamalla yhtä"
+        "${if (count == 1) "1 kappale" else "$count kappaletta"} · Aloita harjoittelu napauttamalla kappaletta"
     override val noScores =
         "Ei vielä nuotteja. Tuo MusicXML-tiedosto tai avaa sellainen Shadow Scorella toisesta sovelluksesta."
     override val importScore = "Tuo nuotit"
@@ -62,7 +62,7 @@ object FinnishTexts : Texts {
     override fun octaveName(octave: Int) = octaves.getOrElse(octave) { "" }
 
     override fun keyHint(note: WrittenNote, onLine: Boolean): String {
-        val place = noteName(note.step, 0) + if (onLine) "-viivalla" else "-välissä"
+        val place = noteName(note.step, 0) + if (onLine) "-viivalla" else ":n viivavälissä"
         return "Nuotti on $place, mutta etumerkinnän takia soitetaan ${noteName(note.step, note.alteration)}."
     }
 
@@ -74,8 +74,8 @@ object FinnishTexts : Texts {
         val to = key.steps.map { noteName(it, key.alteration) }
         return when (from.size) {
             0 -> "Etumerkintä: ei ylennyksiä eikä alennuksia."
-            1 -> "Etumerkintä: 1 ${if (flats) "alennus" else "ylennys"}. Jokainen ${from[0]} soitetaan ${to[0]}-nuottina."
-            else -> "Etumerkintä: ${from.size} ${if (flats) "alennusta" else "ylennystä"}. " +
+            1 -> "Etumerkintä: 1 ${if (flats) "alennusmerkki" else "ylennysmerkki"}. Jokainen ${from[0]} soitetaan ${to[0]}-nuottina."
+            else -> "Etumerkintä: ${from.size} ${if (flats) "alennusmerkkiä" else "ylennysmerkkiä"}. " +
                 "Jokainen ${list(from)} soitetaan ${if (flats) "alennettuna" else "ylennettynä"}: ${list(to)}."
         }
     }

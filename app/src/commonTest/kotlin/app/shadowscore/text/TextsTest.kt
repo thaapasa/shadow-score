@@ -85,7 +85,7 @@ class TextsTest {
             EnglishTexts.keyHint(note, onLine = true),
         )
         assertEquals(
-            "Nuotti on F-välissä, mutta etumerkinnän takia soitetaan Fis.",
+            "Nuotti on F:n viivavälissä, mutta etumerkinnän takia soitetaan Fis.",
             FinnishTexts.keyHint(note, onLine = false),
         )
         assertEquals("Key signature: 1 sharp. Every F is played as F♯.", EnglishTexts.keySignature(KeySignature(1)))
@@ -93,9 +93,9 @@ class TextsTest {
             "Key signature: 3 flats. Every B, E, and A is played flat: B♭, E♭, and A♭.",
             EnglishTexts.keySignature(KeySignature(-3)),
         )
-        assertEquals("Etumerkintä: 1 ylennys. Jokainen F soitetaan Fis-nuottina.", FinnishTexts.keySignature(KeySignature(1)))
+        assertEquals("Etumerkintä: 1 ylennysmerkki. Jokainen F soitetaan Fis-nuottina.", FinnishTexts.keySignature(KeySignature(1)))
         assertEquals(
-            "Etumerkintä: 2 alennusta. Jokainen H ja E soitetaan alennettuna: B ja Es.",
+            "Etumerkintä: 2 alennusmerkkiä. Jokainen H ja E soitetaan alennettuna: B ja Es.",
             FinnishTexts.keySignature(KeySignature(-2)),
         )
         assertEquals("Etumerkintä: ei ylennyksiä eikä alennuksia.", FinnishTexts.keySignature(KeySignature(0)))
