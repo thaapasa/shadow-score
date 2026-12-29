@@ -85,14 +85,8 @@ actual fun ScoreView(
     LaunchedEffect(loaded, judgments, position) {
         val webView = webViewHolder[0] ?: return@LaunchedEffect
         if (!loaded) return@LaunchedEffect
-        if (judgments.size < sent.judgments) {
-            webView.evaluateJavascript(ScoreViewProtocol.clearMarks(), null)
-            sent.judgments = 0
-        }
-        if (judgments.size > sent.judgments) {
-            webView.evaluateJavascript(ScoreViewProtocol.mark(judgments.subList(sent.judgments, judgments.size)), null)
-            sent.judgments = judgments.size
-        }
+        ScoreViewProtocol.updateMarks(sent.judgments, judgments)?.let { webView.evaluateJavascript(it, null) }
+        sent.judgments = judgments
         if (position != sent.position) {
             webView.evaluateJavascript(ScoreViewProtocol.moveTo(position), null)
             sent.position = position
@@ -102,11 +96,11 @@ actual fun ScoreView(
 
 /** What the app has already sent to the page. */
 private class SentState {
-    var judgments = 0
+    var judgments = emptyList<Judgment>()
     var position = 0
 
     fun reset() {
-        judgments = 0
+        judgments = emptyList()
         position = 0
     }
 }

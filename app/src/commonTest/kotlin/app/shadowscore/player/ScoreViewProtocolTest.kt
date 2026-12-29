@@ -62,4 +62,28 @@ class ScoreViewProtocolTest {
         assertEquals("""ScoreView.load("<a x=\"1\">\n</a>")""", ScoreViewProtocol.load("<a x=\"1\">\n</a>"))
         assertEquals("ScoreView.moveTo(3)", ScoreViewProtocol.moveTo(3))
     }
+
+    @Test
+    fun sendsOnlyTheNewMarks() {
+        assertNull(ScoreViewProtocol.updateMarks(emptyList(), emptyList()))
+        assertNull(ScoreViewProtocol.updateMarks(listOf(a, b), listOf(a, b)))
+        assertEquals("ScoreView.mark([$markOfB])", ScoreViewProtocol.updateMarks(listOf(a), listOf(a, b)))
+    }
+
+    @Test
+    fun marksAllTheNotesAgainWhenVerdictsAreTakenBack() {
+        val onlyB = "ScoreView.clearMarks(); ScoreView.mark([$markOfB])"
+        assertEquals(onlyB, ScoreViewProtocol.updateMarks(listOf(a), listOf(b)))
+        assertEquals(onlyB, ScoreViewProtocol.updateMarks(listOf(a, b), listOf(b)))
+        assertEquals(
+            "ScoreView.clearMarks(); ScoreView.mark([$markOfB,$markOfA])",
+            ScoreViewProtocol.updateMarks(listOf(a), listOf(b, a)),
+        )
+        assertEquals("ScoreView.clearMarks(); ScoreView.mark([])", ScoreViewProtocol.updateMarks(listOf(a, b), emptyList()))
+    }
+
+    private val a = Judgment("a", Verdict.HIT)
+    private val b = Judgment("b", Verdict.MISS)
+    private val markOfA = """{"id":"a","verdict":"hit"}"""
+    private val markOfB = """{"id":"b","verdict":"miss"}"""
 }

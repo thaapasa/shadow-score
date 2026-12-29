@@ -15,8 +15,8 @@ import kotlinx.serialization.json.Json
  * marker. It's a web page that runs Verovio (see `app/src/commonMain/web/score`), and each platform
  * shows the page in its own web view.
  *
- * @param judgments every verdict of the follower so far, oldest first. The view colors the notes
- *   that are new since the last call, and starts over when the list gets shorter.
+ * @param judgments every verdict of the follower so far, oldest first. The follower can take back
+ *   the latest ones.
  * @param position the index of the event that the player is expected to play next.
  */
 @Composable
@@ -133,7 +133,17 @@ object ScoreViewProtocol {
         return "ScoreView.mark(${json.encodeToString(marks)})"
     }
 
-    fun clearMarks() = "ScoreView.clearMarks()"
+    /**
+     * The JavaScript that changes the colors on the page from the ones of [sent] to the ones of
+     * [judgments], or null if they are the same. When the follower has taken back a verdict, one
+     * script clears the colors and marks all the notes again, so that the page doesn't flicker.
+     */
+    fun updateMarks(sent: List<Judgment>, judgments: List<Judgment>): String? = when {
+        judgments == sent -> null
+        judgments.size > sent.size && judgments.subList(0, sent.size) == sent ->
+            mark(judgments.subList(sent.size, judgments.size))
+        else -> "ScoreView.clearMarks(); ${mark(judgments)}"
+    }
 
     fun moveTo(position: Int) = "ScoreView.moveTo($position)"
 }
