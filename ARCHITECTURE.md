@@ -133,9 +133,10 @@ Verovio.
 
 When the player taps the score, the page finds the note head closest to the tap
 and tells the app which notes start there. If no note is close enough, it gives
-the first event of the tapped bar. For each note, the page sends the letter of
-the written note, the key signature, the staff, and the pitch that the player
-plays. Verovio knows all of these.
+the first event of the tapped bar. In a repeat, it picks the pass closest to the
+current position. For each note, the page sends the letter of the written note,
+the key signature, the staff, and the pitch that the player plays. Verovio knows
+all of these.
 
 The app computes the rest in shared code. The difference between the letter and
 the pitch gives the accidental and the octave. If the key signature alters the

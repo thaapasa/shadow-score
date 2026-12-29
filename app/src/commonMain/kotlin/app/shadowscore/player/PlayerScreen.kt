@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.shadowscore.PlatformBackHandler
 import app.shadowscore.engine.PlayedNote
 import app.shadowscore.inspector.NoteInspector
 import app.shadowscore.library.LibraryEntry
@@ -118,7 +119,10 @@ fun PlayerScreen(
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
-                inspected?.let { (tap, _) -> NoteInspector(tap, onClose = { inspected = null }) }
+                inspected?.let { (tap, _) ->
+                    PlatformBackHandler { inspected = null }
+                    NoteInspector(tap, onClose = { inspected = null })
+                }
             }
             if (failed) {
                 BasicText(

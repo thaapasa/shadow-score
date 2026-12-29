@@ -99,7 +99,8 @@ fun NoteInspector(tap: ScoreViewMessage.TapNote, onClose: () -> Unit, modifier: 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     BasicText(
-                        texts.notesToPlay(notes.count { !it.held }),
+                        // Both hands can share a piano key, which the player presses once.
+                        texts.notesToPlay(notes.filterNot { it.held }.distinctBy { it.pitch }.size),
                         style = Type.button.copy(color = Colors.textPrimary),
                     )
                     BasicText(texts.bar(tap.bar), style = Type.body)

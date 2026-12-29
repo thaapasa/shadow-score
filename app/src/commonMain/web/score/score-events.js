@@ -4,14 +4,16 @@
 // testdata/tools/score-events.mjs, which writes the events of the test scores
 // for the engine tests.
 
-// Returns { events, held }:
+// Returns { events, held, barBeats }:
 //
 // - events: [{ beat, bar, notes: [{ id, pitch }] }]. The beat counts quarter
 //   notes from the start of the playing, and the bar is the written bar,
 //   counted from 1. Rests are left out, and so are notes that a tie continues,
 //   because the player doesn't strike them again.
-// - held: [{ id, pitch, beat, bar }], the notes that a tie continues, from the
-//   first time that each one is played.
+// - held: [{ id, pitch, bar, beats }], the notes that a tie continues, with the
+//   beat of each pass.
+// - barBeats: a map from the number of each bar to the beats where its passes
+//   start.
 //
 // When a repeat plays a bar again, its notes come again as new events with the
 // same IDs. So an ID doesn't identify an event, but its index does.
@@ -26,26 +28,30 @@ function scoreEvents(toolkit) {
   const tieEnds = new Set();
   for (const tie of mei.matchAll(/<tie\b[^>]*\bendid="#([^"]+)"/g))
     tieEnds.add(tie[1]);
-  const bars = new Map();
+  const barNumbers = new Map();
   for (const measure of mei.matchAll(/<measure\b[^>]*\bxml:id="([^"]+)"/g))
-    bars.set(measure[1], bars.size + 1);
+    barNumbers.set(measure[1], barNumbers.size + 1);
   const events = [];
   const held = new Map();
+  const barBeats = new Map();
   let bar = 1;
   for (const entry of timemap) {
-    if (entry.measureOn) bar = bars.get(writtenId(entry.measureOn)) || bar;
+    if (entry.measureOn) {
+      bar = barNumbers.get(writtenId(entry.measureOn)) || bar;
+      barBeats.set(bar, [...(barBeats.get(bar) || []), entry.qstamp]);
+    }
     const notes = [];
     for (const playedId of entry.on || []) {
       const midi = toolkit.getMIDIValuesForElement(playedId);
       if (!midi || typeof midi.pitch !== "number" || midi.pitch <= 0) continue;
       const note = { id: writtenId(playedId), pitch: midi.pitch };
       if (!tieEnds.has(note.id)) notes.push(note);
-      else if (!held.has(note.id))
-        held.set(note.id, { ...note, beat: entry.qstamp, bar });
+      else if (held.has(note.id)) held.get(note.id).beats.push(entry.qstamp);
+      else held.set(note.id, { ...note, bar, beats: [entry.qstamp] });
     }
     if (notes.length > 0) events.push({ beat: entry.qstamp, bar, notes });
   }
-  return { events, held: [...held.values()] };
+  return { events, held: [...held.values()], barBeats };
 }
 
 // From the second pass of a repeat on, the timemap adds an ending such as

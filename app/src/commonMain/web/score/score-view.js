@@ -16,6 +16,9 @@
 //   notes are the ones to show: { pitch, step, key, staff, onLine, held }.
 // - { type: "tapBar", event } when the player taps anywhere else in a line. The
 //   event is the index of the first event of the tapped bar.
+//
+// When a repeat plays the tapped note or bar several times, the event is in the
+// pass closest to the position.
 "use strict";
 
 const ScoreView = (() => {
@@ -36,6 +39,7 @@ const ScoreView = (() => {
   let score = null;
   let events = [];
   let held = [];
+  let barBeats = new Map();
   let details = new Map();
   let eventLines = [];
   let lines = [];
@@ -143,7 +147,7 @@ const ScoreView = (() => {
     if (!toolkit.loadData(score))
       throw new Error("Verovio can't read the score");
     music.innerHTML = toolkit.renderToSVG(1);
-    ({ events, held } = scoreEvents(toolkit));
+    ({ events, held, barBeats } = scoreEvents(toolkit));
     details = noteDetails(toolkit.getMEI());
   }
 
@@ -201,19 +205,22 @@ const ScoreView = (() => {
     });
   }
 
-  // A tap on a note head is hard to aim, so it goes to the closest note.
+  // A tap on a note head is hard to aim, so it goes to the closest note. Only
+  // the horizontal place tells the events apart, so it comes first: in fast
+  // notes, the head of the next note is often closer in height.
   sheet.addEventListener("click", ({ clientX: x, clientY: y }) => {
     let closest = null;
-    let distance = TAP_DISTANCE;
+    let aside = Infinity;
+    let distance = Infinity;
     const ids = events.flatMap((event) => event.notes.map((note) => note.id));
     for (const id of new Set([...ids, ...held.map((note) => note.id)])) {
       const box = headBox(document.getElementById(id));
-      const away = Math.hypot(
-        Math.max(box.left - x, 0, x - box.right),
-        Math.max(box.top - y, 0, y - box.bottom),
-      );
-      if (away <= distance) {
+      const dx = Math.max(box.left - x, 0, x - box.right);
+      const away = Math.hypot(dx, Math.max(box.top - y, 0, y - box.bottom));
+      if (away > TAP_DISTANCE) continue;
+      if (dx < aside || (dx === aside && away < distance)) {
         closest = id;
+        aside = dx;
         distance = away;
       }
     }
@@ -223,16 +230,17 @@ const ScoreView = (() => {
 
   function tapNote(id) {
     const tied = held.find((note) => note.id === id);
-    // The first event with the note is in the first pass of a repeat. The
-    // player doesn't strike a tied note, so it leads to the next note.
-    const index = events.findIndex((event) =>
+    // The player doesn't strike a tied note, so it leads to the next note.
+    const index = closestPass(
       tied
-        ? event.beat >= tied.beat
-        : event.notes.some((note) => note.id === id),
+        ? tied.beats.map(eventFrom)
+        : events.flatMap((event, i) =>
+            event.notes.some((note) => note.id === id) ? [i] : [],
+          ),
     );
     const event = events[index];
     const notes = tied
-      ? [tied, ...(event && event.beat === tied.beat ? event.notes : [])]
+      ? [tied, ...(event && tied.beats.includes(event.beat) ? event.notes : [])]
       : event.notes;
     const element = document.getElementById(id);
     const box = headBox(element);
@@ -256,14 +264,30 @@ const ScoreView = (() => {
     const line = lines.find((l) => y >= top + l.top && y <= top + l.bottom);
     if (!line) return;
     const inLine = [...line.system.querySelectorAll("g.measure")];
+    // The staff ends at the bar line. The box of the whole measure also has its
+    // ties and slurs, which can reach into the next bar.
+    const right = (g) =>
+      g.querySelector("g.staff").getBoundingClientRect().right;
     const measure =
-      inLine.find((g) => x <= g.getBoundingClientRect().right) ||
-      inLine[inLine.length - 1];
+      inLine.find((g) => x <= right(g)) || inLine[inLine.length - 1];
     const bar = [...music.querySelectorAll("g.measure")].indexOf(measure) + 1;
-    let event = events.findIndex((e) => e.bar === bar);
     // A bar of rests has no event, so the next note is the place to start.
-    if (event < 0) event = events.findIndex((e) => e.bar > bar);
-    if (event >= 0) post({ type: "tapBar", event });
+    const event = closestPass((barBeats.get(bar) || []).map(eventFrom));
+    if (event < events.length) post({ type: "tapBar", event });
+  }
+
+  // The index of the first event at the beat or after it. At the end, the
+  // number of events.
+  function eventFrom(beat) {
+    const index = events.findIndex((event) => event.beat >= beat);
+    return index < 0 ? events.length : index;
+  }
+
+  // A repeat plays the same bars again. The player who taps there most likely
+  // wants the pass that they are in, so take the index closest to the position.
+  function closestPass(indexes) {
+    const away = (index) => Math.abs(index - position);
+    return indexes.sort((a, b) => away(a) - away(b))[0];
   }
 
   function headBox(note) {
