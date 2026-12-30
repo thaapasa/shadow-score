@@ -31,6 +31,7 @@ run = [
   "node score-events.mjs ../fine.musicxml ../fine.events.txt",
   "node score-events.mjs ../notes.musicxml ../notes.events.txt ../notes.notes.txt",
   "node score-events.mjs ../tempo.musicxml ../tempo.events.txt ../tempo.tempos.txt",
+  "node score-events.mjs ../training.musicxml ../training.events.txt",
 ]
 
 [tasks.lint]

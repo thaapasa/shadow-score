@@ -21,6 +21,13 @@ class WrittenNoteTest {
     }
 
     @Test
+    fun knowsThePitchOfTheNote() {
+        assertEquals(60, WrittenNote('c', 0, 4).pitch)
+        assertEquals(60, WrittenNote('b', 1, 3).pitch)
+        assertEquals(59, WrittenNote('c', -1, 4).pitch)
+    }
+
+    @Test
     fun listsTheNotesThatEachKeySignatureChanges() {
         assertEquals("", KeySignature(0).steps.joinToString(""))
         for (count in 1..7) {

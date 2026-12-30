@@ -10,6 +10,10 @@ private val naturalPitches = mapOf('c' to 0, 'd' to 2, 'e' to 4, 'f' to 5, 'g' t
  * @property octave the English octave number. It belongs to the letter, so B♯3 is the same piano key as C4.
  */
 data class WrittenNote(val step: Char, val alteration: Int, val octave: Int) {
+    /** The MIDI note number that the player plays. */
+    val pitch: Int
+        get() = naturalPitches.getValue(step) + alteration + 12 * (octave + 1)
+
     companion object {
         /** The note that is written with the letter [step] and played as the MIDI note [pitch]. */
         fun of(pitch: Int, step: Char): WrittenNote {
