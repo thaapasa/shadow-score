@@ -21,6 +21,7 @@ shell, a score view, and a follower engine:
 │    settings                                      │
 │  • Session recorder (saves played MIDI)          │
 │  • Playback (plays the score on the piano)       │
+│  • Training (rounds of notes to read)            │
 │                                                  │
 │  Android code                                    │
 │  • MIDI connection (android.media.midi,          │
@@ -45,6 +46,8 @@ shell, a score view, and a follower engine:
 - **The score view** renders the score. The follower tells it which notes to
   mark as hits or misses.
 - **The follower engine** matches the notes you play against the score.
+- **Training** makes its own sheet music and shows it in the score view. It has
+  rules of its own, and doesn't use the follower.
 
 ## Repository layout
 
@@ -144,9 +147,10 @@ SVG, places a card behind each line, colors the notes, moves the position
 marker, and scrolls. The app and the page talk through JSON messages.
 
 Starting the WebView and Verovio takes long, so the app keeps one WebView for
-all scores. It creates the WebView after the library is on the screen, and the
-player screen only attaches and detaches it. The shared `ScoreWebView` holds the
-rules for this, and each platform adds its own web view:
+all scores and training rounds. It creates the WebView after the library is on
+the screen, and the other screens only attach and detach it. The shared
+`ScoreWebView` holds the rules for this, and each platform adds its own web
+view:
 
 - Each load has a number, and the page puts it in its messages. The app ignores
   the messages of earlier loads, such as a late tap on the previous score.
@@ -160,6 +164,11 @@ rules for this, and each platform adds its own web view:
 The page loads the score into Verovio once. To fit the lines to the screen, it
 lays out the score at one scale, measures the lines, and lays it out again at
 the final scale. The IDs of the notes stay the same.
+
+The page has two layouts. A score breaks its lines where they fit, and about
+three lines fit on the screen. A training round has the line breaks in its file,
+and its notes are larger. Verovio keeps its options from one score to the next,
+so each layout has to set every option that the other one changes.
 
 A debug build logs how long each step of opening a score takes. To see the
 times, run `adb logcat -s ScoreTiming`.
@@ -208,6 +217,32 @@ The practice tempo is a percentage, which the library saves for each score. The
 steps have the times of the written tempo, and playback divides them by the
 percentage.
 
+## Training
+
+A training round is a small score that the app writes itself. The code is in the
+`training` package of the shared code:
+
+1. The generator lists every item that the level can have in the key of the
+   round, and picks 20 of them at random.
+2. The app writes the items as MusicXML, and the score view renders it like any
+   other score. Each item becomes one event of the score.
+3. The judge takes these events and the piano keys that go down and up. It waits
+   until the player holds all the notes of an item, and counts the mistakes and
+   the time.
+
+The judge compares the keys with the events that Verovio reads, and not with the
+items of the generator, so it always expects the notes that are on the screen.
+The colors of the notes are the same verdicts that the follower gives. A note
+that the player lets go of loses its verdict.
+
+The time of a key is the time when it reaches the judge, and not the time in the
+MIDI message, because the debug keyboard has no MIDI messages. The difference is
+a few milliseconds.
+
+All the numbers to tune, such as the target times, are in `TrainingRules.kt`.
+The high scores are in `training.json`, by the ID of the level, so the levels
+can change places without losing them.
+
 ## Note inspector
 
 When the player taps the score, the page finds the note head closest to the tap
@@ -219,7 +254,9 @@ all of these.
 
 While the inspector is open, a tap on another note shows that note instead. Any
 other tap on the score only closes the inspector. The page doesn't know whether
-the inspector is open, so the app decides what to do with each tap.
+the inspector is open, so the app decides what to do with each tap. In training,
+a tap doesn't move the position, and an unfinished item that it opens gives no
+points.
 
 The app computes the rest in shared code. The difference between the letter and
 the pitch gives the accidental and the octave. If the key signature alters the

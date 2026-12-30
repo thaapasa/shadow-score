@@ -79,7 +79,10 @@ class ScoreViewProtocolTest {
             """ScoreView.mark([{"id":"a","verdict":"hit"},{"id":"b","verdict":"miss"}])""",
             ScoreViewProtocol.mark(listOf(Judgment("a", Verdict.HIT), Judgment("b", Verdict.MISS))),
         )
-        assertEquals("""ScoreView.load(2, "<a x=\"1\">\n</a>", 1280, 728)""", ScoreViewProtocol.load(2, "<a x=\"1\">\n</a>", 1280, 728))
+        assertEquals(
+            """ScoreView.load(2, "<a x=\"1\">\n</a>", 1280, 728, "score")""",
+            ScoreViewProtocol.load(2, "<a x=\"1\">\n</a>", 1280, 728, ScoreLayout.SCORE),
+        )
         assertEquals("ScoreView.moveTo(3)", ScoreViewProtocol.moveTo(3))
         assertEquals("""ScoreView.playing(["a","b"])""", ScoreViewProtocol.playing(listOf("a", "b")))
         assertEquals("ScoreView.playing([])", ScoreViewProtocol.playing(emptyList()))

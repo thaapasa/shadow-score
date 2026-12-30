@@ -2,6 +2,8 @@ package app.shadowscore.text
 
 import app.shadowscore.music.KeySignature
 import app.shadowscore.music.WrittenNote
+import app.shadowscore.training.TrainingLevel
+import kotlin.time.Duration
 
 object FinnishTexts : Texts {
     override val scores = "Nuotit"
@@ -85,6 +87,45 @@ object FinnishTexts : Texts {
                 "Jokainen ${list(from)} soitetaan ${if (flats) "alennettuna" else "ylennettynä"}: ${list(to)}."
         }
     }
+
+    override val training = "Nuotinluku"
+    override val levels = "Tasot"
+    override fun level(number: Int) = "Taso $number"
+    override fun levelName(level: TrainingLevel) = when (level) {
+        TrainingLevel.TREBLE_NOTES -> "G-avain"
+        TrainingLevel.BASS_NOTES -> "F-avain"
+        TrainingLevel.NOTES -> "Molemmat avaimet"
+        TrainingLevel.LEDGER_LINES -> "Apuviivat"
+        TrainingLevel.TWO_NOTES -> "Kaksi nuottia"
+        TrainingLevel.ROOT_POSITION_CHORDS -> "Soinnut perusmuodossa"
+        TrainingLevel.CHORDS -> "Soinnut ja käännökset"
+        TrainingLevel.NOTES_IN_EASY_KEYS -> "Etumerkinnät"
+        TrainingLevel.NOTES_IN_HARD_KEYS -> "Vaikeammat etumerkinnät"
+        TrainingLevel.ACCIDENTALS -> "Tilapäiset etumerkit"
+        TrainingLevel.CHORDS_IN_KEYS -> "Soinnut ja etumerkinnät"
+        TrainingLevel.BOTH_HANDS -> "Molemmat kädet"
+        TrainingLevel.BOTH_HANDS_WITH_CHORDS -> "Molemmat kädet ja soinnut"
+    }
+    override fun levelKeys(signs: IntRange) = when {
+        signs.last == 0 -> "Ei ylennys- eikä alennusmerkkejä"
+        signs.last == signs.first + 1 -> "${signs.first} tai ${signs.last} ylennys- tai alennusmerkkiä"
+        else -> "${signs.first}–${signs.last} ylennys- tai alennusmerkkiä"
+    }
+    override fun percent(percent: Int) = "$percent %"
+    override fun highScore(percent: Int) = "Ennätys $percent %"
+    override val newHighScore = "Uusi ennätys"
+    override val noHighScore = "Ei vielä tulosta"
+    override val mastered = "Hallussa"
+    override fun itemOf(item: Int, items: Int) = "$item/$items"
+    override fun mistakes(count: Int) = when (count) {
+        0 -> "Ei virheitä"
+        1 -> "1 virhe"
+        else -> "$count virhettä"
+    }
+    override fun timePerItem(time: Duration) = "${seconds(time, ',')} s tehtävää kohti"
+    override val playAgain = "Soita uudelleen"
+    override val nextLevel = "Seuraava taso"
+    override val cantShowRound = "Sovellus ei pysty näyttämään tätä kierrosta. Palaa takaisin ja aloita uusi."
 
     private fun list(names: List<String>) = "${names.dropLast(1).joinToString(", ")} ja ${names.last()}"
 

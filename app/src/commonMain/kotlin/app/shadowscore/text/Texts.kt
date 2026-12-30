@@ -3,8 +3,10 @@ package app.shadowscore.text
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.shadowscore.music.KeySignature
 import app.shadowscore.music.WrittenNote
+import app.shadowscore.training.TrainingLevel
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.time.Duration
 
 /** A language of the app. The language switch shows each [label] in its own language. */
 @Serializable
@@ -100,4 +102,33 @@ interface Texts {
 
     /** Names the key signature and what it changes. */
     fun keySignature(key: KeySignature): String
+
+    val training: String
+    val levels: String
+    fun level(number: Int): String
+    fun levelName(level: TrainingLevel): String
+
+    /** How many sharps or flats the key signatures of a level have. */
+    fun levelKeys(signs: IntRange): String
+    fun percent(percent: Int): String
+    fun highScore(percent: Int): String
+    val newHighScore: String
+    val noHighScore: String
+    val mastered: String
+
+    /** How far a round is: the item to play, and the number of items. */
+    fun itemOf(item: Int, items: Int): String
+    fun mistakes(count: Int): String
+
+    /** The average time for an item, in seconds with one decimal. */
+    fun timePerItem(time: Duration): String
+    val playAgain: String
+    val nextLevel: String
+    val cantShowRound: String
+}
+
+/** The time in seconds with one decimal, such as "2.4". */
+internal fun seconds(time: Duration, decimalSeparator: Char): String {
+    val tenths = (time.inWholeMilliseconds + 50) / 100
+    return "${tenths / 10}$decimalSeparator${tenths % 10}"
 }

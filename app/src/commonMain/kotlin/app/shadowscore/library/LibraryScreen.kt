@@ -63,6 +63,7 @@ fun LibraryScreen(
     pianoStatus: PianoStatus,
     language: Language,
     onLanguage: (Language) -> Unit,
+    onTraining: () -> Unit,
     onImport: () -> Unit,
     onOpen: (LibraryEntry) -> Unit,
     onRemove: (LibraryEntry) -> Unit,
@@ -87,6 +88,7 @@ fun LibraryScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                     LanguageSwitch(language, onLanguage)
                     PianoStatus(pianoStatus)
+                    SecondaryButton(texts.training, onTraining)
                     PrimaryButton(texts.importScore, Icons.importFile, onClick = onImport)
                 }
             }

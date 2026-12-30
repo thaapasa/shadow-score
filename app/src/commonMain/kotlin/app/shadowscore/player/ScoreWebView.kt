@@ -50,10 +50,10 @@ abstract class ScoreWebView {
      * @param height the height of the web view in dp.
      * @param onMessage takes the messages about this score, until the next [load] or [clear].
      */
-    fun load(musicXml: String, width: Int, height: Int, onMessage: (ScoreViewMessage) -> Unit) {
+    fun load(musicXml: String, width: Int, height: Int, layout: ScoreLayout, onMessage: (ScoreViewMessage) -> Unit) {
         loadNumber++
         this.onMessage = onMessage
-        run(ScoreViewProtocol.load(loadNumber, musicXml, width, height))
+        run(ScoreViewProtocol.load(loadNumber, musicXml, width, height, layout))
     }
 
     /** Removes the score from the page. */

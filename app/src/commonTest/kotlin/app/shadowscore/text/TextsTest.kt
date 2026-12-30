@@ -4,6 +4,7 @@ import app.shadowscore.music.KeySignature
 import app.shadowscore.music.WrittenNote
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
 
 class TextsTest {
     @Test
@@ -18,6 +19,23 @@ class TextsTest {
     fun comparesThePracticeTempoToTheWrittenOne() {
         assertEquals("80% of 104", EnglishTexts.percentOf(80, 104))
         assertEquals("80 % (104)", FinnishTexts.percentOf(80, 104))
+    }
+
+    @Test
+    fun describesTheTraining() {
+        assertEquals(listOf("No mistakes", "1 mistake", "2 mistakes"), (0..2).map(EnglishTexts::mistakes))
+        assertEquals(listOf("Ei virheitä", "1 virhe", "2 virhettä"), (0..2).map(FinnishTexts::mistakes))
+        assertEquals("2.4 s per item", EnglishTexts.timePerItem(2_350.milliseconds))
+        assertEquals("12,0 s tehtävää kohti", FinnishTexts.timePerItem(11_960.milliseconds))
+        val signs = listOf(0..0, 1..2, 1..4)
+        assertEquals(
+            listOf("No sharps or flats", "1 or 2 sharps or flats", "1 to 4 sharps or flats"),
+            signs.map(EnglishTexts::levelKeys),
+        )
+        assertEquals(
+            listOf("Ei ylennys- eikä alennusmerkkejä", "1 tai 2 ylennys- tai alennusmerkkiä", "1–4 ylennys- tai alennusmerkkiä"),
+            signs.map(FinnishTexts::levelKeys),
+        )
     }
 
     @Test

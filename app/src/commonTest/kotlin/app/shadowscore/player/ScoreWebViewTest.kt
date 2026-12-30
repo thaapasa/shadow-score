@@ -11,13 +11,13 @@ class ScoreWebViewTest {
 
     @Test
     fun passesOnTheMessagesOfTheLatestLoadOnly() {
-        webView.load("<a/>", 1280, 728, messages::add)
-        webView.load("<b/>", 1280, 728, messages::add)
+        webView.load("<a/>", 1280, 728, ScoreLayout.SCORE, messages::add)
+        webView.load("<b/>", 1280, 728, ScoreLayout.ROUND, messages::add)
         webView.send(PageMessage(1, ScoreViewMessage.TapBar(5)))
         webView.send(PageMessage(1, ScoreViewMessage.Error("bad")))
         webView.send(PageMessage(2, ScoreViewMessage.TapBar(6)))
         assertEquals(
-            listOf("""ScoreView.load(1, "<a/>", 1280, 728)""", """ScoreView.load(2, "<b/>", 1280, 728)"""),
+            listOf("""ScoreView.load(1, "<a/>", 1280, 728, "score")""", """ScoreView.load(2, "<b/>", 1280, 728, "round")"""),
             webView.scripts,
         )
         assertEquals(listOf<ScoreViewMessage>(ScoreViewMessage.TapBar(6)), messages)
@@ -25,7 +25,7 @@ class ScoreWebViewTest {
 
     @Test
     fun passesOnNoMessagesAfterTheScoreIsCleared() {
-        webView.load("<a/>", 1280, 728, messages::add)
+        webView.load("<a/>", 1280, 728, ScoreLayout.SCORE, messages::add)
         webView.clear()
         webView.send(PageMessage(1, ScoreViewMessage.TapBar(5)))
         assertEquals(emptyList(), messages)

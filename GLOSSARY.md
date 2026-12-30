@@ -33,6 +33,8 @@ musical terms, and the second part the parts of the app.
   staff has the treble clef and the lower staff the bass clef.
 - **Half step**: the distance from one piano key to the next one, black or
   white. Also called a _semitone_.
+- **Inversion**: a chord whose lowest note isn't its root, such as E–G–C for a C
+  major chord. In Finnish, _käännös_.
 - **Key**: the scale that a piece is built on, such as G major. The key
   signature shows which notes the key changes. In Finnish, _sävellaji_. The word
   also means a piano key, so the docs say "piano key" for that one.
@@ -67,7 +69,11 @@ musical terms, and the second part the parts of the app.
 - **Repeat**: a pair of signs that tells the player to play the bars between
   them twice.
 - **Score**: the written music of a piece, also called _sheet music_. In "Shadow
-  Score", the word also means how well the player plays.
+  Score", the word also means how well the player plays. In training, the score
+  is the percentage that a round gives.
+- **Root position**: a chord with its root as the lowest note, such as C–E–G for
+  a C major chord. The root is the note that names the chord. In Finnish,
+  _perusmuoto_.
 - **Sharp** (♯): raises a note by a half step, to the next key on the right. F♯
   is the black key to the right of F.
 - **Space**: one of the four gaps between the lines of a staff. Notes sit either
@@ -84,6 +90,8 @@ musical terms, and the second part the parts of the app.
   gets one beat.
 - **Treble clef**: the clef on the upper staff of piano music, usually for the
   right hand. Its curl circles the G line, which is the G above middle C.
+- **Triad**: a chord of three notes that are a third apart when the chord is in
+  root position, such as C–E–G. In Finnish, _kolmisointu_.
 
 ## The app
 
@@ -91,18 +99,29 @@ musical terms, and the second part the parts of the app.
   notes show the full color, and older notes keep a faint tint.
 - **Follower**: the engine that matches the notes that the player plays against
   the score, and keeps track of where the player is.
-- **Hit**: a note that the player played right. Hits are blue.
+- **High score**: the best score that the player has got on a level of the
+  training.
+- **Hit**: a note that the player played right. Hits are blue. In training, a
+  right note that the player holds is a hit too.
 - **Hit rate**: the share of the notes that the player hits, in the score bar.
+- **Item**: what the player plays at one time in training: a note, a chord, or
+  the notes of both hands.
 - **Key signature mark**: the violet mark on a note that the key signature
   changes. The note inspector uses it in its list of notes and on its keyboard.
 - **Language switch**: the control on the library screen that switches the app
   between Finnish and English.
+- **Level**: one kind of training, such as single notes in the treble clef. Each
+  level has its own high score.
 - **Library**: the screen that lists the imported scores. The app opens to it.
 - **Local tempo**: the player's own current pace, which the follower estimates
   from the last few notes. The tempo score compares the player against it.
+- **Mastered**: a level with a high score of at least 90%. It's a hint to move
+  on to the next one.
 - **Metronome**: the ticking that the player can turn on to keep time. It ticks
   at the practice tempo, and it doesn't change how the follower works.
-- **Miss**: a note that the player skipped or played wrong. Misses are pink.
+- **Miss**: a note that the player skipped or played wrong. Misses are pink. In
+  training, the notes that the player still has to play turn pink after a wrong
+  note.
 - **Note inspector**: the popup that opens when the player taps a note. It shows
   the notes that start at that place and where they are on the keyboard.
 - **Piano status**: the chip that shows whether the digital piano is connected.
@@ -110,18 +129,22 @@ musical terms, and the second part the parts of the app.
   the position then, and it doesn't mark hits or misses.
 - **Player screen**: the screen that shows the score while the player practices.
 - **Position**: the place in the score where the follower thinks the player is.
-  Playback has a position of its own.
+  Playback has a position of its own. In training, the position is the item to
+  play.
 - **Position marker**: the amber bar on the score that shows the position.
 - **Practice tempo**: the tempo that the player sets for practice. It starts at
   the written tempo, and the player can make it slower or faster.
 - **Relocation**: the follower finding the player again after a jump, such as
   when the player restarts a hard part.
+- **Round**: 20 items of one level of the training, with one score at the end.
 - **Score bar**: the bar on the player screen that shows the hit rate and how
   evenly in tempo the player plays.
 - **Score card**: one score in the library.
-- **Session**: one round of practice with one score. The app records each
+- **Session**: one sitting of practice with one score. The app records each
   session as MIDI.
 - **Tempo control**: the part of the player screen that shows the practice
   tempo, with buttons to make it slower or faster and to turn the metronome on.
+- **Training**: the mode where the app shows notes to read, waits for the player
+  to play them, and scores the time and the mistakes.
 - **Written tempo**: the tempo written in the score. If the tempo changes in the
   middle, the written tempo is the first one.

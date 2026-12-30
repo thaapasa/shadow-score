@@ -11,7 +11,6 @@ import android.media.midi.MidiOutputPort
 import android.media.midi.MidiReceiver
 import android.os.Handler
 import android.os.Looper
-import app.shadowscore.engine.PlayedNote
 import app.shadowscore.engine.midi.MidiParser
 import java.io.IOException
 import kotlinx.coroutines.channels.BufferOverflow
@@ -39,11 +38,11 @@ class AndroidPiano(context: Context) : Piano {
     private val mutableStatus = MutableStateFlow<PianoStatus>(PianoStatus.NotConnected)
     override val status: StateFlow<PianoStatus> = mutableStatus.asStateFlow()
 
-    private val mutableNotes = MutableSharedFlow<PlayedNote>(
+    private val mutableKeys = MutableSharedFlow<KeyEvent>(
         extraBufferCapacity = 256,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
-    override val notes: Flow<PlayedNote> = mutableNotes.asSharedFlow()
+    override val keys: Flow<KeyEvent> = mutableKeys.asSharedFlow()
 
     private var device: MidiDevice? = null
     private var port: MidiOutputPort? = null
@@ -171,8 +170,8 @@ class AndroidPiano(context: Context) : Piano {
 
         override fun onSend(data: ByteArray, offset: Int, count: Int, timestamp: Long) {
             val millis = timestamp / 1_000_000
-            for (note in parser.parse(data, offset, count)) {
-                mutableNotes.tryEmit(PlayedNote(note.pitch, millis))
+            for (change in parser.parse(data, offset, count)) {
+                mutableKeys.tryEmit(KeyEvent(change.pitch, change.pressed, millis))
             }
         }
     }

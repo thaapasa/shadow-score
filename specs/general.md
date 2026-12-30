@@ -2,8 +2,9 @@
 
 The requirements and the decisions that apply to the whole app.
 
-Shadow Score is a native tablet app for one player. It has no server, no user
-accounts, and no sharing between users.
+Shadow Score is a native tablet app for one player at a time.
+[Profiles](profiles.md) for several players are planned for later. It has no
+server, no user accounts, and no sharing between users.
 
 - [x] The app runs on a Samsung Galaxy Tab A11+.
 - [x] The app runs in landscape only.
@@ -14,7 +15,9 @@ accounts, and no sharing between users.
 - [x] While the player practices, the app never waits for the player and never
       pushes the player along with a timer. It follows the player. See
       [Follower](follower.md). [Playback](playback.md) is a different mode,
-      where the app controls the position.
+      where the app controls the position. [Training](training.md) is the only
+      mode that waits for the right notes and scores the time that the player
+      takes.
 - [x] The screen of the tablet stays on while the player screen is open, because
       the player doesn't touch the tablet while playing.
 - [x] The follower engine has no platform or UI code, so that an iPad app can
@@ -50,9 +53,9 @@ without upgrading the saved data.
 
 ## Not required
 
-The app is a hobby project for one player. The items here are decisions, not
-gaps. Agents don't build guards for them, and reviews don't raise them. If one
-becomes a real problem, the owner fixes it then.
+The app is a hobby project for the owner and the owner's children. The items
+here are decisions, not gaps. Agents don't build guards for them, and reviews
+don't raise them. If one becomes a real problem, the owner fixes it then.
 
 ### Other input
 
