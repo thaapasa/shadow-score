@@ -5,6 +5,7 @@ import app.shadowscore.engine.PracticeTempo
 import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.ScoreNote
 import app.shadowscore.engine.TempoMark
+import app.shadowscore.midi.KeyEvent
 import app.shadowscore.midi.Piano
 import app.shadowscore.midi.PianoStatus
 import kotlin.test.Test
@@ -39,17 +40,17 @@ class PlaybackTest {
     /** Writes down the keys with their time, such as "1000 +60" for a press after a second. */
     private class FakePiano(private val time: () -> Long) : Piano {
         override val status = MutableStateFlow(PianoStatus.Connected("Test", canPlay = true))
-        override val notes = emptyFlow<PlayedNote>()
-        val keys = mutableListOf<String>()
+        override val keys = emptyFlow<KeyEvent>()
+        val sent = mutableListOf<String>()
         val down = mutableSetOf<Int>()
 
         override fun noteOn(pitch: Int) {
-            keys += "${time()} +$pitch"
+            sent += "${time()} +$pitch"
             assertTrue(down.add(pitch), "$pitch is already down")
         }
 
         override fun noteOff(pitch: Int) {
-            keys += "${time()} -$pitch"
+            sent += "${time()} -$pitch"
             assertTrue(down.remove(pitch), "$pitch isn't down")
         }
     }
@@ -75,7 +76,7 @@ class PlaybackTest {
         assertEquals(listOf("c"), f.playback.sounding)
         advanceUntilIdle()
         val expected = "0 +60, 0 +64, 1000 -60, 1000 -64, 1000 +67, 5000 -67, 5000 +72, 6000 -72"
-        assertEquals(expected, f.piano.keys.joinToString())
+        assertEquals(expected, f.piano.sent.joinToString())
         assertNull(f.playback.position)
         assertEquals(emptyList(), f.playback.sounding)
     }
@@ -85,7 +86,7 @@ class PlaybackTest {
         val f = fixture(percent = 50)
         f.playback.start(1)
         advanceUntilIdle()
-        assertEquals("0 +67, 8000 -67, 8000 +72, 10000 -72", f.piano.keys.joinToString())
+        assertEquals("0 +67, 8000 -67, 8000 +72, 10000 -72", f.piano.sent.joinToString())
     }
 
     @Test
@@ -99,7 +100,7 @@ class PlaybackTest {
         // Two beats are left.
         f.playback.percent = 200
         advanceUntilIdle()
-        assertEquals("0 +67, 4000 -67, 4000 +72, 4500 -72", f.piano.keys.joinToString())
+        assertEquals("0 +67, 4000 -67, 4000 +72, 4500 -72", f.piano.sent.joinToString())
     }
 
     @Test
@@ -109,10 +110,10 @@ class PlaybackTest {
         advanceTimeBy(500)
         f.playback.stop()
         runCurrent()
-        assertEquals("0 +60, 0 +64, 500 -60, 500 -64", f.piano.keys.joinToString())
+        assertEquals("0 +60, 0 +64, 500 -60, 500 -64", f.piano.sent.joinToString())
         assertNull(f.playback.position)
         advanceUntilIdle()
-        assertEquals(4, f.piano.keys.size)
+        assertEquals(4, f.piano.sent.size)
     }
 
     @Test
@@ -133,7 +134,7 @@ class PlaybackTest {
         f.playback.stop()
         f.playback.start(0)
         runCurrent()
-        assertEquals("0 +60, 0 +64, 500 -60, 500 -64, 500 +60, 500 +64", f.piano.keys.joinToString())
+        assertEquals("0 +60, 0 +64, 500 -60, 500 -64, 500 +60, 500 +64", f.piano.sent.joinToString())
         assertEquals(0, f.playback.position)
         f.playback.stop()
         advanceUntilIdle()
@@ -146,7 +147,7 @@ class PlaybackTest {
         f.playback.start(0)
         f.playback.stop()
         advanceUntilIdle()
-        assertEquals(emptyList(), f.piano.keys)
+        assertEquals(emptyList(), f.piano.sent)
     }
 
     @Test

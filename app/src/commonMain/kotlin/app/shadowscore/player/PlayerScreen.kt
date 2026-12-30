@@ -199,7 +199,8 @@ fun PlayerScreen(
         if (showKeyboard && current != null) {
             DebugKeyboard(
                 expected = current.practice.expectedPitches(),
-                onPlay = { pitch -> current.play(PlayedNote(pitch)) },
+                onPress = { pitch -> current.play(PlayedNote(pitch)) },
+                onRelease = {},
             )
         }
     }
