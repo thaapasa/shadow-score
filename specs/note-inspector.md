@@ -5,7 +5,8 @@ Tapping a note in the score to see what it is and where it is on the keyboard.
 - [x] The player can tap a note in the score to open the note inspector. For a
       tap during playback, see [Playback](playback.md).
 - [x] Tapping a note also moves the position to that note, so that the player
-      can start from the middle of a bar.
+      can start from the middle of a bar. In [training](training.md), a tap
+      doesn't move the position.
 - [x] Tapping a note that a tie holds moves the position to the next note to
       play, at the tapped note or after it.
 - [x] The inspector says when a tie holds the tapped note, so that the player

@@ -49,3 +49,6 @@ After editing a spec, format it with Prettier: `mise run format`.
 - [Playback](playback.md): playing the score aloud on the digital piano.
 - [Note inspector](note-inspector.md): tapping a note to see it on the keyboard.
 - [Sessions](sessions.md): recording practice sessions as MIDI.
+- [Training](training.md): reading notes and chords against the clock, with
+  levels and high scores.
+- [Profiles](profiles.md): separate scores and settings for each player.

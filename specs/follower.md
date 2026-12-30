@@ -45,8 +45,9 @@ see [ARCHITECTURE.md](../ARCHITECTURE.md#follower-engine).
 
 ### Timer and wait mode
 
-The app has no timer and no wait mode. It never waits for the right note, and it
-never moves on without the player.
+While the player practices a score, the app has no timer and no wait mode. It
+never waits for the right note, and it never moves on without the player.
+[Training](training.md) is a separate mode with its own rules.
 
 ## Free choices
 
