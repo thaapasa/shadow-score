@@ -18,8 +18,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
   only.
 - `Components/`: the master components. Each canvas matches a group of composables in the app
   in `app/`:
-  - `Primitives` holds the buttons, the icon buttons, the piano status chip, and the language
-    switch.
+  - `Primitives` holds the buttons, the icon buttons, the piano status chip, the language
+    switch, and the loading indicator.
   - `Player` holds the parts of the player screen: the play button, the tempo control, the score
     bar, the position marker, and the line card.
   - `Library` holds the score card of the library screen.
@@ -39,7 +39,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
     black right after they are played, and a strip above each line shows the hits and misses of each
     bar. The fifth frame shows the playback: the play button shows a stop icon, the notes that sound
     are dark orange, and the position marker is on them. The other notes keep their hit and miss
-    colors.
+    colors. The sixth frame shows a score that is still opening: the loading indicator is in the
+    place of the sheet music, and the top bar has no play button or tempo control yet.
 
     The score bar and the metronome button are plans, and the strip is an alternative. The app has
     none of them yet.

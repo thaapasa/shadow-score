@@ -19,6 +19,8 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
 ## Showing the score
 
 - [x] The app renders the score as sheet music with Verovio.
+- [x] While a score opens, the app shows a loading indicator in the place of the
+      sheet music.
 - [x] The app marks each note that the player plays as a hit or a miss. See
       [Follower](follower.md).
 - [x] The app shows the score as one continuous column of lines, with no pages

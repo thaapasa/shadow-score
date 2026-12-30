@@ -15,6 +15,7 @@ import app.shadowscore.AppServices
 import app.shadowscore.library.ImportedFile
 import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.AndroidPiano
+import app.shadowscore.player.AndroidScoreWebView
 import app.shadowscore.readImportedFile
 import app.shadowscore.settings.SettingsStore
 import kotlinx.coroutines.channels.Channel
@@ -25,6 +26,7 @@ import kotlinx.io.files.Path
 class MainActivity : ComponentActivity() {
     private val openedFiles = Channel<ImportedFile>(Channel.BUFFERED)
     private lateinit var piano: AndroidPiano
+    private lateinit var scoreWebView: AndroidScoreWebView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -32,10 +34,12 @@ class MainActivity : ComponentActivity() {
         hideSystemBars()
 
         piano = AndroidPiano(applicationContext)
+        scoreWebView = AndroidScoreWebView(this, debugLog = BuildConfig.DEBUG)
         val services = AppServices(
             library = ScoreLibrary(Path(filesDir.absolutePath, "scores")),
             settings = SettingsStore(Path(filesDir.absolutePath)),
             piano = piano,
+            scoreWebView = scoreWebView,
             debugTools = BuildConfig.DEBUG,
         )
         setContent { App(services, openedFiles.receiveAsFlow()) }
@@ -50,6 +54,11 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         piano.stop()
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        scoreWebView.destroy()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

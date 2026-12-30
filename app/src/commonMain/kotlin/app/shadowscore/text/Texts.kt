@@ -53,6 +53,9 @@ interface Texts {
     val pianoConnected: String
     val noPiano: String
     val back: String
+
+    /** Describes the loading indicator to a screen reader. */
+    val openingScore: String
     fun barOf(bar: Int, bars: Int): String
     val startPlayback: String
     val stopPlayback: String

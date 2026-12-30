@@ -2,13 +2,15 @@
 // cards, colors the notes that the follower decides on, shows the position
 // marker, and scrolls with the position.
 //
-// The app talks to the page through the ScoreView object, and the page answers
-// with JSON messages through the bridge that the app adds:
+// The app keeps one page for all scores. It talks to the page through the
+// ScoreView object, and the page answers with JSON messages through the bridge
+// that the app adds. Each message has the number of the load that it belongs to,
+// so that the app can ignore the messages of an earlier score:
 //
 // - { type: "ready" } when Verovio has started.
-// - { type: "loaded", events, bars, tempos, tempoBeat } when a score is
-//   rendered. The events and the tempos are the ones that scoreEvents()
-//   returns, with the line index of each event.
+// - { type: "loaded", events, bars, tempos, tempoBeat } when the page shows the
+//   score. The events and the tempos are the ones that scoreEvents() returns,
+//   with the line index of each event.
 // - { type: "error", message } when Verovio can't render the score.
 // - { type: "tapNote", event, bar, staves, x, notes } when the player taps a
 //   note. The event is the index of the event to move to, or null if no note
@@ -18,6 +20,8 @@
 // - { type: "tapBar", event } when the player taps anywhere else. The event is
 //   the index of the first event of the tapped bar, or null if the tap is
 //   between the lines, or if no note comes after the start of the bar.
+// - { type: "timing", step, ms } after each step of the start and of a load,
+//   for the debug log.
 //
 // When a repeat plays the tapped note or bar several times, the event is in the
 // pass closest to the position.
@@ -36,9 +40,12 @@ const ScoreView = (() => {
   const LINES_ON_SCREEN = 3.1;
   // How far from the edge of a note head a tap still hits the note.
   const TAP_DISTANCE = 24;
+  // How long to wait for the web view to pass its size on to the page.
+  const SIZE_WAIT_MS = 1000;
 
   let toolkit = null;
-  let score = null;
+  let loadNumber = 0;
+  let rendered = false;
   let events = [];
   let held = [];
   let barBeats = new Map();
@@ -51,6 +58,8 @@ const ScoreView = (() => {
   let position = 0;
   let sounding = [];
   let renderedWidth = 0;
+  // When the current step started. The first one starts with the page.
+  let stepStart = 0;
 
   const sheet = document.getElementById("sheet");
   const cards = document.getElementById("cards");
@@ -58,7 +67,7 @@ const ScoreView = (() => {
   const marker = document.getElementById("marker");
 
   function post(message) {
-    const text = JSON.stringify(message);
+    const text = JSON.stringify({ load: loadNumber, ...message });
     if (window.ShadowBridge) window.ShadowBridge.post(text);
     else if (
       window.webkit &&
@@ -69,41 +78,136 @@ const ScoreView = (() => {
     else console.log(text);
   }
 
+  function postError(error) {
+    post({ type: "error", message: String((error && error.message) || error) });
+  }
+
+  function timing(step) {
+    const now = performance.now();
+    post({ type: "timing", step, ms: Math.round(now - stepStart) });
+    stepStart = now;
+  }
+
   function start() {
+    timing("start Verovio");
     toolkit = new verovio.toolkit();
     post({ type: "ready" });
   }
 
-  function load(musicXml) {
-    score = musicXml;
+  // Shows a score. The width and the height are the size of the web view in CSS
+  // pixels.
+  function load(number, musicXml, width, height) {
+    clear();
+    loadNumber = number;
+    stepStart = performance.now();
+    whenSized(width, height, () => {
+      if (number !== loadNumber) return;
+      timing("wait for the size");
+      try {
+        open(musicXml);
+      } catch (error) {
+        postError(error);
+        return;
+      }
+      // The second frame starts when the browser has drawn the score in the
+      // first one.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (number !== loadNumber) return;
+          timing("draw");
+          postLoaded();
+        }),
+      );
+    });
+  }
+
+  // Removes the score, so that it doesn't show when the next one opens.
+  function clear() {
+    loadNumber = 0;
+    rendered = false;
+    events = [];
+    held = [];
+    barBeats = new Map();
+    details = new Map();
+    lines = [];
     marks = [];
     sounding = [];
     position = 0;
-    try {
-      render();
-      const bars = music.querySelectorAll("g.measure").length;
-      post({
-        type: "loaded",
-        bars,
-        tempos,
-        tempoBeat,
-        events: events.map((event, index) => ({
-          ...event,
-          line: eventLines[index],
-        })),
-      });
-    } catch (error) {
-      post({
-        type: "error",
-        message: String((error && error.message) || error),
-      });
-    }
+    music.innerHTML = "";
+    cards.innerHTML = "";
+    marker.style.display = "none";
+    sheet.style.minHeight = "";
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
-  function render() {
+  // The page learns the size of the web view with a delay. Until then, it has the
+  // size of the previous score, or no size if the web view was never on the
+  // screen. After SIZE_WAIT_MS, the page uses the size that it has.
+  function whenSized(width, height, action) {
+    const fits = () =>
+      Math.abs(window.innerWidth - width) <= 1 &&
+      Math.abs(window.innerHeight - height) <= 1;
+    if (fits()) {
+      action();
+      return;
+    }
+    const finish = () => {
+      window.removeEventListener("resize", check);
+      clearTimeout(timer);
+      action();
+    };
+    const check = () => {
+      if (fits()) finish();
+    };
+    const timer = setTimeout(finish, SIZE_WAIT_MS);
+    window.addEventListener("resize", check);
+  }
+
+  function open(musicXml) {
+    const musicWidth = document.documentElement.clientWidth - 32;
+    toolkit.setOptions({
+      ...layoutOptions(40, musicWidth),
+      breaks: "auto",
+      header: "none",
+      footer: "none",
+      xmlIdSeed: 1,
+      // Shows the notes that the player plays, instead of the written notes of
+      // a transposing part.
+      transposeToSoundingPitch: musicXml.includes("<transpose"),
+    });
+    if (!toolkit.loadData(musicXml))
+      throw new Error("Verovio can't read the score");
+    timing("loadData");
+    // A new layout keeps the notes and their IDs, so the events stay valid when
+    // the size changes.
+    ({ events, held, barBeats, tempos, tempoBeat } = scoreEvents(toolkit));
+    timing("scoreEvents");
+    details = noteDetails(toolkit.getMEI());
+    timing("noteDetails");
+    render(true);
+    rendered = true;
+  }
+
+  function postLoaded() {
+    post({
+      type: "loaded",
+      bars: music.querySelectorAll("g.measure").length,
+      tempos,
+      tempoBeat,
+      events: events.map((event, index) => ({
+        ...event,
+        line: eventLines[index],
+      })),
+    });
+  }
+
+  // Lays out the score for the size of the page. Right after loadData(), the
+  // score already has the layout of scale 40.
+  function render(hasLayout) {
     const width = document.documentElement.clientWidth;
     const musicWidth = width - 32;
-    renderAt(40, musicWidth);
+    if (!hasLayout) layOut(40, musicWidth);
+    insertSvg(40);
     // Size the score so that the lines fit on the screen, as far as the notes
     // stay readable.
     const pitch = linePitch();
@@ -114,7 +218,11 @@ const ScoreView = (() => {
           Math.max(28, (40 * window.innerHeight) / LINES_ON_SCREEN / pitch),
         ),
       );
-      if (scale !== 40) renderAt(scale, musicWidth);
+      timing("measure the lines");
+      if (scale !== 40) {
+        layOut(scale, musicWidth);
+        insertSvg(scale);
+      }
     }
     renderedWidth = width;
     music.style.marginTop = "0px";
@@ -133,33 +241,37 @@ const ScoreView = (() => {
     restyleMarks();
     showSounding();
     showPosition(false);
+    // The browser lays out the SVG when the cards first measure it, so this
+    // includes that layout.
+    timing("measure the score and place the cards");
   }
 
-  function renderAt(scale, musicWidth) {
+  function layoutOptions(scale, musicWidth) {
     const units = (px) => Math.round((px * 100) / scale);
-    toolkit.setOptions({
+    return {
       scale,
       pageWidth: units(musicWidth),
       pageHeight: 60000,
       adjustPageHeight: true,
-      breaks: "auto",
-      header: "none",
-      footer: "none",
       pageMarginLeft: units(24),
       pageMarginRight: units(24),
       pageMarginTop: units(CARD_PADDING + 12),
       pageMarginBottom: units(CARD_PADDING + 12),
       spacingSystem: 14,
-      xmlIdSeed: 1,
-      // Shows the notes that the player plays, instead of the written notes of
-      // a transposing part.
-      transposeToSoundingPitch: score.includes("<transpose"),
-    });
-    if (!toolkit.loadData(score))
-      throw new Error("Verovio can't read the score");
-    music.innerHTML = toolkit.renderToSVG(1);
-    ({ events, held, barBeats, tempos, tempoBeat } = scoreEvents(toolkit));
-    details = noteDetails(toolkit.getMEI());
+    };
+  }
+
+  function layOut(scale, musicWidth) {
+    toolkit.setOptions(layoutOptions(scale, musicWidth));
+    toolkit.redoLayout();
+    timing(`redoLayout at scale ${scale}`);
+  }
+
+  function insertSvg(scale) {
+    const svg = toolkit.renderToSVG(1);
+    timing(`renderToSVG at scale ${scale}`);
+    music.innerHTML = svg;
+    timing("insert the SVG");
   }
 
   // The distance from the top of one line to the top of the next, in pixels.
@@ -441,26 +553,26 @@ const ScoreView = (() => {
   }
 
   window.addEventListener("resize", () => {
-    if (score && document.documentElement.clientWidth !== renderedWidth) {
+    if (!rendered) return;
+    if (document.documentElement.clientWidth !== renderedWidth) {
+      stepStart = performance.now();
       try {
-        render();
+        render(false);
       } catch (error) {
-        post({
-          type: "error",
-          message: String((error && error.message) || error),
-        });
+        postError(error);
       }
-    } else if (score) {
+    } else {
       showPosition(false);
     }
   });
 
-  return { start, load, mark, clearMarks, playing, moveTo };
+  return { start, load, clear, mark, clearMarks, playing, moveTo, timing };
 })();
 
 // The Verovio script, which loads after this one, defines verovio.module.
 // Start when its WebAssembly module has started.
 document.addEventListener("DOMContentLoaded", () => {
+  ScoreView.timing("read the page");
   if (verovio.module.calledRun) ScoreView.start();
   else verovio.module.onRuntimeInitialized = () => ScoreView.start();
 });

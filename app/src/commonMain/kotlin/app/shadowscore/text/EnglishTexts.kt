@@ -19,6 +19,7 @@ object EnglishTexts : Texts {
     override val pianoConnected = "Piano connected"
     override val noPiano = "No piano"
     override val back = "Back"
+    override val openingScore = "Opening the score"
     override fun barOf(bar: Int, bars: Int) = "Bar $bar of $bars"
     override val startPlayback = "Play the score"
     override val stopPlayback = "Stop playing"

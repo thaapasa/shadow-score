@@ -47,11 +47,13 @@ import app.shadowscore.theme.Spacing
 import app.shadowscore.theme.Type
 import app.shadowscore.ui.IconButton
 import app.shadowscore.ui.PianoStatus
+import kotlin.time.TimeSource
 
 /**
  * The player screen: the score in line cards under the top bar. The follower marks the notes that
  * the player plays on the piano.
  *
+ * @param webView the web view that shows the score.
  * @param loadScore reads the MusicXML text of the score.
  * @param debugTools whether to offer the debug keyboard, which plays notes without a piano.
  * @param onTempo saves the practice tempo of the score, as a percentage of the written tempo.
@@ -59,6 +61,7 @@ import app.shadowscore.ui.PianoStatus
 @Composable
 fun PlayerScreen(
     entry: LibraryEntry,
+    webView: ScoreWebView,
     loadScore: suspend () -> String,
     piano: Piano,
     debugTools: Boolean,
@@ -66,7 +69,11 @@ fun PlayerScreen(
     onBack: () -> Unit,
 ) {
     val texts = LocalTexts.current
-    val loaded by produceState<Result<String>?>(null, entry.id) { value = runCatching { loadScore() } }
+    val opened = remember { TimeSource.Monotonic.markNow() }
+    val loaded by produceState<Result<String>?>(null, entry.id) {
+        value = runCatching { loadScore() }
+        webView.log("read the file: ${opened.elapsedNow().inWholeMilliseconds} ms after opening")
+    }
     val musicXml = loaded?.getOrNull()
     var model by remember(musicXml) { mutableStateOf<PlayerModel?>(null) }
     var bars by remember(musicXml) { mutableStateOf(entry.score.bars) }
@@ -139,20 +146,24 @@ fun PlayerScreen(
             PianoStatus(status)
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (musicXml != null && !failed) {
+            if (!failed) {
                 val current = model
                 ScoreView(
+                    webView = webView,
                     musicXml = musicXml,
                     judgments = current?.practice?.judgments ?: emptyList(),
                     position = current?.position ?: 0,
                     sounding = current?.sounding ?: emptyList(),
                     onMessage = { message ->
                         when (message) {
-                            is ScoreViewMessage.Loaded -> {
+                            // When the platform has replaced the page, the score loads again, and the
+                            // player keeps the position and the marks.
+                            is ScoreViewMessage.Loaded -> if (model == null) {
                                 val tempo = PracticeTempo(message.tempos, message.tempoBeat, entry.score.time)
                                 val playback = Playback(message.events, tempo.marks, tempoPercent, piano, scope)
                                 model = PlayerModel(Practice(message.events), tempo, playback)
                                 bars = message.bars
+                                webView.log("score shown: ${opened.elapsedNow().inWholeMilliseconds} ms after opening")
                             }
                             is ScoreViewMessage.Error -> renderFailed = true
                             is ScoreViewMessage.TapNote -> model?.practice?.let { tapped ->
@@ -162,7 +173,7 @@ fun PlayerScreen(
                             // With the inspector open, the tap only closes it, and the position stays.
                             is ScoreViewMessage.TapBar ->
                                 if (inspected != null) inspected = null else message.event?.let { model?.practice?.startAt(it) }
-                            ScoreViewMessage.Ready -> Unit
+                            ScoreViewMessage.Ready, is ScoreViewMessage.Timing -> Unit
                         }
                     },
                     modifier = Modifier.fillMaxSize(),

@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +29,7 @@ import app.shadowscore.library.ScoreFileException
 import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.Piano
 import app.shadowscore.player.PlayerScreen
+import app.shadowscore.player.ScoreWebView
 import app.shadowscore.settings.SettingsStore
 import app.shadowscore.text.Language
 import app.shadowscore.text.LocalTexts
@@ -43,6 +45,7 @@ class AppServices(
     val library: ScoreLibrary,
     val settings: SettingsStore,
     val piano: Piano,
+    val scoreWebView: ScoreWebView,
     /** Whether to offer tools for testing, such as the debug keyboard. */
     val debugTools: Boolean,
 )
@@ -79,7 +82,14 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
         }
     }
 
-    LaunchedEffect(Unit) { library.load() }
+    LaunchedEffect(Unit) {
+        library.load()
+        // Creating the web view blocks the UI thread for a moment. The second frame starts when the
+        // first one, with the list of scores, is drawn.
+        withFrameNanos {}
+        withFrameNanos {}
+        services.scoreWebView.start()
+    }
     LaunchedEffect(openedFiles) { openedFiles.collect(::importAndOpen) }
     val pickFile = rememberScoreFilePicker(onPicked = ::importAndOpen)
 
@@ -102,6 +112,7 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                         PlatformBackHandler { screen = Screen.Library }
                         PlayerScreen(
                             entry = entry,
+                            webView = services.scoreWebView,
                             loadScore = { library.read(entry.id) },
                             piano = services.piano,
                             debugTools = services.debugTools,

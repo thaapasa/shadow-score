@@ -26,6 +26,7 @@ object FinnishTexts : Texts {
     override val pianoConnected = "Piano yhdistetty"
     override val noPiano = "Ei pianoa"
     override val back = "Takaisin"
+    override val openingScore = "Avataan nuotteja"
     override fun barOf(bar: Int, bars: Int) = "Tahti $bar/$bars"
     override val startPlayback = "Kuuntele kappale"
     override val stopPlayback = "Lopeta kuuntelu"

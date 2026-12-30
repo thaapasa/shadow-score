@@ -143,6 +143,27 @@ is the fastest way to get it working. The page renders the score as one tall
 SVG, places a card behind each line, colors the notes, moves the position
 marker, and scrolls. The app and the page talk through JSON messages.
 
+Starting the WebView and Verovio takes long, so the app keeps one WebView for
+all scores. It creates the WebView after the library is on the screen, and the
+player screen only attaches and detaches it. The shared `ScoreWebView` holds the
+rules for this, and each platform adds its own web view:
+
+- Each load has a number, and the page puts it in its messages. The app ignores
+  the messages of earlier loads, such as a late tap on the previous score.
+- The page learns its size with a delay after the WebView is attached. The app
+  sends the size with the score, and the page waits for that size before it lays
+  out the score.
+- If Android ends the process that runs the page, the app creates a new WebView
+  and loads the open score again. After a score that fails to load, the page
+  starts again, because a crash in Verovio would break the scores after it too.
+
+The page loads the score into Verovio once. To fit the lines to the screen, it
+lays out the score at one scale, measures the lines, and lays it out again at
+the final scale. The IDs of the notes stay the same.
+
+A debug build logs how long each step of opening a score takes. To see the
+times, run `adb logcat -s ScoreTiming`.
+
 The follower gets its note events from Verovio too: the page reads the onsets
 from Verovio's timemap and the pitch of each note from its MIDI values. The IDs
 of the events are then the IDs of the rendered notes, and the app doesn't need a

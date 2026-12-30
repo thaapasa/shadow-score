@@ -1,21 +1,40 @@
 package app.shadowscore.player
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import app.shadowscore.engine.Judgment
 import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.ScoreNote
 import app.shadowscore.engine.TempoMark
 import app.shadowscore.engine.Verdict
+import app.shadowscore.text.LocalTexts
+import app.shadowscore.theme.Colors
+import app.shadowscore.ui.LoadingIndicator
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 /**
  * The rendered score: the sheet music in line cards, the hit and miss colors, and the position
- * marker. It's a web page that runs Verovio (see `app/src/commonMain/web/score`), and each platform
- * shows the page in its own web view.
+ * marker. It's a web page that runs Verovio (see `app/src/commonMain/web/score`), in the web view that
+ * the app keeps for all scores. Until the page shows the score, a loading indicator covers it.
  *
+ * @param musicXml the score, or null while the app reads the file.
  * @param judgments every verdict of the follower so far, oldest first. The follower can take back
  *   the latest ones.
  * @param position the index of the event that the marker shows: the one that the player is expected
@@ -23,21 +42,94 @@ import kotlinx.serialization.json.Json
  * @param sounding the IDs of the notes that the playback plays, to highlight.
  */
 @Composable
-expect fun ScoreView(
-    musicXml: String,
+fun ScoreView(
+    webView: ScoreWebView,
+    musicXml: String?,
     judgments: List<Judgment>,
     position: Int,
     sounding: List<String>,
     onMessage: (ScoreViewMessage) -> Unit,
     modifier: Modifier = Modifier,
-)
+) {
+    val currentOnMessage by rememberUpdatedState(onMessage)
+    val density = LocalDensity.current.density
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    var loaded by remember { mutableStateOf(false) }
+    val sent = remember { SentState() }
 
-/** A message from the score view page. */
+    Box(modifier.onSizeChanged { size = it }) {
+        webView.Content(Modifier.fillMaxSize())
+        if (!loaded) {
+            Box(Modifier.fillMaxSize().background(Colors.cardsPage), contentAlignment = Alignment.Center) {
+                LoadingIndicator(LocalTexts.current.openingScore)
+            }
+        }
+    }
+
+    DisposableEffect(webView) {
+        onDispose { webView.clear() }
+    }
+
+    LaunchedEffect(webView) { webView.start() }
+
+    // The page sizes the score to the screen, so it needs the size first. Later size changes reach
+    // the page on their own.
+    val hasSize = size != IntSize.Zero
+    LaunchedEffect(webView, webView.readyPage, musicXml, hasSize) {
+        loaded = false
+        if (webView.readyPage == null || musicXml == null || !hasSize) return@LaunchedEffect
+        sent.reset()
+        webView.load(musicXml, (size.width / density).roundToInt(), (size.height / density).roundToInt()) { message ->
+            if (message is ScoreViewMessage.Loaded) loaded = true
+            currentOnMessage(message)
+        }
+    }
+
+    LaunchedEffect(webView, loaded, judgments, position, sounding) {
+        if (!loaded) return@LaunchedEffect
+        ScoreViewProtocol.updateMarks(sent.judgments, judgments)?.let(webView::run)
+        sent.judgments = judgments
+        if (position != sent.position) {
+            webView.run(ScoreViewProtocol.moveTo(position))
+            sent.position = position
+        }
+        if (sounding != sent.sounding) {
+            webView.run(ScoreViewProtocol.playing(sounding))
+            sent.sounding = sounding
+        }
+    }
+}
+
+/** What the app has already sent to the page. */
+private class SentState {
+    var judgments = emptyList<Judgment>()
+    var position = 0
+    var sounding = emptyList<String>()
+
+    fun reset() {
+        judgments = emptyList()
+        position = 0
+        sounding = emptyList()
+    }
+}
+
+/**
+ * A message from the score view page.
+ *
+ * @property load the number of the load that the message belongs to, or 0 if it belongs to none.
+ */
+data class PageMessage(val load: Int, val content: ScoreViewMessage)
+
+/** What a message from the score view page says. */
 sealed interface ScoreViewMessage {
+    /** Verovio has started, so the page can load a score. */
     data object Ready : ScoreViewMessage
 
+    /** The page took [ms] milliseconds for a step of the start or of a load. */
+    data class Timing(val step: String, val ms: Int) : ScoreViewMessage
+
     /**
-     * The page has rendered the score.
+     * The page shows the score.
      *
      * @property lines the line index of each event.
      * @property tempos the tempos of the score in playing order, or an empty list if it has none.
@@ -106,6 +198,9 @@ object ScoreViewProtocol {
     @Serializable
     private data class Message(
         val type: String,
+        val load: Int = 0,
+        val step: String = "",
+        val ms: Int = 0,
         val message: String? = null,
         val event: Int? = null,
         val bars: Int = 0,
@@ -131,10 +226,11 @@ object ScoreViewProtocol {
     private data class Mark(val id: String, val verdict: String)
 
     /** Reads a message from the page, or returns null if the app doesn't know it. */
-    fun parse(text: String): ScoreViewMessage? {
+    fun parse(text: String): PageMessage? {
         val message = runCatching { json.decodeFromString<Message>(text) }.getOrNull() ?: return null
-        return when (message.type) {
+        val content = when (message.type) {
             "ready" -> ScoreViewMessage.Ready
+            "timing" -> ScoreViewMessage.Timing(message.step, message.ms)
             "loaded" -> ScoreViewMessage.Loaded(
                 events = message.events.map { event ->
                     val notes = event.notes.map { ScoreNote(it.id, it.pitch, it.beats) }
@@ -149,12 +245,23 @@ object ScoreViewProtocol {
             "tapNote" ->
                 ScoreViewMessage.TapNote(message.event, message.bar, message.staves, message.x, message.notes)
             "tapBar" -> ScoreViewMessage.TapBar(message.event)
-            else -> null
+            else -> return null
         }
+        return PageMessage(message.load, content)
     }
 
-    /** The JavaScript that loads a score into the page. */
-    fun load(musicXml: String) = "ScoreView.load(${json.encodeToString(musicXml)})"
+    /**
+     * The JavaScript that loads a score into the page.
+     *
+     * @param number the number that the messages about this score get.
+     * @param width the width of the web view in dp, which are the pixels of the page.
+     * @param height the height of the web view in dp.
+     */
+    fun load(number: Int, musicXml: String, width: Int, height: Int) =
+        "ScoreView.load($number, ${json.encodeToString(musicXml)}, $width, $height)"
+
+    /** The JavaScript that removes the score from the page. */
+    fun clear() = "ScoreView.clear()"
 
     /** The JavaScript that colors the notes of [judgments]. */
     fun mark(judgments: List<Judgment>): String {
