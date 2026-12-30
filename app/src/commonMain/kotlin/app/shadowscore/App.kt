@@ -36,6 +36,10 @@ import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Spacing
 import app.shadowscore.theme.Type
+import app.shadowscore.training.RoundScreen
+import app.shadowscore.training.TrainingLevel
+import app.shadowscore.training.TrainingScreen
+import app.shadowscore.training.TrainingStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -44,6 +48,7 @@ import kotlinx.coroutines.launch
 class AppServices(
     val library: ScoreLibrary,
     val settings: SettingsStore,
+    val training: TrainingStore,
     val piano: Piano,
     val scoreWebView: ScoreWebView,
     /** Whether to offer tools for testing, such as the debug keyboard. */
@@ -53,10 +58,14 @@ class AppServices(
 private sealed interface Screen {
     data object Library : Screen
     data class Player(val scoreId: String) : Screen
+    data object Training : Screen
+
+    /** @property number tells the rounds apart, because the player can play the same level again. */
+    data class Round(val level: TrainingLevel, val number: Int = 1) : Screen
 }
 
 /**
- * The app: the library screen and the player screen.
+ * The app: the library screen, the player screen, and the screens of the training.
  *
  * @param openedFiles the score files that the player opens with the app from other apps.
  */
@@ -101,6 +110,7 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                     pianoStatus = pianoStatus,
                     language = language,
                     onLanguage = services.settings::setLanguage,
+                    onTraining = { screen = Screen.Training },
                     onImport = pickFile,
                     onOpen = { screen = Screen.Player(it.id) },
                     onRemove = { scope.launch { library.remove(it.id) } },
@@ -120,6 +130,29 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                             onBack = { screen = Screen.Library },
                         )
                     }
+                }
+                Screen.Training -> {
+                    val results by services.training.results.collectAsState()
+                    PlatformBackHandler { screen = Screen.Library }
+                    TrainingScreen(
+                        results = results,
+                        pianoStatus = pianoStatus,
+                        onLevel = { screen = Screen.Round(it) },
+                        onBack = { screen = Screen.Library },
+                    )
+                }
+                is Screen.Round -> key(current) {
+                    PlatformBackHandler { screen = Screen.Training }
+                    RoundScreen(
+                        level = current.level,
+                        store = services.training,
+                        webView = services.scoreWebView,
+                        piano = services.piano,
+                        debugTools = services.debugTools,
+                        onPlayAgain = { screen = current.copy(number = current.number + 1) },
+                        onLevel = { screen = Screen.Round(it) },
+                        onBack = { screen = Screen.Training },
+                    )
                 }
             }
             unreadableFile?.let { name ->

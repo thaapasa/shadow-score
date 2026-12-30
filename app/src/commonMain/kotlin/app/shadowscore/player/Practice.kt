@@ -10,7 +10,7 @@ import app.shadowscore.engine.PlayedNote
 import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.Verdict
 
-/** One round of practice with one score: the follower and what it has decided so far. */
+/** One sitting of practice with one score: the follower and what it has decided so far. */
 class Practice(private val events: List<ScoreEvent>) {
     private val follower = Follower(events)
 

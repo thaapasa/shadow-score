@@ -8,8 +8,8 @@ follows your playing, instead of making you follow a timer.
 - Notes you play light up as **hit** or **missed**. A wrong or skipped note is a
   miss, and you keep playing.
 - A **score bar** shows how accurately and how evenly in tempo you play.
-- **No timer or wait mode.** The app never stops you or pushes you along. It
-  follows you.
+- **No timer or wait mode.** While you practice a score, the app never stops you
+  or pushes you along. It follows you.
 - **Scrolling score.** The score scrolls as you play, with the line you're on in
   the middle of the screen. There are no pages to turn.
 - **Playback.** Hear what the score should sound like: the app plays it on your
@@ -22,6 +22,10 @@ follows your playing, instead of making you follow a timer.
 - **Note inspector.** To see the name of a note and where it is on the keyboard,
   tap the note. The app takes the key signature into account, for example: "This
   note sits on the F line, but you play F♯ because of the key signature."
+- **Score reading training.** Play the notes and chords that the app shows, as
+  fast as you can read them. The levels go from single notes to chords in both
+  hands, and the app keeps your high score for each one. This is the only mode
+  that waits for the right notes and measures your time.
 
 The name has a double meaning: the app _shadows_ your playing, and "score" is
 both the sheet music and your hit rate.
@@ -149,8 +153,9 @@ debugging avoids the problem.
 
 The emulator has no MIDI input. To play notes without a piano, use the debug
 keyboard: in a debug build, tap the keyboard button in the top bar of the player
-screen. **Play next** plays the notes that the follower expects next, and the
-keys play single notes.
+screen. **Play next** plays the notes that the app expects next, and a key stays
+down as long as you hold it. The training has the keyboard too, but a round that
+you play on it doesn't change the high score.
 
 The sandbox that Claude works in runs on ARM Linux. The tests and the debug
 build work there, but the emulator doesn't.
@@ -188,6 +193,8 @@ Done:
   what the key signature changes.
 - **Playback and practice tempo:** listen to the score on the piano, at a tempo
   that the app remembers for each score.
+- **Training:** read notes and chords against the clock, on 13 levels. See
+  [Training](specs/training.md).
 - **Languages:** Finnish and English.
 
 Later, in no fixed order:
@@ -199,6 +206,8 @@ Later, in no fixed order:
 - **Metronome:** see [Tempo](specs/tempo.md).
 - **Score bar:** show the hit rate and how evenly in tempo you play. See
   [Score bar](specs/score-bar.md).
+- **Profiles:** separate high scores and settings for each player. See
+  [Profiles](specs/profiles.md).
 - **Bluetooth MIDI:** connect the piano without a cable. See
   [MIDI input](specs/midi.md).
 
@@ -211,7 +220,9 @@ app.
 1. Test the follower at the piano with jumps, restarts, and repeats. Note the
    bar where it gets lost.
 2. Test the note inspector, playback, and the practice tempo on the tablet.
-3. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
+3. Test the training at the piano, and tune the target times and the cost of a
+   mistake.
+4. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
    what doesn't.
 
 ## Out of scope

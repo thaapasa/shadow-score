@@ -11,46 +11,46 @@ waits until the player plays the right ones, and it measures time. The
 
 ## Rounds
 
-- [ ] The player can open the training screen from the library. It lists the
+- [x] The player can open the training screen from the library. It lists the
       levels with the high score of each one.
-- [ ] The player can start any level. A low score on one level doesn't lock the
+- [x] The player can start any level. A low score on one level doesn't lock the
       next one.
-- [ ] A round has 20 items. An item is what the player plays at one time: a
+- [x] A round has 20 items. An item is what the player plays at one time: a
       note, a chord, or the notes of both hands.
-- [ ] The app picks the items of each round at random, within the rules of the
+- [x] The app picks the items of each round at random, within the rules of the
       level. The same item doesn't come twice in a row.
-- [ ] The app shows the items of a round as sheet music, and marks the one to
+- [x] The app shows the items of a round as sheet music, and marks the one to
       play next. The player can read ahead.
-- [ ] A round has one key signature. On the levels with key signatures, the app
+- [x] A round has one key signature. On the levels with key signatures, the app
       picks a key at random for each round.
-- [ ] The round moves to the next item when the player has played all the notes
+- [x] The round moves to the next item when the player has played all the notes
       of the item. The octave has to be right too.
-- [ ] To finish an item with several notes, the player has to hold all of them
+- [x] To finish an item with several notes, the player has to hold all of them
       down together. The player can press them one at a time, in any order.
-- [ ] While the player holds a right note of the item, the note shows as right.
+- [x] While the player holds a right note of the item, the note shows as right.
       This tells the player which parts of a chord are correct. When the player
       lets go of the piano key before the item is finished, the note goes back
       to how it was.
-- [ ] A piano key that the player still holds from the item before doesn't
+- [x] A piano key that the player still holds from the item before doesn't
       count. The player has to press it again.
-- [ ] A wrong note shows at once as a mistake, and the item stays until the
+- [x] A wrong note shows at once as a mistake, and the item stays until the
       player gets it right. The notes of the item that the player doesn't hold
       turn to the miss color until the player presses a right note after the
       mistake. A right note pressed at nearly the same time as the wrong ones
       doesn't clear the color. The app doesn't draw the note that the player
       pressed.
-- [ ] The player sees how far the round is and how many mistakes it has.
-- [ ] The screen of the tablet stays on during a round.
-- [ ] If the player is stuck, the player can tap a note to open the
+- [x] The player sees how far the round is and how many mistakes it has.
+- [x] The screen of the tablet stays on during a round.
+- [x] If the player is stuck, the player can tap a note to open the
       [note inspector](note-inspector.md), which shows the answer. In training,
       the tap doesn't move the position. An item that the player hasn't finished
       gives no points after the player has opened it in the inspector.
-- [ ] The player can stop a round before its end. A stopped round gives no
+- [x] The player can stop a round before its end. A stopped round gives no
       score.
 
 ## Levels
 
-- [ ] Training has these levels:
+- [x] Training has these levels:
 
   | Level | What the player reads                                   | Key signatures         | Target time |
   | ----- | ------------------------------------------------------- | ---------------------- | ----------- |
@@ -68,24 +68,24 @@ waits until the player plays the right ones, and it measures time. The
   | 12    | Both hands, one note in each                            | 1 or 2 sharps or flats | 4 s         |
   | 13    | Both hands, a chord in the right and a note in the left | 1 to 4 sharps or flats | 5 s         |
 
-- [ ] All levels except level 4 use the note ranges of levels 1 and 2. On the
+- [x] All levels except level 4 use the note ranges of levels 1 and 2. On the
       levels with one hand, except levels 1 and 2, the items are in either clef.
-- [ ] The three-note chords are the triads of the key. Two notes in one hand are
+- [x] The three-note chords are the triads of the key. Two notes in one hand are
       from a second to an octave apart.
-- [ ] With both hands, every note of the left hand is below the notes of the
+- [x] With both hands, every note of the left hand is below the notes of the
       right hand.
-- [ ] On the levels with key signatures, at least a third of the items have a
+- [x] On the levels with key signatures, at least a third of the items have a
       note that the key signature changes.
-- [ ] On level 10, 6 of the 20 items have an accidental. A note that the key
+- [x] On level 10, 6 of the 20 items have an accidental. A note that the key
       signature changes gets a natural. Another note gets a sharp in a key with
       sharps, and a flat in a key with flats. There are no double accidentals,
       and no E♯, B♯, C♭, or F♭.
 
 ## Score
 
-- [ ] At the end of a round, the app shows the score as a percentage, with the
+- [x] At the end of a round, the app shows the score as a percentage, with the
       number of mistakes and the average time for an item.
-- [ ] The score is the average of the points of the items, rounded down. The
+- [x] The score is the average of the points of the items, rounded down. The
       points of an item are its accuracy multiplied by its speed:
   - The accuracy is 100% with no wrong notes, 50% with one, 25% with two, and 0%
     with three or more, or if the player looked at the answer in the note
@@ -95,14 +95,14 @@ waits until the player plays the right ones, and it measures time. The
   - The speed is 100% up to the target time of the level. It then falls evenly,
     to 50% at four times the target time, and stays there. A slow player who
     makes no mistakes gets at least 50%.
-- [ ] The time of an item runs from the moment that the player finished the item
+- [x] The time of an item runs from the moment that the player finished the item
       before it. The first item isn't timed, so the round starts when the player
       is ready. Its speed is 100%, and the average time leaves it out.
-- [ ] The app saves the high score of each level, and tells the player about a
+- [x] The app saves the high score of each level, and tells the player about a
       new one.
-- [ ] A round where the player used the debug keyboard shows its score, but it
+- [x] A round where the player used the debug keyboard shows its score, but it
       doesn't change the high score.
-- [ ] A level with a high score of 90% or more shows as mastered. This is only a
+- [x] A level with a high score of 90% or more shows as mastered. This is only a
       hint about when to move on.
 
 ## Later

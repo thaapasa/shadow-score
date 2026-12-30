@@ -2,7 +2,9 @@ package app.shadowscore.text
 
 import app.shadowscore.music.KeySignature
 import app.shadowscore.music.WrittenNote
+import app.shadowscore.training.TrainingLevel
 import kotlin.math.abs
+import kotlin.time.Duration
 
 object EnglishTexts : Texts {
     override val scores = "Scores"
@@ -71,6 +73,45 @@ object EnglishTexts : Texts {
             else -> "Key signature: ${from.size} ${sign}s. Every ${list(from)} is played $sign: ${list(to)}."
         }
     }
+
+    override val training = "Training"
+    override val levels = "Levels"
+    override fun level(number: Int) = "Level $number"
+    override fun levelName(level: TrainingLevel) = when (level) {
+        TrainingLevel.TREBLE_NOTES -> "Treble clef"
+        TrainingLevel.BASS_NOTES -> "Bass clef"
+        TrainingLevel.NOTES -> "Both clefs"
+        TrainingLevel.LEDGER_LINES -> "Ledger lines"
+        TrainingLevel.TWO_NOTES -> "Two notes"
+        TrainingLevel.ROOT_POSITION_CHORDS -> "Chords in root position"
+        TrainingLevel.CHORDS -> "Chords with inversions"
+        TrainingLevel.NOTES_IN_EASY_KEYS -> "Key signatures"
+        TrainingLevel.NOTES_IN_HARD_KEYS -> "Harder key signatures"
+        TrainingLevel.ACCIDENTALS -> "Accidentals"
+        TrainingLevel.CHORDS_IN_KEYS -> "Chords with a key signature"
+        TrainingLevel.BOTH_HANDS -> "Both hands"
+        TrainingLevel.BOTH_HANDS_WITH_CHORDS -> "Both hands, with chords"
+    }
+    override fun levelKeys(signs: IntRange) = when {
+        signs.last == 0 -> "No sharps or flats"
+        signs.last == signs.first + 1 -> "${signs.first} or ${signs.last} sharps or flats"
+        else -> "${signs.first} to ${signs.last} sharps or flats"
+    }
+    override fun percent(percent: Int) = "$percent%"
+    override fun highScore(percent: Int) = "High score $percent%"
+    override val newHighScore = "New high score"
+    override val noHighScore = "No score yet"
+    override val mastered = "Mastered"
+    override fun itemOf(item: Int, items: Int) = "$item/$items"
+    override fun mistakes(count: Int) = when (count) {
+        0 -> "No mistakes"
+        1 -> "1 mistake"
+        else -> "$count mistakes"
+    }
+    override fun timePerItem(time: Duration) = "${seconds(time, '.')} s per item"
+    override val playAgain = "Play again"
+    override val nextLevel = "Next level"
+    override val cantShowRound = "The app can't show this round. Go back, and start a new one."
 
     private fun list(names: List<String>) =
         if (names.size == 2) names.joinToString(" and ") else "${names.dropLast(1).joinToString(", ")}, and ${names.last()}"
