@@ -35,11 +35,12 @@ import kotlin.math.roundToInt
  * the app keeps for all scores. Until the page shows the score, a loading indicator covers it.
  *
  * @param musicXml the score, or null while the app reads the file.
- * @param judgments every verdict of the follower so far, oldest first. The follower can take back
- *   the latest ones.
+ * @param judgments every verdict so far, oldest first. The follower can take back the latest ones,
+ *   and so can a round of the training.
  * @param position the index of the event that the marker shows: the one that the player is expected
  *   to play next, or the one that the playback plays.
  * @param sounding the IDs of the notes that the playback plays, to highlight.
+ * @param layout how to lay out the score.
  */
 @Composable
 fun ScoreView(
@@ -50,6 +51,7 @@ fun ScoreView(
     sounding: List<String>,
     onMessage: (ScoreViewMessage) -> Unit,
     modifier: Modifier = Modifier,
+    layout: ScoreLayout = ScoreLayout.SCORE,
 ) {
     val currentOnMessage by rememberUpdatedState(onMessage)
     val density = LocalDensity.current.density
@@ -79,7 +81,9 @@ fun ScoreView(
         loaded = false
         if (webView.readyPage == null || musicXml == null || !hasSize) return@LaunchedEffect
         sent.reset()
-        webView.load(musicXml, (size.width / density).roundToInt(), (size.height / density).roundToInt()) { message ->
+        val width = (size.width / density).roundToInt()
+        val height = (size.height / density).roundToInt()
+        webView.load(musicXml, width, height, layout) { message ->
             if (message is ScoreViewMessage.Loaded) loaded = true
             currentOnMessage(message)
         }
@@ -98,6 +102,15 @@ fun ScoreView(
             sent.sounding = sounding
         }
     }
+}
+
+/** How the page lays out a score. The page knows each layout by its [id]. */
+enum class ScoreLayout(val id: String) {
+    /** The lines break where they fit, and about three of them fit on the screen. */
+    SCORE("score"),
+
+    /** A round of the training: the lines break where the file says, and two of them fill the screen. */
+    ROUND("round"),
 }
 
 /** What the app has already sent to the page. */
@@ -257,8 +270,8 @@ object ScoreViewProtocol {
      * @param width the width of the web view in dp, which are the pixels of the page.
      * @param height the height of the web view in dp.
      */
-    fun load(number: Int, musicXml: String, width: Int, height: Int) =
-        "ScoreView.load($number, ${json.encodeToString(musicXml)}, $width, $height)"
+    fun load(number: Int, musicXml: String, width: Int, height: Int, layout: ScoreLayout) =
+        "ScoreView.load($number, ${json.encodeToString(musicXml)}, $width, $height, \"${layout.id}\")"
 
     /** The JavaScript that removes the score from the page. */
     fun clear() = "ScoreView.clear()"
@@ -271,8 +284,8 @@ object ScoreViewProtocol {
 
     /**
      * The JavaScript that changes the colors on the page from the ones of [sent] to the ones of
-     * [judgments], or null if they are the same. When the follower has taken back a verdict, one
-     * script clears the colors and marks all the notes again, so that the page doesn't flicker.
+     * [judgments], or null if they are the same. When a verdict has been taken back, one script clears
+     * the colors and marks all the notes again, so that the page doesn't flicker.
      */
     fun updateMarks(sent: List<Judgment>, judgments: List<Judgment>): String? = when {
         judgments == sent -> null

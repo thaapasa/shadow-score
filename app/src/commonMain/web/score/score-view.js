@@ -1,6 +1,7 @@
 // The score view: renders a MusicXML score with Verovio as one column of line
-// cards, colors the notes that the follower decides on, shows the position
-// marker, and scrolls with the position.
+// cards, colors the notes that the app marks as hits and misses, shows the
+// position marker, and scrolls with the position. A round of the training is a
+// score too, with a layout of its own.
 //
 // The app keeps one page for all scores. It talks to the page through the
 // ScoreView object, and the page answers with JSON messages through the bridge
@@ -36,8 +37,22 @@ const ScoreView = (() => {
   const TINT = 0.35;
   const CARD_GAP = 16;
   const CARD_PADDING = 20;
-  // The score is sized so that about this many lines fit on the screen.
-  const LINES_ON_SCREEN = 3.1;
+  // How each kind of score is laid out. About linesOnScreen lines fit on the
+  // screen, as far as the scale stays below maxScale. The toolkit keeps its
+  // options from one score to the next, so each layout sets the same ones.
+  const LAYOUTS = {
+    score: {
+      linesOnScreen: 3.1,
+      maxScale: 60,
+      options: { breaks: "auto", minLastJustification: 0.8 },
+    },
+    // The file has the line breaks, and all lines have the full width.
+    round: {
+      linesOnScreen: 2.2,
+      maxScale: 80,
+      options: { breaks: "encoded", minLastJustification: 0 },
+    },
+  };
   // How far from the edge of a note head a tap still hits the note.
   const TAP_DISTANCE = 24;
   // How long to wait for the web view to pass its size on to the page.
@@ -45,6 +60,7 @@ const ScoreView = (() => {
 
   let toolkit = null;
   let loadNumber = 0;
+  let layout = LAYOUTS.score;
   let rendered = false;
   let events = [];
   let held = [];
@@ -95,10 +111,11 @@ const ScoreView = (() => {
   }
 
   // Shows a score. The width and the height are the size of the web view in CSS
-  // pixels.
-  function load(number, musicXml, width, height) {
+  // pixels, and layoutName is a key of LAYOUTS.
+  function load(number, musicXml, width, height, layoutName) {
     clear();
     loadNumber = number;
+    layout = LAYOUTS[layoutName];
     stepStart = performance.now();
     whenSized(width, height, () => {
       if (number !== loadNumber) return;
@@ -167,7 +184,7 @@ const ScoreView = (() => {
     const musicWidth = document.documentElement.clientWidth - 32;
     toolkit.setOptions({
       ...layoutOptions(40, musicWidth),
-      breaks: "auto",
+      ...layout.options,
       header: "none",
       footer: "none",
       xmlIdSeed: 1,
@@ -214,8 +231,11 @@ const ScoreView = (() => {
     if (pitch > 0) {
       const scale = Math.round(
         Math.min(
-          60,
-          Math.max(28, (40 * window.innerHeight) / LINES_ON_SCREEN / pitch),
+          layout.maxScale,
+          Math.max(
+            28,
+            (40 * window.innerHeight) / layout.linesOnScreen / pitch,
+          ),
         ),
       );
       timing("measure the lines");
@@ -435,8 +455,8 @@ const ScoreView = (() => {
     return (box.top + box.bottom) / 2;
   }
 
-  // Adds the verdicts of the follower: [{ id, verdict: "hit" | "miss" }], in
-  // the order that the follower decided on them.
+  // Adds verdicts: [{ id, verdict: "hit" | "miss" }], in the order that the app
+  // decided on them.
   function mark(newMarks) {
     marks.push(...newMarks);
     restyleMarks();
