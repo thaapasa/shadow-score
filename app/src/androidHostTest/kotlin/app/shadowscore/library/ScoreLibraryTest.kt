@@ -8,6 +8,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ScoreLibraryTest {
@@ -76,6 +77,21 @@ class ScoreLibraryTest {
 
         val reopened = library().apply { load() }
         assertEquals(listOf(80, null), reopened.entries.value.map { it.score.tempoPercent })
+    }
+
+    @Test
+    fun removesAScoreWithItsFileAndTempo() = runTest {
+        val library = library().apply { load() }
+        val removed = library.import(ImportedFile("removed.musicxml", TestFiles.minuet()))
+        val kept = library.import(ImportedFile("kept.musicxml", TestFiles.minuet()))
+        library.setTempo(removed.id, 80)
+        library.remove(removed.id)
+        assertEquals(listOf(kept), library.entries.value.map { it.score })
+        assertEquals(setOf("library.json", kept.file), dir.list()?.toSet())
+        assertFalse(File(dir, "library.json").readText().contains(removed.id))
+
+        val reopened = library().apply { load() }
+        assertEquals(listOf(kept), reopened.entries.value.map { it.score })
     }
 
     /** The file is a copy of what the app wrote before it had a practice tempo. */

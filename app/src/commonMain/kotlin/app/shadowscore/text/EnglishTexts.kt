@@ -14,6 +14,11 @@ object EnglishTexts : Texts {
     override val cantReadFile = "The app can't read this file. Your other scores still work."
     override fun cantReadFile(name: String) = "The app can't read $name. Your other scores still work."
     override val remove = "Remove"
+    override fun removeScore(title: String) = "Remove $title"
+    override fun removeQuestion(title: String) = "Remove $title?"
+    override val removeDetails =
+        "The score and its practice tempo are removed from the app. The file that you imported stays on the tablet."
+    override val cancel = "Cancel"
     override fun keyName(english: String) = english
 
     override val pianoConnected = "Piano connected"

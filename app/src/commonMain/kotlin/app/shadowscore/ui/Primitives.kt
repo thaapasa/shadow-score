@@ -106,6 +106,23 @@ fun PrimaryButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifie
     }
 }
 
+/** The outlined button of a less important action, such as canceling a dialog. */
+@Composable
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .height(44.dp)
+            .clip(CircleShape)
+            .background(Colors.surface)
+            .border(1.5.dp, Colors.outlineVariant, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Spacing.lg),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(text, style = Type.button.copy(color = Colors.textPrimary))
+    }
+}
+
 /** A turning ring that shows that the app is working on something. */
 @Composable
 fun LoadingIndicator(contentDescription: String, modifier: Modifier = Modifier) {

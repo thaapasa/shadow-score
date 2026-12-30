@@ -15,6 +15,11 @@ object FinnishTexts : Texts {
     override fun cantReadFile(name: String) =
         "Sovellus ei pysty lukemaan tiedostoa $name. Muut nuottisi toimivat edelleen."
     override val remove = "Poista"
+    override fun removeScore(title: String) = "Poista $title"
+    override fun removeQuestion(title: String) = "Poistetaanko $title?"
+    override val removeDetails =
+        "Kappale ja sen harjoitustempo poistetaan sovelluksesta. Tuomasi tiedosto säilyy tabletilla."
+    override val cancel = "Peruuta"
 
     override fun keyName(english: String): String {
         val (tonic, mode) = english.split(" ", limit = 2).takeIf { it.size == 2 } ?: return english

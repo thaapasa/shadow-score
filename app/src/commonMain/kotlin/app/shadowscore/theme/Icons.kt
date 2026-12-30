@@ -104,6 +104,25 @@ object Icons {
         }
     }
 
+    val trash: ImageVector by lazy {
+        icon("Trash") {
+            moveTo(4f, 6f)
+            lineTo(20f, 6f)
+            moveTo(8.5f, 6f)
+            lineTo(8.5f, 3f)
+            lineTo(15.5f, 3f)
+            lineTo(15.5f, 6f)
+            moveTo(6f, 6f)
+            lineTo(6f, 20.5f)
+            lineTo(18f, 20.5f)
+            lineTo(18f, 6f)
+            moveTo(10f, 10.5f)
+            lineTo(10f, 16f)
+            moveTo(14f, 10.5f)
+            lineTo(14f, 16f)
+        }
+    }
+
     val warning: ImageVector by lazy {
         icon("Warning") {
             moveTo(12f, 3.5f)

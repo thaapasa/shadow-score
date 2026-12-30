@@ -22,13 +22,15 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
     switch, and the loading indicator.
   - `Player` holds the parts of the player screen: the play button, the tempo control, the score
     bar, the position marker, and the line card.
-  - `Library` holds the score card of the library screen.
+  - `Library` holds the score card of the library screen, and the dialog that asks before the app
+    removes a score.
   - `Inspector` holds the note inspector, its note rows, and the piano key that its keyboard is
     made of.
   - `Score` holds a sample score sheet, as Verovio renders it. See [Sample score](#sample-score).
 - `Screens/`: one canvas per screen of the app. Each screen is a master component. Its other
   states are instances of it, so they stay in sync with it.
-  - `Library` lists the imported scores.
+  - `Library` lists the imported scores. The second frame shows the dialog that asks before the app
+    removes a score.
   - `Player` shows the score while the player practices. Each line of the score sits on a white card
     on a cool gray page, and the card of the current line has an amber edge. The top bar spans the
     full width, and the cards scroll under it. The score scrolls so that the current line and the
@@ -48,7 +50,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it. The `Character` canvas compares styles for the
   player screen. Its `Character · Plain` variant shows the score on a plain page, without the cards. The
-  `AppIcon` canvas compares app icons. The app uses idea A1 in treatment B1.
+  `AppIcon` canvas compares app icons. The app uses idea A1 in treatment B1. The `RemoveScore` canvas
+  compares buttons for removing a score. The app uses `A · Trash button`.
 
 ## Screen sizes
 

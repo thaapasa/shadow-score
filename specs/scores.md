@@ -49,6 +49,11 @@ files from a site such as MuseScore or OpenScore, and opens them in the app.
 - [x] To practice a score, the player taps it in the library. The app opens the
       score in the player screen.
 - [x] From the player screen, the player can go back to the library.
+- [x] The player can remove any score from the library with a button on its
+      score card. The app asks for confirmation first, and names the score in
+      the question.
+- [x] Removing a score deletes the app's copy of the file and the practice tempo
+      of the score. The file that the player imported stays where it is.
 
 ## Not required
 

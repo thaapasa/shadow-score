@@ -47,6 +47,14 @@ interface Texts {
     fun cantReadFile(name: String): String
     val remove: String
 
+    /** Describes the button that removes the score with the given [title] to a screen reader. */
+    fun removeScore(title: String): String
+
+    /** Asks whether to remove the score with the given [title]. */
+    fun removeQuestion(title: String): String
+    val removeDetails: String
+    val cancel: String
+
     /** The name of a key that the library has saved in English, such as "G major". */
     fun keyName(english: String): String
 
