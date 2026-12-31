@@ -1,5 +1,6 @@
 package app.shadowscore.library
 
+import app.shadowscore.profiles.GUEST_ID
 import app.shadowscore.writeTextAtomically
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
@@ -24,8 +25,8 @@ class ImportedFile(val name: String, val bytes: ByteArray)
 /**
  * A score in the library, as the library index saves it.
  *
- * @property tempoPercent the practice tempo as a percentage of the written tempo, or null if the
- *   player hasn't changed it.
+ * @property tempoPercents the practice tempo of each profile as a percentage of the written tempo, by
+ *   the ID of the profile. A profile that hasn't changed the tempo isn't in the map.
  */
 @Serializable
 data class StoredScore(
@@ -37,7 +38,7 @@ data class StoredScore(
     val key: String? = null,
     val time: String? = null,
     val bars: Int = 0,
-    val tempoPercent: Int? = null,
+    val tempoPercents: Map<String, Int> = emptyMap(),
 )
 
 /** One score of the library screen. A broken score has lost its file. */
@@ -48,10 +49,18 @@ data class LibraryEntry(val score: StoredScore, val broken: Boolean) {
 
 /**
  * The contents of `library.json`. The first version of the file has no version number, so the
- * default must stay 1. Version 2 added [StoredScore.tempoPercent].
+ * default must stay 1. Version 2 added one practice tempo per score, and version 3 replaced it with
+ * [StoredScore.tempoPercents].
  */
 @Serializable
 private data class LibraryIndex(val version: Int = 1, val scores: List<StoredScore> = emptyList())
+
+/** The practice tempos of version 2, from before the app had profiles. */
+@Serializable
+private data class Version2Index(val scores: List<Version2Tempo> = emptyList())
+
+@Serializable
+private data class Version2Tempo(val id: String, val tempoPercent: Int? = null)
 
 /**
  * The imported scores. Each score is a MusicXML file in [dir], and `library.json` lists them with
@@ -107,9 +116,18 @@ class ScoreLibrary(private val dir: Path, private val fileSystem: FileSystem = S
         readText(Path(dir, score.file))
     }
 
-    /** Saves the practice tempo of a score, as a percentage of the written tempo. */
-    suspend fun setTempo(id: String, percent: Int) = io {
-        scores = scores.map { if (it.id == id) it.copy(tempoPercent = percent) else it }
+    /** Saves the practice tempo of a score for one profile, as a percentage of the written tempo. */
+    suspend fun setTempo(id: String, profileId: String, percent: Int) = io {
+        scores = scores.map {
+            if (it.id == id) it.copy(tempoPercents = it.tempoPercents + (profileId to percent)) else it
+        }
+        writeIndex()
+        publish()
+    }
+
+    /** Deletes the practice tempos of one profile. */
+    suspend fun clearTempos(profileId: String) = io {
+        scores = scores.map { it.copy(tempoPercents = it.tempoPercents - profileId) }
         writeIndex()
         publish()
     }
@@ -132,7 +150,19 @@ class ScoreLibrary(private val dir: Path, private val fileSystem: FileSystem = S
 
     private fun readIndex(): List<StoredScore> {
         if (!fileSystem.exists(indexPath)) return emptyList()
-        return runCatching { json.decodeFromString<LibraryIndex>(readText(indexPath)).scores }.getOrDefault(emptyList())
+        return runCatching {
+            val text = readText(indexPath)
+            val index = json.decodeFromString<LibraryIndex>(text)
+            if (index.version < 3) withGuestTempos(index.scores, text) else index.scores
+        }.getOrDefault(emptyList())
+    }
+
+    /** Gives the practice tempos from before profiles to the guest. */
+    private fun withGuestTempos(scores: List<StoredScore>, text: String): List<StoredScore> {
+        val tempos = json.decodeFromString<Version2Index>(text).scores.associate { it.id to it.tempoPercent }
+        return scores.map { score ->
+            tempos[score.id]?.let { score.copy(tempoPercents = mapOf(GUEST_ID to it)) } ?: score
+        }
     }
 
     private fun writeIndex() {
@@ -157,6 +187,6 @@ class ScoreLibrary(private val dir: Path, private val fileSystem: FileSystem = S
 
     private companion object {
         const val SCORE_EXTENSION = ".musicxml"
-        const val INDEX_VERSION = 2
+        const val INDEX_VERSION = 3
     }
 }

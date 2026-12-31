@@ -100,14 +100,11 @@ waits until the player plays the right ones, and it measures time. The
       is ready. Its speed is 100%, and the average time leaves it out.
 - [x] The app saves the high score of each level, and tells the player about a
       new one.
+- [x] Each profile has its own high scores. See [Profiles](profiles.md).
 - [x] A round where the player used the debug keyboard shows its score, but it
       doesn't change the high score.
 - [x] A level with a high score of 90% or more shows as mastered. This is only a
       hint about when to move on.
-
-## Later
-
-- [ ] Each profile has its own high scores. See [Profiles](profiles.md).
 
 ## Not required
 

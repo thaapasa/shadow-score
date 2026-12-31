@@ -41,6 +41,12 @@ class TrainingStore(private val dir: Path, private val fileSystem: FileSystem = 
         return true
     }
 
+    /** Deletes the results. */
+    fun clear() {
+        fileSystem.delete(path, mustExist = false)
+        mutableResults.value = TrainingResults()
+    }
+
     private fun read(): TrainingResults = runCatching {
         json.decodeFromString<TrainingResults>(fileSystem.source(path).buffered().use { it.readString() })
     }.getOrDefault(TrainingResults())

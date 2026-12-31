@@ -30,7 +30,9 @@ import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.Piano
 import app.shadowscore.player.PlayerScreen
 import app.shadowscore.player.ScoreWebView
-import app.shadowscore.settings.SettingsStore
+import app.shadowscore.profiles.ProfileDialogs
+import app.shadowscore.profiles.ProfileStore
+import app.shadowscore.profiles.rememberProfileImage
 import app.shadowscore.text.Language
 import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
@@ -39,7 +41,6 @@ import app.shadowscore.theme.Type
 import app.shadowscore.training.RoundScreen
 import app.shadowscore.training.TrainingLevel
 import app.shadowscore.training.TrainingScreen
-import app.shadowscore.training.TrainingStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -47,8 +48,7 @@ import kotlinx.coroutines.launch
 /** What the platform gives the app. */
 class AppServices(
     val library: ScoreLibrary,
-    val settings: SettingsStore,
-    val training: TrainingStore,
+    val profiles: ProfileStore,
     val piano: Piano,
     val scoreWebView: ScoreWebView,
     /** Whether to offer tools for testing, such as the debug keyboard. */
@@ -77,7 +77,12 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
     var unreadableFile by remember { mutableStateOf<String?>(null) }
     val entries by library.entries.collectAsState()
     val pianoStatus by services.piano.status.collectAsState()
-    val settings by services.settings.settings.collectAsState()
+    val profiles by services.profiles.state.collectAsState()
+    val profileId = profiles.currentId
+    val data = services.profiles.data(profileId)
+    // With the key, a switch of the profile shows the new language at once. Without it,
+    // collectAsState gives the old value for one more frame.
+    val settings by key(profileId) { data.settings.settings.collectAsState() }
     val language = settings.language ?: Language.ofDevice(LocalLocale.current.language)
 
     fun importAndOpen(file: ImportedFile) {
@@ -105,16 +110,44 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
     CompositionLocalProvider(LocalTexts provides language.texts) {
         Box(Modifier.fillMaxSize()) {
             when (val current = screen) {
-                Screen.Library -> LibraryScreen(
-                    entries = entries,
-                    pianoStatus = pianoStatus,
-                    language = language,
-                    onLanguage = services.settings::setLanguage,
-                    onTraining = { screen = Screen.Training },
-                    onImport = pickFile,
-                    onOpen = { screen = Screen.Player(it.id) },
-                    onRemove = { scope.launch { library.remove(it.id) } },
-                )
+                Screen.Library -> {
+                    var showProfiles by remember { mutableStateOf(false) }
+                    LibraryScreen(
+                        entries = entries,
+                        pianoStatus = pianoStatus,
+                        language = language,
+                        onLanguage = data.settings::setLanguage,
+                        profile = profiles.current,
+                        profileImage = rememberProfileImage(profiles.current, services.profiles::image),
+                        onProfiles = { showProfiles = true },
+                        onTraining = { screen = Screen.Training },
+                        onImport = pickFile,
+                        onOpen = { screen = Screen.Player(it.id) },
+                        onRemove = { scope.launch { library.remove(it.id) } },
+                    )
+                    if (showProfiles) {
+                        ProfileDialogs(
+                            state = profiles,
+                            readImage = services.profiles::image,
+                            onSelect = services.profiles::select,
+                            onAdd = { name, image -> services.profiles.add(name, image, language) },
+                            onUpdate = services.profiles::update,
+                            onClear = { id ->
+                                scope.launch {
+                                    library.clearTempos(id)
+                                    services.profiles.data(id).training.clear()
+                                }
+                            },
+                            onRemove = { id ->
+                                scope.launch {
+                                    library.clearTempos(id)
+                                    services.profiles.remove(id)
+                                }
+                            },
+                            onClose = { showProfiles = false },
+                        )
+                    }
+                }
                 is Screen.Player -> {
                     val entry = entries.firstOrNull { it.id == current.scoreId }
                     // Each score gets a new screen, so that nothing carries over from the last one.
@@ -122,17 +155,18 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                         PlatformBackHandler { screen = Screen.Library }
                         PlayerScreen(
                             entry = entry,
+                            savedTempoPercent = entry.score.tempoPercents[profileId],
                             webView = services.scoreWebView,
                             loadScore = { library.read(entry.id) },
                             piano = services.piano,
                             debugTools = services.debugTools,
-                            onTempo = { percent -> scope.launch { library.setTempo(entry.id, percent) } },
+                            onTempo = { percent -> scope.launch { library.setTempo(entry.id, profileId, percent) } },
                             onBack = { screen = Screen.Library },
                         )
                     }
                 }
                 Screen.Training -> {
-                    val results by services.training.results.collectAsState()
+                    val results by data.training.results.collectAsState()
                     PlatformBackHandler { screen = Screen.Library }
                     TrainingScreen(
                         results = results,
@@ -145,7 +179,7 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                     PlatformBackHandler { screen = Screen.Training }
                     RoundScreen(
                         level = current.level,
-                        store = services.training,
+                        store = data.training,
                         webView = services.scoreWebView,
                         piano = services.piano,
                         debugTools = services.debugTools,
@@ -185,6 +219,15 @@ private fun Notice(text: String, modifier: Modifier = Modifier) {
 /** Returns a function that lets the player pick a score file in the platform's file picker. */
 @Composable
 expect fun rememberScoreFilePicker(onPicked: (ImportedFile) -> Unit): () -> Unit
+
+/**
+ * Returns a function that lets the player pick an image for a profile.
+ *
+ * @param onPicked gets a small square PNG from the center of the image, or null if the app can't open
+ *   the image.
+ */
+@Composable
+expect fun rememberProfileImagePicker(onPicked: (ByteArray?) -> Unit): () -> Unit
 
 /** Calls [onBack] when the player uses the platform's back gesture or button. */
 @Composable

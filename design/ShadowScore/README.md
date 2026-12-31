@@ -19,11 +19,13 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 - `Components/`: the master components. Each canvas matches a group of composables in the app
   in `app/`:
   - `Primitives` holds the buttons, the icon buttons, the piano status chip, the language
-    switch, and the loading indicator.
+    switch, the loading indicator, the profile icon, and the dialog that asks before the app
+    deletes something.
   - `Player` holds the parts of the player screen: the play button, the tempo control, the score
     bar, the position marker, and the line card.
-  - `Library` holds the score card of the library screen, and the dialog that asks before the app
-    removes a score.
+  - `Library` holds the score card of the library screen.
+  - `Profiles` holds the profile row, the list of profiles that is made of them, and the form that
+    adds or edits a profile. The guest has a form of its own, which only clears the data.
   - `Inspector` holds the note inspector, its note rows, and the piano key that its keyboard is
     made of.
   - `Training` holds the level card of the training screen, the result of a round, and a sample
@@ -33,7 +35,9 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
 - `Screens/`: one canvas per screen of the app. Each screen is a master component. Its other
   states are instances of it, so they stay in sync with it.
   - `Library` lists the imported scores, and has the button that opens the training. The second frame
-    shows the dialog that asks before the app removes a score.
+    shows the dialog that asks before the app removes a score. The third frame shows the list of
+    profiles, which opens from the profile icon in the corner. The fourth frame shows the form that
+    adds a profile, in the space above the keyboard.
   - `Player` shows the score while the player practices. Each line of the score sits on a white card
     on a cool gray page, and the card of the current line has an amber edge. The top bar spans the
     full width, and the cards scroll under it. The score scrolls so that the current line and the
@@ -53,7 +57,8 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
     scores. The second frame shows a round: the player holds one right note of a chord. In the third
     frame, the player has pressed a wrong note, so the notes that are still to play are pink. The
     fourth frame shows the result over the dimmed sheet music.
-- `Assets/`: the images that the canvases use.
+- `Assets/`: the images that the canvases use. `profile-sample.png` is a drawing that stands for the
+  image of a profile.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it. The `Character` canvas compares styles for the
   player screen. Its `Character · Plain` variant shows the score on a plain page, without the cards. The

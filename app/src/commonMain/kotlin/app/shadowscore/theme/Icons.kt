@@ -136,6 +136,40 @@ object Icons {
         }
     }
 
+    /** The placeholder image of the guest profile. */
+    val person: ImageVector by lazy {
+        icon("Person") {
+            moveTo(8f, 8f)
+            arcTo(4f, 4f, 0f, isMoreThanHalf = true, isPositiveArc = true, 16f, 8f)
+            arcTo(4f, 4f, 0f, isMoreThanHalf = true, isPositiveArc = true, 8f, 8f)
+            close()
+            moveTo(4f, 20.5f)
+            curveTo(5f, 17f, 8f, 15f, 12f, 15f)
+            curveTo(16f, 15f, 19f, 17f, 20f, 20.5f)
+        }
+    }
+
+    val pencil: ImageVector by lazy {
+        icon("Pencil") {
+            moveTo(4f, 20f)
+            lineTo(4f, 16f)
+            lineTo(16f, 4f)
+            lineTo(20f, 8f)
+            lineTo(8f, 20f)
+            close()
+            moveTo(13f, 7f)
+            lineTo(17f, 11f)
+        }
+    }
+
+    val check: ImageVector by lazy {
+        icon("Check") {
+            moveTo(4.5f, 12.5f)
+            lineTo(9.5f, 17.5f)
+            lineTo(19.5f, 7f)
+        }
+    }
+
     /** A small keyboard, for the debug keyboard that plays notes without a piano. */
     val keyboard: ImageVector by lazy {
         icon("Keyboard") {

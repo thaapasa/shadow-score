@@ -48,11 +48,14 @@ import kotlin.time.TimeSource
  * @param webView the web view that shows the score.
  * @param loadScore reads the MusicXML text of the score.
  * @param debugTools whether to offer the debug keyboard, which plays notes without a piano.
+ * @param savedTempoPercent the practice tempo that the player has used for the score, or null if the
+ *   player hasn't changed it.
  * @param onTempo saves the practice tempo of the score, as a percentage of the written tempo.
  */
 @Composable
 fun PlayerScreen(
     entry: LibraryEntry,
+    savedTempoPercent: Int?,
     webView: ScoreWebView,
     loadScore: suspend () -> String,
     piano: Piano,
@@ -69,7 +72,7 @@ fun PlayerScreen(
     val musicXml = loaded?.getOrNull()
     var model by remember(musicXml) { mutableStateOf<PlayerModel?>(null) }
     var bars by remember(musicXml) { mutableStateOf(entry.score.bars) }
-    var tempoPercent by remember { mutableIntStateOf(entry.score.tempoPercent ?: 100) }
+    var tempoPercent by remember { mutableIntStateOf(savedTempoPercent ?: 100) }
     var renderFailed by remember(musicXml) { mutableStateOf(false) }
     val failed = renderFailed || loaded?.isFailure == true
     // The note inspector, with the position that the tap moved to.

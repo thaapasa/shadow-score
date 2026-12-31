@@ -192,9 +192,11 @@ Done:
 - **Note inspector:** tap a note to see its name, its place on the keyboard, and
   what the key signature changes.
 - **Playback and practice tempo:** listen to the score on the piano, at a tempo
-  that the app remembers for each score.
+  that the app remembers for each score and each profile.
 - **Training:** read notes and chords against the clock, on 13 levels. See
   [Training](specs/training.md).
+- **Profiles:** separate high scores, practice tempos, and language for each
+  player. See [Profiles](specs/profiles.md).
 - **Languages:** Finnish and English.
 
 Later, in no fixed order:
@@ -206,8 +208,6 @@ Later, in no fixed order:
 - **Metronome:** see [Tempo](specs/tempo.md).
 - **Score bar:** show the hit rate and how evenly in tempo you play. See
   [Score bar](specs/score-bar.md).
-- **Profiles:** separate high scores and settings for each player. See
-  [Profiles](specs/profiles.md).
 - **Bluetooth MIDI:** connect the piano without a cable. See
   [MIDI input](specs/midi.md).
 
@@ -222,7 +222,9 @@ app.
 2. Test the note inspector, playback, and the practice tempo on the tablet.
 3. Test the training at the piano, and tune the target times and the cost of a
    mistake.
-4. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
+4. Test the profiles on the tablet: the keyboard in the name field, picking an
+   image, and switching, clearing, and removing a profile.
+5. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
    what doesn't.
 
 ## Out of scope

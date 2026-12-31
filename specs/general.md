@@ -2,9 +2,9 @@
 
 The requirements and the decisions that apply to the whole app.
 
-Shadow Score is a native tablet app for one player at a time.
-[Profiles](profiles.md) for several players are planned for later. It has no
-server, no user accounts, and no sharing between users.
+Shadow Score is a native tablet app for one player at a time. Several players
+can share a tablet, each with a [profile](profiles.md). The app has no server,
+no user accounts, and no sharing between users.
 
 - [x] The app runs on a Samsung Galaxy Tab A11+.
 - [x] The app runs in landscape only.
