@@ -16,9 +16,8 @@ import app.shadowscore.library.ImportedFile
 import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.AndroidPiano
 import app.shadowscore.player.AndroidScoreWebView
+import app.shadowscore.profiles.ProfileStore
 import app.shadowscore.readImportedFile
-import app.shadowscore.settings.SettingsStore
-import app.shadowscore.training.TrainingStore
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -38,8 +37,7 @@ class MainActivity : ComponentActivity() {
         scoreWebView = AndroidScoreWebView(this, debugLog = BuildConfig.DEBUG)
         val services = AppServices(
             library = ScoreLibrary(Path(filesDir.absolutePath, "scores")),
-            settings = SettingsStore(Path(filesDir.absolutePath)),
-            training = TrainingStore(Path(filesDir.absolutePath)),
+            profiles = ProfileStore(Path(filesDir.absolutePath)),
             piano = piano,
             scoreWebView = scoreWebView,
             debugTools = BuildConfig.DEBUG,
