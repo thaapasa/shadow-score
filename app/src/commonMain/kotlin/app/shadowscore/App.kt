@@ -30,6 +30,7 @@ import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.Piano
 import app.shadowscore.player.PlayerScreen
 import app.shadowscore.player.ScoreWebView
+import app.shadowscore.profiles.GUEST_ID
 import app.shadowscore.settings.SettingsStore
 import app.shadowscore.text.Language
 import app.shadowscore.text.LocalTexts
@@ -122,11 +123,12 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                         PlatformBackHandler { screen = Screen.Library }
                         PlayerScreen(
                             entry = entry,
+                            savedTempoPercent = entry.score.tempoPercents[GUEST_ID],
                             webView = services.scoreWebView,
                             loadScore = { library.read(entry.id) },
                             piano = services.piano,
                             debugTools = services.debugTools,
-                            onTempo = { percent -> scope.launch { library.setTempo(entry.id, percent) } },
+                            onTempo = { percent -> scope.launch { library.setTempo(entry.id, GUEST_ID, percent) } },
                             onBack = { screen = Screen.Library },
                         )
                     }

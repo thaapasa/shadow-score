@@ -1,0 +1,24 @@
+{
+    "version": 2,
+    "scores": [
+        {
+            "id": "5e7c93d1c9ea560e",
+            "file": "5e7c93d1c9ea560e.musicxml",
+            "fileName": "minuet.musicxml",
+            "title": "Minuet in G",
+            "composer": "Christian Petzold",
+            "key": "G major",
+            "time": "3/4",
+            "bars": 32,
+            "tempoPercent": 80
+        },
+        {
+            "id": "10f5958f1ca57100",
+            "file": "10f5958f1ca57100.musicxml",
+            "fileName": "coda.musicxml",
+            "title": "Endings and D.S. al Coda",
+            "time": "4/4",
+            "bars": 12
+        }
+    ]
+}
