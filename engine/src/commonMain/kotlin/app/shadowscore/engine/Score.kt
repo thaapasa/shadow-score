@@ -25,6 +25,9 @@ data class ScoreEvent(val notes: List<ScoreNote>, val beat: Double = 0.0, val ba
 /** The tempo from [beat] on, in quarter notes per minute. The beat counts like the one of [ScoreEvent]. */
 data class TempoMark(val beat: Double, val bpm: Double)
 
+/** The tempo at [beat]. The music before the first tempo has that tempo too. */
+internal fun List<TempoMark>.at(beat: Double): TempoMark = lastOrNull { it.beat <= beat } ?: first()
+
 /** A note that the player played on the piano. */
 data class PlayedNote(val pitch: Int, val timeMillis: Long = 0)
 

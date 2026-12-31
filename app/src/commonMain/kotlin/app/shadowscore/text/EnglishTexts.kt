@@ -51,6 +51,8 @@ object EnglishTexts : Texts {
     override fun barOf(bar: Int, bars: Int) = "Bar $bar of $bars"
     override val startPlayback = "Play the score"
     override val stopPlayback = "Stop playing"
+    override val startMetronome = "Turn the metronome on"
+    override val stopMetronome = "Turn the metronome off"
     override val slower = "Slower"
     override val faster = "Faster"
     override fun percentOf(percent: Int, bpm: Int) = "$percent% of $bpm"

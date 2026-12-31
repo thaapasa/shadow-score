@@ -2,9 +2,9 @@ bp:v1
 canvas:
   backgroundEnabled: false
   writer: 1
-  gen: 1797268795480
+  gen: 1797268795517
 ---
-64878a7d878d0bcb al(h,g(32:$spacing.2xl),pad(32:$spacing.2xl)) p(0,0) s(hug:2168,hug:384) f[(d36c5a50d46c6614,tok(color.surface.container,#F1F0F0))] "Player components"
+64878a7d878d0bcb al(h,g(32:$spacing.2xl),pad(32:$spacing.2xl)) p(0,0) s(hug:2444,hug:384) f[(d36c5a50d46c6614,tok(color.surface.container,#F1F0F0))] "Player components"
   e6fe9b471f307d81 fr comp axes[state[ready,playing,disabled]] p(32,32) s(220,84) f[] st[(79aa8a77a77549e9,#7C6BF0,w(1),dash(10,5))] rd(16) "Play button"
     3a6548d68663b44a fr variant(state(ready)) p(20,20) s(44,44) f[] "Ready"
       236c0fe0188fde41 inst("Icon button",canvas(Components/Primitives),emb,al(h,x(c),y(c),pad(0:$spacing.none))) at(state(default)) mid(da2def4999ee7203) mref(236c0fe0188fde41) p(0,0) s(44,44) f[(b13a7b9a75b7edf8,tok(color.surface,#F8F8F8))] st[(b6c4d85e62d4d7d2,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Button"
@@ -18,7 +18,7 @@ canvas:
       16c9550749523601 inst("Icon button",canvas(Components/Primitives),emb,al(h,x(c),y(c),pad(0:$spacing.none))) at(state(disabled)) mid(da2def4999ee7203) mref(236c0fe0188fde41) p(0,0) s(44,44) f[(f0aba0c481cb15bd,tok(color.surface,#F8F8F8))] st[(7638ce76ee3b6efd,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Button"
         54b63d1a783018a9 v(icon:play,nodes[(0,13.440000000000001,7.220000000000002,st),(1,1.9400000000000013,0.19000000000000128,di),(2,0.6500000000000004,0.16000000000000014,mi),(3,0,1.2700000000000014,di),(4,0,15.330000000000002,di),(5,1.2699999999999996,16.6,as),(6,1.9400000000000013,16.41,di),(7,13.440000000000001,9.379999999999999,di),(8,14.04,8.3,mi),(9,13.440000000000001,7.220000000000002,di),(10,1.2699999999999996,15.32,st),(11,1.2699999999999996,1.2800000000000011,st),(12,12.75,8.3,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-0.4,-0.24,0.4,-0.23),(2,2,3,-0.4,0.22,0,-0.46),(3,3,4,0,0,0,0),(4,4,5,0,0.7,-0.7,0),(5,5,6,0.24,0,-0.2,0.12),(6,6,7,0,0,0,0),(7,7,8,0.38,-0.23,0,0.44),(8,8,9,0,-0.44,0.38,0.23),(9,0,9,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,10,12,0,0,0,0)],regions[(0-9+8-7-6-5-4-3-2-1-),(10+11+12-,hole)]) mref(754511920f13710c) ov[vectorPath] p(14.98,13.7) s(14.04,16.6) "Icon"
           vr(r1) f[(789f731cde46db19,tok(color.text.disabled,#C7C5C3))]
-  21c96a05edf8f7cd fr comp axes[metronome[off,on],tempo[written,slowest,fastest,unwritten]] p(284,32) s(568,320) f[] st[(39650885f60f6ef0,#7C6BF0,w(1),dash(10,5))] rd(16) "Tempo control"
+  21c96a05edf8f7cd fr comp axes[metronome[off,on,disabled],tempo[written,slowest,fastest,unwritten]] p(284,32) s(844,320) f[] st[(39650885f60f6ef0,#7C6BF0,w(1),dash(10,5))] rd(16) "Tempo control"
     3fc6292abfbc6420 al(h,y(c),g(8:$spacing.sm),pad(4:$spacing.xs)) variant(metronome(off),tempo(written)) p(20,20) s(hug:252,hug:52) f[(689719b02e832d7a,tok(color.surface,#F8F8F8))] st[(1f037b356a34a024,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Frame 1"
       f56b6d3bb1ca968a inst("Icon button",canvas(Components/Primitives)) at(state(default)) mid(da2def4999ee7203) p(4,4) ext(44,44) mref(f56b6d3bb1ca968a) "Metronome"
       aa1d4b75d0f27a02 inst("Icon button",canvas(Components/Primitives),emb,al(h,x(c),y(c),pad(0:$spacing.none))) at(state(default)) mid(da2def4999ee7203) mref(aa1d4b75d0f27a02) p(56,4) s(44,44) f[(b13a7b9a75b7edf8,tok(color.surface,#F8F8F8))] st[(b6c4d85e62d4d7d2,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Slower"
@@ -74,7 +74,18 @@ canvas:
       d50d186486293374 inst("Icon button",canvas(Components/Primitives),emb,al(h,x(c),y(c),pad(0:$spacing.none))) at(state(default)) mid(da2def4999ee7203) mref(54352a9dd5c60f87) p(204,4) s(44,44) f[(b13a7b9a75b7edf8,tok(color.surface,#F8F8F8))] st[(b6c4d85e62d4d7d2,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Faster"
         eedce09895586566 v(icon:plus,nodes[(0,20.180000000000003,10.09,mi),(1,19.34,10.93,di),(2,10.93,10.93,st),(3,10.93,19.34,di),(4,10.09,20.180000000000003,mi),(5,9.25,19.34,di),(6,9.25,10.93,st),(7,0.8399999999999999,10.93,di),(8,0,10.09,mi),(9,0.8399999999999999,9.25,di),(10,9.25,9.25,st),(11,9.25,0.8399999999999999,di),(12,10.09,0,mi),(13,10.93,0.8399999999999999,di),(14,10.93,9.25,st),(15,19.34,9.25,di)],edges[(0,0,1,0,0.46,0.46,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0.46,0.46,0),(4,4,5,-0.46,0,0,0.46),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,-0.46,0,0,0.46),(8,8,9,0,-0.46,-0.46,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,-0.46,-0.46,0),(12,12,13,0.46,0,0,-0.46),(13,13,14,0,0,0,0),(14,14,15,0,0,0,0),(15,0,15,0,-0.46,0.46,0)],regions[(0+1+2+3+4+5+6+7+8+9+10+11+12+13+14+15-)]) mref(754511920f13710c) ov[vectorPath] p(11.91,11.91) s(20.18,20.18) "Icon"
           vr(r1) f[(6b3c27724a9ba7fb,tok(color.text.primary,#393733))]
-  a6e9b6508004f188 fr comp p(884,32) s(hug:296,hug:45) f[] "Score bar"
+    201ecc2cc58ee7f9 al(h,y(c),g(8:$spacing.sm),pad(4:$spacing.xs)) variant(metronome(disabled),tempo(written)) p(572,20) s(hug:252,52) f[(4508710ead33ce70,tok(color.surface,#F8F8F8))] st[(21ef7c8ef39680b5,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Frame 3"
+      982b5b2d250cd215 inst("Icon button",canvas(Components/Primitives)) at(state(disabled)) mid(da2def4999ee7203) p(4,4) ext(44,44) mref(f56b6d3bb1ca968a) "Metronome"
+      33f6ba1dac5ac46f inst("Icon button",canvas(Components/Primitives),emb,al(h,x(c),y(c),pad(0:$spacing.none))) at(state(default)) mid(da2def4999ee7203) mref(aa1d4b75d0f27a02) p(56,4) s(44,44) f[(b13a7b9a75b7edf8,tok(color.surface,#F8F8F8))] st[(b6c4d85e62d4d7d2,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Slower"
+        0c935dfec467d0fa v(icon:minus,nodes[(0,20.159999999999997,0.8399999999999999,mi),(1,19.32,1.6799999999999997,di),(2,0.8399999999999999,1.6799999999999997,di),(3,0,0.8399999999999999,mi),(4,0.8399999999999999,0,di),(5,19.32,0,di)],edges[(0,0,1,0,0.46,0.46,0),(1,1,2,0,0,0,0),(2,2,3,-0.46,0,0,0.46),(3,3,4,0,-0.46,-0.46,0),(4,4,5,0,0,0,0),(5,0,5,0,-0.46,0.46,0)],regions[(0+1+2+3+4+5-)]) mref(754511920f13710c) ov[vectorPath] p(11.92,21.16) s(20.16,1.68) "Icon"
+          vr(r1) f[(6b06ae00f7536cf9,tok(color.text.primary,#393733))]
+      59e9cc7c67c121f9 al(v,x(c),g(0:$spacing.none),pad(0:$spacing.none)) mref(bf07e20c7f566a48) p(108,4) s(88,hug:44) f[] "Tempo"
+        4d9d731aac0a12f7 t("83",Inter:$font.family,24:$font.size.xl,sb,align(c),lh(auto,1.21),feat(tnum)) mref(6fdcd8cd96cac08b) p(0,0) s(fill,hug:29) ext(88,) f[(b8c63971517e4cce,tok(color.text.primary,#393733))] "Value"
+        f48772b1c37d2721 t("80% of 104",Inter:$font.family,12:$font.size.xs,m,align(c),lh(auto,1.25),feat(tnum)) mref(ca0d19f7327b6c58) p(0,29) s(fill,hug:15) ext(88,) f[(d9f7c2ee3f17bb93,tok(color.text.secondary,#46443F))] "Detail"
+      a6c45d45d28bb614 inst("Icon button",canvas(Components/Primitives),emb,al(h,x(c),y(c),pad(0:$spacing.none))) at(state(default)) mid(da2def4999ee7203) mref(54352a9dd5c60f87) p(204,4) s(44,44) f[(b13a7b9a75b7edf8,tok(color.surface,#F8F8F8))] st[(b6c4d85e62d4d7d2,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Faster"
+        1142eb548beea9cd v(icon:plus,nodes[(0,20.180000000000003,10.09,mi),(1,19.34,10.93,di),(2,10.93,10.93,st),(3,10.93,19.34,di),(4,10.09,20.180000000000003,mi),(5,9.25,19.34,di),(6,9.25,10.93,st),(7,0.8399999999999999,10.93,di),(8,0,10.09,mi),(9,0.8399999999999999,9.25,di),(10,9.25,9.25,st),(11,9.25,0.8399999999999999,di),(12,10.09,0,mi),(13,10.93,0.8399999999999999,di),(14,10.93,9.25,st),(15,19.34,9.25,di)],edges[(0,0,1,0,0.46,0.46,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0.46,0.46,0),(4,4,5,-0.46,0,0,0.46),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,-0.46,0,0,0.46),(8,8,9,0,-0.46,-0.46,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,-0.46,-0.46,0),(12,12,13,0.46,0,0,-0.46),(13,13,14,0,0,0,0),(14,14,15,0,0,0,0),(15,0,15,0,-0.46,0.46,0)],regions[(0+1+2+3+4+5+6+7+8+9+10+11+12+13+14+15-)]) mref(754511920f13710c) ov[vectorPath] p(11.91,11.91) s(20.18,20.18) "Icon"
+          vr(r1) f[(54ce3b9ebab48394,tok(color.text.primary,#393733))]
+  a6e9b6508004f188 fr comp p(1160,32) s(hug:296,hug:45) f[] "Score bar"
     f40666c5cafc2d89 al(h,y(c),g(24:$spacing.xl),pad(8:$spacing.sm,16:$spacing.lg,8:$spacing.sm,16:$spacing.lg)) mref(f40666c5cafc2d89) p(0,0) s(hug:296,hug:45) f[(bc920ec2ec3897e7,tok(color.surface,#F8F8F8))] st[(f2d7e105dccc8924,tok(color.outline.variant,#E1E0DF),w(1.5:$stroke.width.mid))] rd(9999:$radius.full) "Bar"
       93e8947c1ec04b33 al(v,g(4:$spacing.xs),pad(0:$spacing.none)) mref(93e8947c1ec04b33) p(16,8) s(120,hug:29) f[] "Hits"
         12c46de4ce105cff al(h,x(sb),y(e),pad(0:$spacing.none)) mref(12c46de4ce105cff) p(0,0) s(fill,hug:19) ext(120,) f[] "Row"
@@ -88,9 +99,9 @@ canvas:
           54118805346c8279 t("88%",Inter:$font.family,16:$font.size.md,sb,align(l),lh(auto,1.19),feat(tnum)) mref(54118805346c8279) p(83.22,0) s(hug:36.78,hug:19) f[(8a76b13e3638c7b8,tok(color.text.primary,#393733))] "Value"
         d88edb14af5746dc fr mref(d88edb14af5746dc) p(0,23) s(fill,6) ext(120,) f[(7ddda2cf42014087,tok(color.primary.container,#F4F5F7))] rd(9999:$radius.full) clip "Track"
           e7b4ea17c9dcf373 r mref(e7b4ea17c9dcf373) p(0,0) s(106,6) f[(b2dd6acda3ecdd81,tok(color.primary,#1E2F55))] rd(9999:$radius.full) "Fill"
-  16420c2a3136b328 fr comp p(1212,32) s(hug:28,hug:150) f[] "Position marker"
+  16420c2a3136b328 fr comp p(1488,32) s(hug:28,hug:150) f[] "Position marker"
     d101d3cd94f0fb63 r mref(d101d3cd94f0fb63) p(0,0) s(28,150) f[(24a31ffe392602a9,solid(tok(color.position,#FFB020),o(0.5:$visibility.mid)))] rd(6:$radius.md) "Marker"
-  2c7be3dc2b3c8ea1 fr comp axes[state[current,other]] p(1272,32) s(864,267) f[] st[(59dcf4bb28789491,#7C6BF0,w(1),dash(10,5))] rd(16) "Line card"
+  2c7be3dc2b3c8ea1 fr comp axes[state[current,other]] p(1548,32) s(864,267) f[] st[(59dcf4bb28789491,#7C6BF0,w(1),dash(10,5))] rd(16) "Line card"
     f2135939f550192d fr variant(state(current)) p(20,20) s(400,227) f[(dc0c8ee1afb2ffb8,#FFFFFF)] st[(3c4e4fc33470aea6,#FFB020,w(0,0,0,6),pos(i))] rd(20) shadow(#1D2440,o(0.14),y(10),blur(28),id(1b16906d5ed4e7e7)) clip "Current"
     6c2c71a034113113 fr variant(state(other)) p(444,20) s(400,227) f[(135b5835ac362dec,solid(#FFFFFF,o(0.65)))] rd(20) shadow(#1D2440,o(0.05),y(2),blur(8),id(cf54a43c034ffc3c)) "Other"
 bp:end

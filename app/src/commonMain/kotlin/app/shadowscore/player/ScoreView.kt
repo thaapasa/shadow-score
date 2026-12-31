@@ -145,6 +145,7 @@ sealed interface ScoreViewMessage {
      * The page shows the score.
      *
      * @property lines the line index of each event.
+     * @property barStarts where the bars start, in quarter notes and in playing order.
      * @property tempos the tempos of the score in playing order, or an empty list if it has none.
      * @property tempoBeat how many quarter notes long the beat of the first tempo mark is, or null
      *   if the score doesn't print one.
@@ -153,6 +154,7 @@ sealed interface ScoreViewMessage {
         val events: List<ScoreEvent>,
         val lines: List<Int>,
         val bars: Int,
+        val barStarts: List<Double> = emptyList(),
         val tempos: List<TempoMark> = emptyList(),
         val tempoBeat: Double? = null,
     ) : ScoreViewMessage
@@ -222,6 +224,7 @@ object ScoreViewProtocol {
         val staves: Int = 1,
         val x: Float = 0f,
         val notes: List<TappedNote> = emptyList(),
+        val barStarts: List<Double> = emptyList(),
         val tempos: List<Tempo> = emptyList(),
         val tempoBeat: Double? = null,
     )
@@ -251,6 +254,7 @@ object ScoreViewProtocol {
                 },
                 lines = message.events.map { it.line },
                 bars = message.bars,
+                barStarts = message.barStarts,
                 tempos = message.tempos.map { TempoMark(it.beat, it.bpm) },
                 tempoBeat = message.tempoBeat,
             )

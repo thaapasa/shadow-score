@@ -120,7 +120,8 @@ musical terms, and the second part the parts of the app.
 - **Mastered**: a level with a high score of at least 90%. It's a hint to move
   on to the next one.
 - **Metronome**: the ticking that the player can turn on to keep time. It ticks
-  at the practice tempo, and it doesn't change how the follower works.
+  on the digital piano at the practice tempo, and it doesn't change how the
+  follower works.
 - **Miss**: a note that the player skipped or played wrong. Misses are pink. In
   training, the notes that the player still has to play turn pink after a wrong
   note.

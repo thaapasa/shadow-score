@@ -21,6 +21,7 @@ shell, a score view, and a follower engine:
 │    settings                                      │
 │  • Session recorder (saves played MIDI)          │
 │  • Playback (plays the score on the piano)       │
+│  • Metronome (ticks on the piano)                │
 │  • Training (rounds of notes to read)            │
 │                                                  │
 │  Android code                                    │
@@ -217,6 +218,33 @@ Three decisions shape it:
 The practice tempo is a percentage, which the library saves for each score and
 each [profile](#profiles). The steps have the times of the written tempo, and
 playback divides them by the percentage.
+
+### Metronome
+
+`Metronome` ticks in two ways:
+
+- **While the player practices**, it ticks freely. It knows only the tempo of
+  the place where the player is, so a new position can't shift the beat. When
+  the tempo changes, the part of the beat that has passed stays passed.
+- **During playback**, the beats are part of the steps of `playbackSchedule`,
+  and `Playback` tells the metronome when to tick. The ticks and the notes then
+  share one clock and can't drift apart. After playback, the free ticks go on
+  one beat after the last tick.
+
+Both run on the thread of the playback, so they never tick at the same time.
+
+The beat is the one that the shown beats per minute count, such as a dotted
+quarter note in 6/8. During playback, the beats count from the start of each
+bar. The page tells the app where the bars start, because a bar can start with a
+rest, which is in no event. A pickup bar is shorter than the bar after it, so
+its beats count back from its end.
+
+A tick is a percussion sound on MIDI channel 10, and only `Piano.tick` knows
+that. The app ignores the notes that come in on that channel. If a piano sends
+the ticks back, the follower doesn't take them as played notes.
+
+When the piano disconnects or the app goes to the background, the metronome goes
+silent but stays turned on. It ticks again when the piano and the app are back.
 
 ## Training
 

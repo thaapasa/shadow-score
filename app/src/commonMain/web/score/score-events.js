@@ -4,7 +4,7 @@
 // testdata/tools/score-events.mjs, which writes the events of the test scores
 // for the engine tests.
 
-// Returns { events, held, barBeats, tempos, tempoBeat }:
+// Returns { events, held, barBeats, barStarts, tempos, tempoBeat }:
 //
 // - events: [{ beat, bar, notes: [{ id, pitch, beats }] }]. The beat counts
 //   quarter notes from the start of the playing, and the bar is the written
@@ -15,6 +15,8 @@
 //   beat of each pass.
 // - barBeats: a map from the number of each bar to the beats where its passes
 //   start.
+// - barStarts: the beats where the bars start, in the order that they are
+//   played.
 // - tempos and tempoBeat: see scoreTempos().
 //
 // When a repeat plays a bar again, its notes come again as new events with the
@@ -82,6 +84,7 @@ function scoreEvents(toolkit) {
     events,
     held: [...held.values()],
     barBeats,
+    barStarts: measures.map(({ beat }) => roundBeats(beat)),
     ...scoreTempos(mei, measures),
   };
 }

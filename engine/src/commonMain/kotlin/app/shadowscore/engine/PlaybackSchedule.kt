@@ -10,6 +10,7 @@ import kotlin.math.roundToLong
  * @property pressed the piano keys to press.
  * @property event the index of the event that starts, or null if none does.
  * @property sounding the IDs of the notes that sound from this moment on.
+ * @property isBeat whether a beat falls on this moment, so that the metronome ticks.
  */
 data class PlaybackStep(
     val timeMillis: Long,
@@ -17,6 +18,7 @@ data class PlaybackStep(
     val pressed: List<Int>,
     val event: Int?,
     val sounding: List<String>,
+    val isBeat: Boolean = false,
 )
 
 /**
@@ -25,8 +27,15 @@ data class PlaybackStep(
  * played.
  *
  * Every pressed key is released, and a key that is down is released before it's pressed again.
+ *
+ * @param beats where the beats fall, in quarter notes. See [musicBeats].
  */
-fun playbackSchedule(events: List<ScoreEvent>, tempos: List<TempoMark>, start: Int): List<PlaybackStep> {
+fun playbackSchedule(
+    events: List<ScoreEvent>,
+    tempos: List<TempoMark>,
+    start: Int,
+    beats: List<Double> = emptyList(),
+): List<PlaybackStep> {
     val first = if (start in events.indices) start else 0
     val clock = TempoClock(tempos)
     val startMillis = clock.millis(events.getOrNull(first)?.beat ?: return emptyList())
@@ -45,8 +54,9 @@ fun playbackSchedule(events: List<ScoreEvent>, tempos: List<TempoMark>, start: I
     val pressed = presses.groupBy({ it.start }, { it.pitch })
     val ending = notes.groupBy { it.end }
     val starting = notes.groupBy { it.start }
+    val beatTimes = beats.map(::time).filter { it >= 0 && it < ending.keys.max() }.toSet()
     val sounding = LinkedHashSet<SoundingNote>()
-    return (starts.keys + released.keys + ending.keys).sorted().map { time ->
+    return (starts.keys + released.keys + ending.keys + beatTimes).sorted().map { time ->
         sounding -= ending[time].orEmpty().toSet()
         sounding += starting[time].orEmpty()
         PlaybackStep(
@@ -55,7 +65,31 @@ fun playbackSchedule(events: List<ScoreEvent>, tempos: List<TempoMark>, start: I
             pressed = pressed[time].orEmpty(),
             event = starts[time]?.last(),
             sounding = sounding.map { it.note.id }.distinct(),
+            isBeat = time in beatTimes,
         )
+    }
+}
+
+/**
+ * Where the beats of the music fall, in quarter notes from the start of the score.
+ *
+ * The beats count from the start of each bar. A pickup bar is shorter than the bar after it, so its
+ * beats count back from its end. If it's shorter than one beat, it has none.
+ *
+ * @param barStarts where the bars start, in playing order.
+ * @param beatLength how many quarter notes long a beat is.
+ */
+fun musicBeats(events: List<ScoreEvent>, barStarts: List<Double>, beatLength: Double): List<Double> {
+    val end = events.maxOfOrNull { event -> event.beat + event.notes.maxOf { it.beats } } ?: return emptyList()
+    val bars = (barStarts.filter { it < end } + end).zipWithNext()
+    return bars.flatMapIndexed { index, (start, barEnd) ->
+        val length = barEnd - start
+        val next = bars.getOrNull(index + 1)
+        val isPickup = next != null && length < next.second - next.first - ROUNDING
+        val beforeFirst = if (isPickup) length % beatLength else 0.0
+        // The rounding error can make whole beats look like almost one more beat.
+        val first = if (beforeFirst < beatLength - ROUNDING) start + beforeFirst else start
+        generateSequence(0) { it + 1 }.map { first + it * beatLength }.takeWhile { it < barEnd - ROUNDING }
     }
 }
 
@@ -85,8 +119,8 @@ private class TempoClock(private val tempos: List<TempoMark>) {
     private val starts = tempos.zipWithNext().runningFold(0.0) { time, (from, to) -> time + length(from, to.beat) }
 
     fun millis(beat: Double): Double {
-        val index = tempos.indexOfLast { it.beat <= beat }.coerceAtLeast(0)
-        return starts[index] + length(tempos[index], beat)
+        val tempo = tempos.at(beat)
+        return starts[tempos.indexOf(tempo)] + length(tempo, beat)
     }
 
     private fun length(from: TempoMark, toBeat: Double) = (toBeat - from.beat) * 60_000 / from.bpm
@@ -97,3 +131,6 @@ private const val KEY_GAP = 60L
 
 /** The shortest time that a key is down, in milliseconds. */
 private const val SHORTEST_NOTE = 20L
+
+/** More than the rounding error of the beats, and less than any note, in quarter notes. */
+private const val ROUNDING = 0.001

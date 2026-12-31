@@ -24,6 +24,25 @@ class PracticeTempoTest {
     }
 
     @Test
+    fun countsEighthNotesInTheOtherTimesInEighths() {
+        for (time in listOf("3/8", "5/8", "7/8")) {
+            val tempo = PracticeTempo(listOf(TempoMark(0.0, 90.0)), null, time)
+            assertEquals(0.5, tempo.beat, time)
+            assertEquals(180, tempo.bpm(100), time)
+            assertEquals(listOf(TempoMark(0.0, 90.0)), tempo.marks, time)
+        }
+        assertEquals(1.5, PracticeTempo(listOf(TempoMark(0.0, 90.0)), 1.5, "3/8").beat)
+        for (time in listOf("6/8", "9/8", "12/8")) assertEquals(1.5, PracticeTempo(emptyList(), null, time).beat, time)
+    }
+
+    @Test
+    fun ticksEvenlyInThreeEight() {
+        val beat = PracticeTempo(emptyList(), null, "3/8").beat
+        val events = listOf(ScoreEvent(listOf(ScoreNote("a", 60, 3.0))))
+        assertEquals(listOf(0.0, 0.5, 1.0, 1.5, 2.0, 2.5), musicBeats(events, listOf(0.0, 1.5), beat))
+    }
+
+    @Test
     fun givesATempoToAScoreWithoutOne() {
         val common = PracticeTempo(emptyList(), null, "4/4")
         assertFalse(common.isWritten)
@@ -32,7 +51,17 @@ class PracticeTempoTest {
         val compound = PracticeTempo(emptyList(), null, "6/8")
         assertEquals(60, compound.bpm(100))
         assertEquals(listOf(TempoMark(0.0, 90.0)), compound.marks)
+        val eighths = PracticeTempo(emptyList(), null, "3/8")
+        assertEquals(120, eighths.bpm(100))
+        assertEquals(listOf(TempoMark(0.0, 60.0)), eighths.marks)
         assertTrue(PracticeTempo(listOf(TempoMark(0.0, 90.0)), null, null).isWritten)
+    }
+
+    @Test
+    fun tellsTheTempoOfEachPlaceInBeats() {
+        val tempo = PracticeTempo(listOf(TempoMark(0.0, 90.0), TempoMark(4.5, 60.0)), 1.5, "6/8")
+        assertEquals(listOf(60.0, 60.0, 40.0, 40.0), listOf(0.0, 4.0, 4.5, 90.0).map { tempo.bpmAt(it, 100) })
+        assertEquals(20.0, tempo.bpmAt(6.0, 50))
     }
 
     @Test

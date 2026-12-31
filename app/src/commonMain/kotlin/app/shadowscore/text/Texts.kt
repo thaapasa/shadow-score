@@ -104,6 +104,8 @@ interface Texts {
     fun barOf(bar: Int, bars: Int): String
     val startPlayback: String
     val stopPlayback: String
+    val startMetronome: String
+    val stopMetronome: String
     val slower: String
     val faster: String
 

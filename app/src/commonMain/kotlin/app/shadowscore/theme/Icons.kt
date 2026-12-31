@@ -47,6 +47,20 @@ object Icons {
         }
     }
 
+    val metronome: ImageVector by lazy {
+        icon("Metronome") {
+            moveTo(8.5f, 3f)
+            lineTo(15f, 3f)
+            lineTo(20f, 20.5f)
+            lineTo(3.5f, 20.5f)
+            close()
+            moveTo(5f, 15.5f)
+            lineTo(18.5f, 15.5f)
+            moveTo(11.5f, 15.5f)
+            lineTo(20f, 6.5f)
+        }
+    }
+
     val minus: ImageVector by lazy {
         icon("Minus") {
             moveTo(4f, 12f)

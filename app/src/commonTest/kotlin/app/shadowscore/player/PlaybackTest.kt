@@ -5,9 +5,6 @@ import app.shadowscore.engine.PracticeTempo
 import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.ScoreNote
 import app.shadowscore.engine.TempoMark
-import app.shadowscore.midi.KeyEvent
-import app.shadowscore.midi.Piano
-import app.shadowscore.midi.PianoStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,8 +14,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -37,31 +32,16 @@ class PlaybackTest {
     )
     private val tempos = listOf(TempoMark(0.0, 60.0))
 
-    /** Writes down the keys with their time, such as "1000 +60" for a press after a second. */
-    private class FakePiano(private val time: () -> Long) : Piano {
-        override val status = MutableStateFlow(PianoStatus.Connected("Test", canPlay = true))
-        override val keys = emptyFlow<KeyEvent>()
-        val sent = mutableListOf<String>()
-        val down = mutableSetOf<Int>()
-
-        override fun noteOn(pitch: Int) {
-            sent += "${time()} +$pitch"
-            assertTrue(down.add(pitch), "$pitch is already down")
-        }
-
-        override fun noteOff(pitch: Int) {
-            sent += "${time()} -$pitch"
-            assertTrue(down.remove(pitch), "$pitch isn't down")
-        }
-    }
-
-    private class Fixture(val piano: FakePiano, val scope: CoroutineScope, val playback: Playback)
+    private class Fixture(val piano: FakePiano, val scope: CoroutineScope, val playback: Playback, val metronome: Metronome)
 
     private fun TestScope.fixture(percent: Int = 100): Fixture {
         val piano = FakePiano { currentTime }
         val dispatcher = StandardTestDispatcher(testScheduler)
         val scope = CoroutineScope(dispatcher + Job())
-        return Fixture(piano, scope, Playback(events, tempos, percent, piano, scope, dispatcher, testScheduler.timeSource))
+        val metronome = Metronome(piano, scope, dispatcher, testScheduler.timeSource)
+        val playback =
+            Playback(events, tempos, emptyList(), percent, piano, metronome, scope, dispatcher, testScheduler.timeSource)
+        return Fixture(piano, scope, playback, metronome)
     }
 
     @Test
@@ -157,7 +137,7 @@ class PlaybackTest {
             val f = fixture()
             val practice = Practice(events)
             val untouched = Practice(events)
-            val model = PlayerModel(practice, PracticeTempo(tempos, 1.0, "4/4"), f.playback)
+            val model = PlayerModel(practice, PracticeTempo(tempos, 1.0, "4/4"), f.playback, f.metronome)
             played.forEach { model.play(PlayedNote(it)) }
             played.forEach { untouched.play(PlayedNote(it)) }
 
@@ -186,7 +166,7 @@ class PlaybackTest {
     @Test
     fun playbackFromTheEndStartsFromTheBeginningAndReturnsToTheEnd() = runTest {
         val f = fixture()
-        val model = PlayerModel(Practice(events), PracticeTempo(tempos, 1.0, "4/4"), f.playback)
+        val model = PlayerModel(Practice(events), PracticeTempo(tempos, 1.0, "4/4"), f.playback, f.metronome)
         listOf(60, 64, 67, 72).forEach { model.play(PlayedNote(it)) }
         assertEquals(3, model.position)
         model.startPlayback()

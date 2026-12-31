@@ -47,6 +47,12 @@ class MidiParserTest {
     }
 
     @Test
+    fun tellsThePercussionFromTheKeys() {
+        val notes = MidiParser().parse(bytes(0x99, 76, 100, 0x90, 76, 100))
+        assertEquals(listOf(true, false), notes.map { it.isPercussion })
+    }
+
+    @Test
     fun usesTheOffsetAndCount() {
         val notes = MidiParser().parse(bytes(0xFF, 0x90, 60, 100, 0x90), offset = 1, count = 3)
         assertEquals(listOf(press(0, 60, 100)), notes)

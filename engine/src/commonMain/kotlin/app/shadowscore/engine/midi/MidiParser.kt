@@ -1,7 +1,13 @@
 package app.shadowscore.engine.midi
 
+/** The MIDI channel of the percussion sounds in General MIDI. It's channel 10, and the messages count from 0. */
+const val PERCUSSION_CHANNEL = 9
+
 /** A piano key that goes down or comes up. */
-data class KeyChange(val channel: Int, val pitch: Int, val velocity: Int, val pressed: Boolean)
+data class KeyChange(val channel: Int, val pitch: Int, val velocity: Int, val pressed: Boolean) {
+    /** Whether it's a percussion sound, and not a key that the player plays. */
+    val isPercussion: Boolean get() = channel == PERCUSSION_CHANNEL
+}
 
 /**
  * Turns a stream of raw MIDI bytes into the piano keys that go down and come up.

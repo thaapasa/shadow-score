@@ -51,8 +51,10 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
     colors. The sixth frame shows a score that is still opening: the loading indicator is in the
     place of the sheet music, and the top bar has no play button or tempo control yet.
 
-    The score bar and the metronome button are plans, and the strip is an alternative. The app has
-    none of them yet.
+    The metronome button is in the tempo control. It's filled when the metronome is on, and pale when
+    no piano is connected.
+
+    The score bar is a plan, and the strip is an alternative. The app has neither of them yet.
   - `Training` holds the two screens of the training. The first frame lists the levels with their high
     scores. The second frame shows a round: the player holds one right note of a chord. In the third
     frame, the player has pressed a wrong note, so the notes that are still to play are pink. The

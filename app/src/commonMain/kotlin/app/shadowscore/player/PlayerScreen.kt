@@ -24,9 +24,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.shadowscore.PlatformBackHandler
 import app.shadowscore.engine.PlayedNote
 import app.shadowscore.engine.PracticeTempo
+import app.shadowscore.engine.musicBeats
 import app.shadowscore.inspector.NoteInspector
 import app.shadowscore.library.LibraryEntry
 import app.shadowscore.midi.Piano
@@ -98,6 +100,11 @@ fun PlayerScreen(
     }
     // The app closes the connection to the piano when it stops. The keys have to be up before that.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model?.stopPlayback() }
+    LifecycleResumeEffect(model, canPlay) {
+        val metronome = model?.metronome
+        metronome?.canTick = canPlay
+        onPauseOrDispose { metronome?.canTick = false }
+    }
 
     // The player plays the piano and doesn't touch the screen, so the tablet would turn it off.
     Column(Modifier.fillMaxSize().keepScreenOn().background(Colors.cardsPage)) {
@@ -124,11 +131,18 @@ fun PlayerScreen(
                     active = isPlaying,
                     enabled = canPlay,
                 )
-                TempoControl(current.tempo, tempoPercent, onPercent = { percent ->
-                    tempoPercent = percent
-                    current.setTempo(percent)
-                    onTempo(percent)
-                })
+                TempoControl(
+                    current.tempo,
+                    tempoPercent,
+                    onPercent = { percent ->
+                        tempoPercent = percent
+                        current.setTempo(percent)
+                        onTempo(percent)
+                    },
+                    metronomeOn = current.metronome.isOn,
+                    metronomeEnabled = canPlay,
+                    onMetronome = { current.metronome.isOn = it },
+                )
             }
             if (debugTools) {
                 IconButton(
@@ -155,19 +169,22 @@ fun PlayerScreen(
                             // player keeps the position and the marks.
                             is ScoreViewMessage.Loaded -> if (model == null) {
                                 val tempo = PracticeTempo(message.tempos, message.tempoBeat, entry.score.time)
-                                val playback = Playback(message.events, tempo.marks, tempoPercent, piano, scope)
-                                model = PlayerModel(Practice(message.events), tempo, playback)
+                                val beats = musicBeats(message.events, message.barStarts, tempo.beat)
+                                val metronome = Metronome(piano, scope)
+                                val playback =
+                                    Playback(message.events, tempo.marks, beats, tempoPercent, piano, metronome, scope)
+                                model = PlayerModel(Practice(message.events), tempo, playback, metronome)
                                 bars = message.bars
                                 webView.log("score shown: ${opened.elapsedNow().inWholeMilliseconds} ms after opening")
                             }
                             is ScoreViewMessage.Error -> renderFailed = true
-                            is ScoreViewMessage.TapNote -> model?.practice?.let { tapped ->
+                            is ScoreViewMessage.TapNote -> model?.let { tapped ->
                                 message.event?.let(tapped::startAt)
-                                inspected = message to tapped.position
+                                inspected = message to tapped.practice.position
                             }
                             // With the inspector open, the tap only closes it, and the position stays.
                             is ScoreViewMessage.TapBar ->
-                                if (inspected != null) inspected = null else message.event?.let { model?.practice?.startAt(it) }
+                                if (inspected != null) inspected = null else message.event?.let { model?.startAt(it) }
                             ScoreViewMessage.Ready, is ScoreViewMessage.Timing -> Unit
                         }
                     },

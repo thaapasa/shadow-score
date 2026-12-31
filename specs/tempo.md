@@ -14,21 +14,38 @@ player can slow it down to practice a hard part, or speed it up.
       tempo changes later in the score, the percentage applies to every tempo.
 - [x] When the score has no tempo, the player screen shows only the beats per
       minute, and no percentage.
-- [ ] The player can turn a metronome on and off on the player screen. The
+- [x] The player can turn a metronome on and off on the player screen. The
       metronome ticks at the practice tempo.
-- [ ] The metronome doesn't change how the [follower](follower.md) works. The
+- [x] The metronome ticks on the digital piano over MIDI, with a percussion
+      sound, so that the player hears it in the headphones of the piano. When no
+      piano is connected, the button is disabled.
+- [x] The metronome keeps a steady beat, and never shifts to match what the
+      player plays. When the tempo changes later in the score, the metronome
+      ticks at the tempo of the current position. A change to the practice tempo
+      takes effect right away.
+- [x] During [playback](playback.md), the metronome ticks in time with the
+      music. Starting or stopping playback doesn't turn the metronome on or off.
+- [x] The metronome is off when the player opens a score, and stays on until the
+      player turns it off or leaves the score.
+- [x] The metronome doesn't change how the [follower](follower.md) works. The
       follower follows the player, even when the player doesn't keep time with
       the metronome.
+
+## Not required
+
+### Marking the first beat
+
+All ticks sound the same. The metronome runs freely while the player practices,
+so it doesn't know where in the bar the player is.
+
+### Scoring against the metronome
+
+The tempo score in the [score bar](score-bar.md) compares the player with the
+player's own local tempo, also when the metronome is on. The owner may change
+this after trying the metronome and the score bar together.
 
 ## Free choices
 
 - The practice tempo when the score doesn't give a tempo.
 - The steps in which the tempo changes, and the slowest and the fastest tempo.
-- How the metronome sounds, and whether it marks the first beat of each bar.
-
-## Open questions
-
-- Should the app remember the metronome setting of each score?
-- When the metronome is on, should the tempo score in the
-  [score bar](score-bar.md) compare the player against the metronome instead of
-  the player's own local tempo?
+- Which percussion sound the metronome uses, and how loud it is.

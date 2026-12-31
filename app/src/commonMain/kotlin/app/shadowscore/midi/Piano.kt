@@ -32,4 +32,7 @@ interface Piano {
 
     /** Releases a key of the piano. */
     fun noteOff(pitch: Int)
+
+    /** Plays one tick of the metronome. Like [noteOn], any thread can call it. */
+    fun tick()
 }

@@ -8,7 +8,6 @@ import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.TempoMark
 import app.shadowscore.engine.playbackSchedule
 import app.shadowscore.midi.Piano
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,10 +16,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Plays the score on the piano.
@@ -29,14 +26,17 @@ import kotlinx.coroutines.withTimeoutOrNull
  * a new tempo takes effect right away.
  *
  * @param tempos the tempos of the score at 100%.
+ * @param beats where the beats fall, in quarter notes. The metronome ticks there, if it's on.
  * @param percent the practice tempo as a percentage of the written tempo.
  * @param scope the playback stops when this scope is canceled.
  */
 class Playback(
     private val events: List<ScoreEvent>,
     private val tempos: List<TempoMark>,
+    private val beats: List<Double>,
     percent: Int,
     private val piano: Piano,
+    private val metronome: Metronome,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher = playbackThread,
     private val timeSource: TimeSource = TimeSource.Monotonic,
@@ -44,7 +44,7 @@ class Playback(
     private class Moment(val position: Int, val sounding: List<String>)
 
     private var moment by mutableStateOf<Moment?>(null)
-    private val currentPercent = MutableStateFlow(percent)
+    private val speed = MutableStateFlow(percent / 100.0)
     private var job: Job? = null
 
     /** The index of the latest event that has started, or null if nothing is playing. */
@@ -54,12 +54,16 @@ class Playback(
     val sounding: List<String> get() = moment?.sounding ?: emptyList()
 
     /** The practice tempo. A change during the playback also applies to the notes that sound. */
-    var percent: Int by currentPercent::value
+    var percent: Int = percent
+        set(value) {
+            field = value
+            speed.value = value / 100.0
+        }
 
     /** Plays from the event at [index]. At the end of the score, it plays from the beginning. */
     fun start(index: Int) {
         stop()
-        val steps = playbackSchedule(events, tempos, index)
+        val steps = playbackSchedule(events, tempos, index, beats)
         job = scope.launch(dispatcher) { play(steps) }
     }
 
@@ -71,9 +75,11 @@ class Playback(
     private suspend fun play(steps: List<PlaybackStep>) {
         val down = mutableSetOf<Int>()
         try {
-            val clock = Clock()
+            metronome.followsMusic = true
+            val clock = MusicClock(speed, timeSource.markNow())
             for (step in steps) {
                 clock.waitUntil(step.timeMillis.milliseconds)
+                if (step.isBeat) metronome.tickWithMusic()
                 step.released.forEach { pitch ->
                     piano.noteOff(pitch)
                     down -= pitch
@@ -88,32 +94,11 @@ class Playback(
             // Without this, a note could ring on the piano after the playback has stopped.
             down.forEach(piano::noteOff)
             moment = null
-        }
-    }
-
-    /**
-     * Turns the time of the score into real time. It counts from the last change of the tempo, so
-     * that small delays don't add up.
-     */
-    private inner class Clock {
-        private var percent = currentPercent.value
-        private var scoreTime = Duration.ZERO
-        private var realTime = timeSource.markNow()
-
-        suspend fun waitUntil(time: Duration) {
-            while (true) {
-                val left = (time - scoreTime) * 100 / percent - realTime.elapsedNow()
-                if (left <= Duration.ZERO) return
-                val changed = withTimeoutOrNull(left) { currentPercent.first { it != percent } } ?: return
-                val elapsed = realTime.elapsedNow()
-                scoreTime += elapsed * percent / 100
-                realTime += elapsed
-                percent = changed
-            }
+            metronome.followsMusic = false
         }
     }
 }
 
-/** A thread of its own, so that drawing the score doesn't delay the notes. */
+/** A thread of its own, so that drawing the score doesn't delay the notes and the ticks. */
 @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
-private val playbackThread: CoroutineDispatcher = newSingleThreadContext("playback")
+internal val playbackThread: CoroutineDispatcher = newSingleThreadContext("playback")

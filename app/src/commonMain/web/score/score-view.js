@@ -9,9 +9,9 @@
 // so that the app can ignore the messages of an earlier score:
 //
 // - { type: "ready" } when Verovio has started.
-// - { type: "loaded", events, bars, tempos, tempoBeat } when the page shows the
-//   score. The events and the tempos are the ones that scoreEvents() returns,
-//   with the line index of each event.
+// - { type: "loaded", events, bars, barStarts, tempos, tempoBeat } when the page
+//   shows the score. bars is the number of written bars. The rest is what
+//   scoreEvents() returns, with the line index of each event.
 // - { type: "error", message } when Verovio can't render the score.
 // - { type: "tapNote", event, bar, staves, x, notes } when the player taps a
 //   note. The event is the index of the event to move to, or null if no note
@@ -65,6 +65,7 @@ const ScoreView = (() => {
   let events = [];
   let held = [];
   let barBeats = new Map();
+  let barStarts = [];
   let tempos = [];
   let tempoBeat = null;
   let details = new Map();
@@ -197,7 +198,8 @@ const ScoreView = (() => {
     timing("loadData");
     // A new layout keeps the notes and their IDs, so the events stay valid when
     // the size changes.
-    ({ events, held, barBeats, tempos, tempoBeat } = scoreEvents(toolkit));
+    ({ events, held, barBeats, barStarts, tempos, tempoBeat } =
+      scoreEvents(toolkit));
     timing("scoreEvents");
     details = noteDetails(toolkit.getMEI());
     timing("noteDetails");
@@ -209,6 +211,7 @@ const ScoreView = (() => {
     post({
       type: "loaded",
       bars: music.querySelectorAll("g.measure").length,
+      barStarts,
       tempos,
       tempoBeat,
       events: events.map((event, index) => ({

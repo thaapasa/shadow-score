@@ -13,7 +13,7 @@ class ScoreViewProtocolTest {
     @Test
     fun readsTheEventsOfALoadedScore() {
         val message = parse(
-            """{"type":"loaded","bars":2,"tempos":[{"beat":0,"bpm":90},{"beat":1.5,"bpm":61.5}],"tempoBeat":1.5,"events":[
+            """{"type":"loaded","bars":2,"barStarts":[0,1.5],"tempos":[{"beat":0,"bpm":90},{"beat":1.5,"bpm":61.5}],"tempoBeat":1.5,"events":[
                 {"beat":0,"bar":1,"line":0,"notes":[{"id":"a","pitch":74,"beats":1.5},{"id":"b","pitch":55,"beats":3}]},
                 {"beat":1.5,"bar":2,"line":1,"notes":[{"id":"c","pitch":67}]}]}""",
         )
@@ -24,6 +24,7 @@ class ScoreViewProtocolTest {
             ),
             lines = listOf(0, 1),
             bars = 2,
+            barStarts = listOf(0.0, 1.5),
             tempos = listOf(TempoMark(0.0, 90.0), TempoMark(1.5, 61.5)),
             tempoBeat = 1.5,
         )

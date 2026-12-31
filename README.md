@@ -15,8 +15,8 @@ follows your playing, instead of making you follow a timer.
 - **Playback.** Hear what the score should sound like: the app plays it on your
   piano from where you are, and highlights the notes.
 - **Practice tempo.** Slow the tempo down to practice a hard part, or turn on
-  the metronome. The metronome only keeps time for you: the app still follows
-  you.
+  the metronome, which ticks on your piano. The metronome only keeps time for
+  you: the app still follows you.
 - **Automatic relocation.** If you restart a hard part or jump somewhere else,
   the app finds where you are and keeps tracking from there.
 - **Note inspector.** To see the name of a note and where it is on the keyboard,
@@ -193,6 +193,8 @@ Done:
   what the key signature changes.
 - **Playback and practice tempo:** listen to the score on the piano, at a tempo
   that the app remembers for each score and each profile.
+- **Metronome:** ticks on the piano at the practice tempo, and in time with the
+  music during playback. See [Tempo](specs/tempo.md).
 - **Training:** read notes and chords against the clock, on 13 levels. See
   [Training](specs/training.md).
 - **Profiles:** separate high scores, practice tempos, and language for each
@@ -205,7 +207,6 @@ Later, in no fixed order:
   See [Sessions](specs/sessions.md).
 - **Practicing one hand:** choose the right hand, the left hand, or both. See
   [Follower](specs/follower.md#practicing-one-hand).
-- **Metronome:** see [Tempo](specs/tempo.md).
 - **Score bar:** show the hit rate and how evenly in tempo you play. See
   [Score bar](specs/score-bar.md).
 - **Bluetooth MIDI:** connect the piano without a cable. See
@@ -224,7 +225,9 @@ app.
    mistake.
 4. Test the profiles on the tablet: the keyboard in the name field, picking an
    image, and switching, clearing, and removing a profile.
-5. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
+5. Test the metronome at the piano. If the piano doesn't play the percussion
+   sound over USB MIDI, replace it with a sound clip.
+6. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
    what doesn't.
 
 ## Out of scope

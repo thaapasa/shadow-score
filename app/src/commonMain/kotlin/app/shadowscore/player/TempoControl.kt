@@ -24,12 +24,22 @@ import app.shadowscore.theme.Type
 import app.shadowscore.ui.IconButton
 
 /**
- * The practice tempo, with buttons to make it slower and faster.
+ * The practice tempo, with buttons to make it slower and faster, and to turn the metronome on and off.
  *
  * @param percent the practice tempo as a percentage of the written tempo.
+ * @param metronomeEnabled whether the metronome can tick. If not, its button looks disabled, also when
+ *   the metronome is on.
  */
 @Composable
-fun TempoControl(tempo: PracticeTempo, percent: Int, onPercent: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun TempoControl(
+    tempo: PracticeTempo,
+    percent: Int,
+    onPercent: (Int) -> Unit,
+    metronomeOn: Boolean,
+    metronomeEnabled: Boolean,
+    onMetronome: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val texts = LocalTexts.current
     Row(
         modifier
@@ -41,6 +51,13 @@ fun TempoControl(tempo: PracticeTempo, percent: Int, onPercent: (Int) -> Unit, m
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
+        IconButton(
+            Icons.metronome,
+            contentDescription = if (metronomeOn) texts.stopMetronome else texts.startMetronome,
+            onClick = { onMetronome(!metronomeOn) },
+            active = metronomeOn && metronomeEnabled,
+            enabled = metronomeEnabled,
+        )
         IconButton(
             Icons.minus,
             contentDescription = texts.slower,

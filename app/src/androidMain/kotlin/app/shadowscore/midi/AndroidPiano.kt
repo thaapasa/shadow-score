@@ -12,6 +12,7 @@ import android.media.midi.MidiReceiver
 import android.os.Handler
 import android.os.Looper
 import app.shadowscore.engine.midi.MidiParser
+import app.shadowscore.engine.midi.PERCUSSION_CHANNEL
 import java.io.IOException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +48,7 @@ class AndroidPiano(context: Context) : Piano {
     private var device: MidiDevice? = null
     private var port: MidiOutputPort? = null
 
-    /** The port that plays notes on the piano. The playback uses it from a thread of its own. */
+    /** The port that plays notes on the piano. The playback and the metronome use it from a thread of their own. */
     @Volatile
     private var inputPort: MidiInputPort? = null
     private var deviceInfo: MidiDeviceInfo? = null
@@ -88,6 +89,11 @@ class AndroidPiano(context: Context) : Piano {
     override fun noteOn(pitch: Int) = send(NOTE_ON, pitch, VELOCITY)
 
     override fun noteOff(pitch: Int) = send(NOTE_OFF, pitch, 0)
+
+    override fun tick() {
+        send(NOTE_ON or PERCUSSION_CHANNEL, TICK_SOUND, TICK_VELOCITY)
+        send(NOTE_OFF or PERCUSSION_CHANNEL, TICK_SOUND, 0)
+    }
 
     private fun send(status: Int, pitch: Int, velocity: Int) {
         try {
@@ -162,6 +168,12 @@ class AndroidPiano(context: Context) : Piano {
 
         /** How hard the playback presses the keys, from 1 to 127. */
         const val VELOCITY = 70
+
+        /** The high wood block of General MIDI. */
+        const val TICK_SOUND = 76
+
+        /** How loud the metronome is, from 1 to 127. */
+        const val TICK_VELOCITY = 100
     }
 
     /** Reads the bytes from the piano. Android calls it on a MIDI thread. */
@@ -171,6 +183,8 @@ class AndroidPiano(context: Context) : Piano {
         override fun onSend(data: ByteArray, offset: Int, count: Int, timestamp: Long) {
             val millis = timestamp / 1_000_000
             for (change in parser.parse(data, offset, count)) {
+                // If the piano sends the ticks of the metronome back, the player hasn't played them.
+                if (change.isPercussion) continue
                 mutableKeys.tryEmit(KeyEvent(change.pitch, change.pressed, millis))
             }
         }
