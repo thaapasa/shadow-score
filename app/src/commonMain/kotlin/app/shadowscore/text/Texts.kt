@@ -76,6 +76,10 @@ interface Texts {
     /** The label of the name field of a profile. */
     val name: String
     val save: String
+    val chooseImage: String
+    val changeImage: String
+    val removeImage: String
+    val cantOpenImage: String
     val removeProfile: String
     val removeProfileDetails: String
     val clearData: String

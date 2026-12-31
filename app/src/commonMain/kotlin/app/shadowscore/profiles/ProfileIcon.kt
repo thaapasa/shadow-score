@@ -8,26 +8,33 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Icons
 import app.shadowscore.theme.Type
+import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /**
- * The round icon of a profile: the first letter of its name, or a placeholder image for the guest.
+ * The round icon of a profile: its image, or the first letter of its name if it has no image. The
+ * guest has a placeholder image.
  *
  * @param profile the profile, or null for the guest.
  */
 @Composable
-fun ProfileIcon(profile: Profile?, size: Dp, modifier: Modifier = Modifier) {
+fun ProfileIcon(profile: Profile?, image: ImageBitmap?, size: Dp, modifier: Modifier = Modifier) {
     val base = modifier.size(size).clip(CircleShape).border(1.5.dp, Colors.outlineVariant, CircleShape)
-    if (profile == null) {
+    if (image != null) {
+        Image(image, contentDescription = null, base, contentScale = ContentScale.Crop)
+    } else if (profile == null) {
         Box(base.background(Colors.surface), contentAlignment = Alignment.Center) {
             Image(
                 Icons.person,
@@ -47,6 +54,14 @@ fun ProfileIcon(profile: Profile?, size: Dp, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Reads the image of a profile with [read]. Returns null if the profile has none, or if the app can't read it. */
+@Composable
+fun rememberProfileImage(profile: Profile?, read: (Profile) -> ByteArray?): ImageBitmap? =
+    // A changed image has a new file name.
+    remember(profile?.id, profile?.image) { profile?.let(read)?.let(::decodeImage) }
+
+internal fun decodeImage(bytes: ByteArray): ImageBitmap? = runCatching { bytes.decodeToImageBitmap() }.getOrNull()
 
 /** The colors of the letter icons. The profile ID picks one, so that a profile keeps its color. */
 private fun letterColors(id: String) = when (id.last().digitToInt(16) % 3) {

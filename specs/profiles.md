@@ -17,9 +17,9 @@ anyone without a profile of their own.
       practice tempos, and the results of the profile. Its name, image, and
       language stay.
 - [x] Removing the profile in use switches to the guest profile.
-- [ ] The player can pick an image from the tablet for a profile, change it, and
+- [x] The player can pick an image from the tablet for a profile, change it, and
       remove it. The app keeps its own copy of the image.
-- [ ] The library screen has a round profile icon in its corner. It shows the
+- [x] The library screen has a round profile icon in its corner. It shows the
       image of the profile in use, or the first letter of its name if it has no
       image. The guest profile shows a placeholder image.
 - [x] The player can switch the profile from the library screen, which shows

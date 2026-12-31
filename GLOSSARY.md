@@ -137,8 +137,8 @@ musical terms, and the second part the parts of the app.
 - **Practice tempo**: the tempo that the player sets for practice. It starts at
   the written tempo, and the player can make it slower or faster. Each profile
   has its own practice tempo for each score.
-- **Profile**: the saved data of one player: the name, the high scores, the
-  practice tempos, and the language. All profiles share the library.
+- **Profile**: the saved data of one player: the name, the image, the high
+  scores, the practice tempos, and the language. All profiles share the library.
 - **Profile icon**: the round button in the corner of the library screen. It
   shows whose profile is in use, and opens the list of profiles.
 - **Relocation**: the follower finding the player again after a jump, such as

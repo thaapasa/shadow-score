@@ -27,6 +27,7 @@ shell, a score view, and a follower engine:
 │  • MIDI connection (android.media.midi,          │
 │    USB and Bluetooth)                            │
 │  • File import (open with, file picker)          │
+│  • Image picker (profile images)                 │
 │                                                  │
 │  ┌──────────────────────┐  ┌───────────────────┐ │
 │  │ Score view           │  │ Follower engine   │ │
@@ -40,9 +41,9 @@ shell, a score view, and a follower engine:
 
 - **The app shell** connects to the piano over MIDI in both directions, imports
   score files, shows the screens, and records each session as a MIDI file. The
-  screens are shared code. The MIDI connection and the file import are Android
-  code. An iPad app would add its own versions of these with CoreMIDI and the
-  Files app.
+  screens are shared code. The MIDI connection, the file import, and the image
+  picker are Android code. An iPad app would add its own versions of these with
+  CoreMIDI and the Files app.
 - **The score view** renders the score. The follower tells it which notes to
   mark as hits or misses.
 - **The follower engine** matches the notes you play against the score.
@@ -252,7 +253,10 @@ in the files folder that Android gives it:
 settings.json          the guest's language
 training.json          the guest's high scores
 profiles.json          the profiles, and which one is in use
-profiles/<id>/         settings.json and training.json of one profile
+profiles/<id>/         one profile
+  settings.json        its language
+  training.json        its high scores
+  image-<random>.png   its image, if it has one
 scores/
   library.json         the imported scores, with the practice tempos
   <id>.musicxml        one score
@@ -263,6 +267,9 @@ scores/
 - The practice tempos of all profiles are in `library.json`, as a map from the
   ID of the profile to the tempo. When the player removes a score, its tempos go
   away with it.
+- An image is a small square PNG that the Android code cuts from the picture
+  that the player picks. A changed image gets a new file name, so the screens
+  can remember the drawn image by its name.
 
 The rest of the app doesn't know about profiles. `App` picks the settings, the
 high scores, and the tempos of the profile in use, and gives them to the

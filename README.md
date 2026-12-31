@@ -222,8 +222,8 @@ app.
 2. Test the note inspector, playback, and the practice tempo on the tablet.
 3. Test the training at the piano, and tune the target times and the cost of a
    mistake.
-4. Test the profiles on the tablet: the keyboard in the name field, and
-   switching, clearing, and removing a profile.
+4. Test the profiles on the tablet: the keyboard in the name field, picking an
+   image, and switching, clearing, and removing a profile.
 5. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
    what doesn't.
 

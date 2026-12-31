@@ -30,9 +30,9 @@ import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.Piano
 import app.shadowscore.player.PlayerScreen
 import app.shadowscore.player.ScoreWebView
-import app.shadowscore.profiles.ImageChange
 import app.shadowscore.profiles.ProfileDialogs
 import app.shadowscore.profiles.ProfileStore
+import app.shadowscore.profiles.rememberProfileImage
 import app.shadowscore.text.Language
 import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
@@ -118,6 +118,7 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                         language = language,
                         onLanguage = data.settings::setLanguage,
                         profile = profiles.current,
+                        profileImage = rememberProfileImage(profiles.current, services.profiles::image),
                         onProfiles = { showProfiles = true },
                         onTraining = { screen = Screen.Training },
                         onImport = pickFile,
@@ -127,9 +128,10 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                     if (showProfiles) {
                         ProfileDialogs(
                             state = profiles,
+                            readImage = services.profiles::image,
                             onSelect = services.profiles::select,
-                            onAdd = { name -> services.profiles.add(name, image = null, language) },
-                            onUpdate = { id, name -> services.profiles.update(id, name, ImageChange.Keep) },
+                            onAdd = { name, image -> services.profiles.add(name, image, language) },
+                            onUpdate = services.profiles::update,
                             onClear = { id ->
                                 scope.launch {
                                     library.clearTempos(id)
@@ -217,6 +219,15 @@ private fun Notice(text: String, modifier: Modifier = Modifier) {
 /** Returns a function that lets the player pick a score file in the platform's file picker. */
 @Composable
 expect fun rememberScoreFilePicker(onPicked: (ImportedFile) -> Unit): () -> Unit
+
+/**
+ * Returns a function that lets the player pick an image for a profile.
+ *
+ * @param onPicked gets a small square PNG from the center of the image, or null if the app can't open
+ *   the image.
+ */
+@Composable
+expect fun rememberProfileImagePicker(onPicked: (ByteArray?) -> Unit): () -> Unit
 
 /** Calls [onBack] when the player uses the platform's back gesture or button. */
 @Composable

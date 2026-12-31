@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.shadowscore.rememberProfileImagePicker
 import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Icons
@@ -73,9 +75,10 @@ private sealed interface Dialog {
 @Composable
 fun ProfileDialogs(
     state: ProfilesState,
+    readImage: (Profile) -> ByteArray?,
     onSelect: (id: String) -> Unit,
-    onAdd: (name: String) -> Unit,
-    onUpdate: (id: String, name: String) -> Unit,
+    onAdd: (name: String, image: ByteArray?) -> Unit,
+    onUpdate: (id: String, name: String, image: ImageChange) -> Unit,
     onClear: (id: String) -> Unit,
     onRemove: (id: String) -> Unit,
     onClose: () -> Unit,
@@ -85,6 +88,7 @@ fun ProfileDialogs(
     when (val current = dialog) {
         Dialog.List -> ProfileList(
             state = state,
+            readImage = readImage,
             onSelect = {
                 onSelect(it)
                 onClose()
@@ -95,8 +99,9 @@ fun ProfileDialogs(
         )
         Dialog.Add -> ProfileForm(
             profile = null,
-            onSave = { name ->
-                onAdd(name)
+            savedImage = null,
+            onSave = { name, image ->
+                onAdd(name, (image as? ImageChange.Set)?.bytes)
                 onClose()
             },
             onClear = {},
@@ -105,8 +110,9 @@ fun ProfileDialogs(
         )
         is Dialog.Edit -> ProfileForm(
             profile = current.profile,
-            onSave = { name ->
-                onUpdate(current.profile.id, name)
+            savedImage = rememberProfileImage(current.profile, readImage),
+            onSave = { name, image ->
+                onUpdate(current.profile.id, name, image)
                 backToList()
             },
             onClear = { onClear(current.profile.id) },
@@ -130,6 +136,7 @@ fun ProfileDialogs(
 @Composable
 private fun ProfileList(
     state: ProfilesState,
+    readImage: (Profile) -> ByteArray?,
     onSelect: (id: String) -> Unit,
     onEdit: (Profile?) -> Unit,
     onAdd: () -> Unit,
@@ -142,6 +149,7 @@ private fun ProfileList(
             items(listOf(null) + state.profiles, key = { it?.id ?: GUEST_ID }) { profile ->
                 ProfileRow(
                     profile = profile,
+                    image = rememberProfileImage(profile, readImage),
                     current = profile == state.current,
                     onSelect = { onSelect(profile?.id ?: GUEST_ID) },
                     onEdit = { onEdit(profile) },
@@ -154,7 +162,13 @@ private fun ProfileList(
 
 /** One profile in the list, with a check mark if it is in use. A null [profile] is the guest. */
 @Composable
-private fun ProfileRow(profile: Profile?, current: Boolean, onSelect: () -> Unit, onEdit: () -> Unit) {
+private fun ProfileRow(
+    profile: Profile?,
+    image: ImageBitmap?,
+    current: Boolean,
+    onSelect: () -> Unit,
+    onEdit: () -> Unit,
+) {
     val texts = LocalTexts.current
     val name = profile?.name ?: texts.guest
     Row(
@@ -167,7 +181,7 @@ private fun ProfileRow(profile: Profile?, current: Boolean, onSelect: () -> Unit
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        ProfileIcon(profile, size = 40.dp)
+        ProfileIcon(profile, image, size = 40.dp)
         BasicText(
             name,
             style = Type.button.copy(
@@ -191,11 +205,13 @@ private enum class Question { CLEAR, REMOVE }
  * The form that adds or edits a profile.
  *
  * @param profile the profile to edit, or null to add one.
+ * @param savedImage the image that the profile has before the player changes it.
  */
 @Composable
 private fun ProfileForm(
     profile: Profile?,
-    onSave: (name: String) -> Unit,
+    savedImage: ImageBitmap?,
+    onSave: (name: String, image: ImageChange) -> Unit,
     onClear: () -> Unit,
     onRemove: () -> Unit,
     onCancel: () -> Unit,
@@ -204,6 +220,16 @@ private fun ProfileForm(
     val focus = LocalFocusManager.current
     val nameField = rememberTextFieldState(profile?.name.orEmpty())
     val name = nameField.text.trim().toString()
+    var imageChange by remember { mutableStateOf<ImageChange>(ImageChange.Keep) }
+    var image by remember { mutableStateOf(savedImage) }
+    var cantOpenImage by remember { mutableStateOf(false) }
+    val pickImage = rememberProfileImagePicker { bytes ->
+        cantOpenImage = bytes == null
+        if (bytes != null) {
+            imageChange = ImageChange.Set(bytes)
+            image = decodeImage(bytes)
+        }
+    }
     var question by remember { mutableStateOf<Question?>(null) }
 
     fun ask(asked: Question) {
@@ -220,8 +246,20 @@ private fun ProfileForm(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            ProfileIcon(profile?.copy(name = name), size = 96.dp)
-            NameField(nameField, focusAtOnce = profile == null, Modifier.weight(1f))
+            ProfileIcon(profile?.copy(name = name), image, size = 96.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                NameField(nameField, focusAtOnce = profile == null)
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    SecondaryButton(if (image == null) texts.chooseImage else texts.changeImage, pickImage)
+                    if (image != null) {
+                        SecondaryButton(texts.removeImage, {
+                            imageChange = ImageChange.Remove
+                            image = null
+                        })
+                    }
+                }
+                if (cantOpenImage) BasicText(texts.cantOpenImage, style = Type.body)
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             if (profile != null) {
@@ -230,7 +268,7 @@ private fun ProfileForm(
             }
             Spacer(Modifier.weight(1f))
             SecondaryButton(texts.cancel, onCancel)
-            PrimaryButton(texts.save, icon = null, onClick = { onSave(name) }, enabled = name.isNotEmpty())
+            PrimaryButton(texts.save, icon = null, onClick = { onSave(name, imageChange) }, enabled = name.isNotEmpty())
         }
     }
     if (profile != null) {
@@ -284,11 +322,11 @@ private fun GuestForm(onClear: () -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-private fun NameField(state: TextFieldState, focusAtOnce: Boolean, modifier: Modifier = Modifier) {
+private fun NameField(state: TextFieldState, focusAtOnce: Boolean) {
     val label = LocalTexts.current.name
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (focusAtOnce) focusRequester.requestFocus() }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         BasicText(label, style = Type.label)
         BasicTextField(
             state = state,

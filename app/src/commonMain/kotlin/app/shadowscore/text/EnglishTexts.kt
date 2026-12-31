@@ -29,6 +29,10 @@ object EnglishTexts : Texts {
     override fun editProfileOf(name: String) = "Edit profile: $name"
     override val name = "Name"
     override val save = "Save"
+    override val chooseImage = "Choose image"
+    override val changeImage = "Change image"
+    override val removeImage = "Remove image"
+    override val cantOpenImage = "The app can't open this image."
     override val removeProfile = "Remove profile"
     override val removeProfileDetails =
         "The high scores and practice tempos of the profile are deleted. The imported scores stay."

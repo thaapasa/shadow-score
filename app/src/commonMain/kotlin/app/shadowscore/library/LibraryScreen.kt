@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
@@ -59,6 +60,7 @@ private val REMOVE_BUTTON_SIZE = 44.dp
  * The library screen, which lists the imported scores. The app opens to it.
  *
  * @param profile the profile in use, or null for the guest.
+ * @param profileImage the image of the profile, or null if it has none.
  * @param onProfiles opens the list of profiles.
  */
 @Composable
@@ -68,6 +70,7 @@ fun LibraryScreen(
     language: Language,
     onLanguage: (Language) -> Unit,
     profile: Profile?,
+    profileImage: ImageBitmap?,
     onProfiles: () -> Unit,
     onTraining: () -> Unit,
     onImport: () -> Unit,
@@ -98,6 +101,7 @@ fun LibraryScreen(
                     PrimaryButton(texts.importScore, Icons.importFile, onClick = onImport)
                     ProfileIcon(
                         profile,
+                        profileImage,
                         size = 44.dp,
                         Modifier
                             .clip(CircleShape)

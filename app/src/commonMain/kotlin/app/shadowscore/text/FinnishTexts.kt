@@ -30,6 +30,10 @@ object FinnishTexts : Texts {
     override fun editProfileOf(name: String) = "Muokkaa profiilia: $name"
     override val name = "Nimi"
     override val save = "Tallenna"
+    override val chooseImage = "Valitse kuva"
+    override val changeImage = "Vaihda kuva"
+    override val removeImage = "Poista kuva"
+    override val cantOpenImage = "Sovellus ei pysty avaamaan tätä kuvaa."
     override val removeProfile = "Poista profiili"
     override val removeProfileDetails =
         "Profiilin ennätykset ja harjoitustempot poistetaan. Tuodut nuotit säilyvät."
