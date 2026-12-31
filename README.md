@@ -13,10 +13,11 @@ follows your playing, instead of making you follow a timer.
 - **Scrolling score.** The score scrolls as you play, with the line you're on in
   the middle of the screen. There are no pages to turn.
 - **Playback.** Hear what the score should sound like: the app plays it on your
-  piano from where you are, and highlights the notes.
+  piano from where you are, and highlights the notes. Without a piano, it plays
+  on the tablet.
 - **Practice tempo.** Slow the tempo down to practice a hard part, or turn on
-  the metronome, which ticks on your piano. The metronome only keeps time for
-  you: the app still follows you.
+  the metronome, which ticks on your piano or the tablet. The metronome only
+  keeps time for you: the app still follows you.
 - **Automatic relocation.** If you restart a hard part or jump somewhere else,
   the app finds where you are and keeps tracking from there.
 - **Note inspector.** To see the name of a note and where it is on the keyboard,
@@ -130,7 +131,8 @@ The tasks:
 - `app/`: the shared app. The screens are in `commonMain`, the Android code is
   in `androidMain`, and the score view page is in `commonMain/web`.
 - `androidApp/`: the Android app, with the activity and the manifest. Its build
-  downloads Verovio from npm and bundles it with the score view page.
+  downloads Verovio and the piano samples from npm and bundles them with the
+  app.
 - `testdata/`: the test scores.
 
 ### Android builds
@@ -191,10 +193,10 @@ Done:
   again.
 - **Note inspector:** tap a note to see its name, its place on the keyboard, and
   what the key signature changes.
-- **Playback and practice tempo:** listen to the score on the piano, at a tempo
-  that the app remembers for each score and each profile.
-- **Metronome:** ticks on the piano at the practice tempo, and in time with the
-  music during playback. See [Tempo](specs/tempo.md).
+- **Playback and practice tempo:** listen to the score on the piano or the
+  tablet, at a tempo that the app remembers for each score and each profile.
+- **Metronome:** ticks on the piano or the tablet at the practice tempo, and in
+  time with the music during playback. See [Tempo](specs/tempo.md).
 - **Training:** read notes and chords against the clock, on 13 levels. See
   [Training](specs/training.md).
 - **Profiles:** separate high scores, practice tempos, and language for each
@@ -212,9 +214,8 @@ Later, in no fixed order:
 - **Bluetooth MIDI:** connect the piano without a cable. See
   [MIDI input](specs/midi.md).
 
-Optional: an iPad app that reuses the engine and the screens, a synthesizer for
-playback without a piano, practice statistics, and Verovio compiled into the
-app.
+Optional: an iPad app that reuses the engine and the screens, practice
+statistics, and Verovio compiled into the app.
 
 ### Next steps
 
@@ -227,7 +228,11 @@ app.
    image, and switching, clearing, and removing a profile.
 5. Test the metronome at the piano. If the piano doesn't play the percussion
    sound over USB MIDI, replace it with a sound clip.
-6. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
+6. Test the tablet sound without a piano: how loud it is, whether it crackles,
+   and how soon the play button turns on after the app starts. Then connect and
+   disconnect the piano during playback and with the metronome on. To see the
+   loading time, run `adb logcat -s TabletSound`.
+7. Optional: try DeepPiano and SheetScroll for an evening, to see what works and
    what doesn't.
 
 ## Out of scope
@@ -236,6 +241,16 @@ app.
   much harder project.
 - Logging in to MuseScore or downloading from it in the app.
 - PDF or photo scores. These would need optical music recognition.
+
+## Credits
+
+The piano sound of the tablet comes from the
+[Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by
+Alexander Holm, licensed under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The app uses the
+[Ogg version](https://www.npmjs.com/package/@audio-samples/piano-velocity8) by
+Jan Forst. It shortens the samples, and changes their pitch to play the notes
+between them.
 
 ## Documentation
 

@@ -1,7 +1,8 @@
 # MIDI input
 
 Connecting the digital piano. MIDI is the only input of the app. The app also
-plays notes on the piano over MIDI. See [Playback](playback.md).
+plays notes on the piano over MIDI, and on the tablet when it can't use a piano.
+See [Playback](playback.md).
 
 - [x] The app connects to a digital piano over USB MIDI.
 - [ ] The app connects to a digital piano over Bluetooth MIDI.

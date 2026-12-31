@@ -18,8 +18,9 @@ player can slow it down to practice a hard part, or speed it up.
 - [x] The player can turn a metronome on and off on the player screen. The
       metronome ticks at the practice tempo.
 - [x] The metronome ticks on the digital piano over MIDI, with a percussion
-      sound, so that the player hears it in the headphones of the piano. When no
-      piano is connected, the button is disabled.
+      sound, so that the player hears it in the headphones of the piano.
+- [x] When the app can't play on a piano, the metronome ticks on the tablet with
+      a click sound. It stays on when the piano connects or disconnects.
 - [x] The metronome keeps a steady beat, and never shifts to match what the
       player plays. When the tempo changes later in the score, the metronome
       ticks at the tempo of the current position. A change to the practice tempo

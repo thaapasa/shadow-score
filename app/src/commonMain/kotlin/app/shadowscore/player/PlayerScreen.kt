@@ -32,7 +32,8 @@ import app.shadowscore.engine.musicBeats
 import app.shadowscore.inspector.NoteInspector
 import app.shadowscore.library.LibraryEntry
 import app.shadowscore.midi.Piano
-import app.shadowscore.midi.PianoStatus
+import app.shadowscore.sound.TabletSound
+import app.shadowscore.sound.soundOutput
 import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Icons
@@ -49,6 +50,7 @@ import kotlin.time.TimeSource
  *
  * @param webView the web view that shows the score.
  * @param loadScore reads the MusicXML text of the score.
+ * @param tabletSound what the app plays on when it can't play on the piano.
  * @param debugTools whether to offer the debug keyboard, which plays notes without a piano.
  * @param savedTempoPercent the practice tempo that the player has used for the score, or null if the
  *   player hasn't changed it.
@@ -61,6 +63,7 @@ fun PlayerScreen(
     webView: ScoreWebView,
     loadScore: suspend () -> String,
     piano: Piano,
+    tabletSound: TabletSound,
     debugTools: Boolean,
     onTempo: (Int) -> Unit,
     onBack: () -> Unit,
@@ -81,7 +84,9 @@ fun PlayerScreen(
     var inspected by remember(musicXml) { mutableStateOf<Pair<ScoreViewMessage.TapNote, Int>?>(null) }
     var showKeyboard by remember { mutableStateOf(false) }
     val status by piano.status.collectAsState()
-    val canPlay = (status as? PianoStatus.Connected)?.canPlay == true
+    val output = soundOutput(piano, tabletSound, status)
+    val hasOutput = output != null
+    val tabletIsReady by tabletSound.isReady.collectAsState()
     val isPlaying = model?.isPlaying == true
     val scope = rememberCoroutineScope()
 
@@ -95,14 +100,18 @@ fun PlayerScreen(
         if (inspected?.second != model?.position) inspected = null
     }
 
-    LaunchedEffect(canPlay) {
-        if (!canPlay) model?.stopPlayback()
-    }
+    // When the piano comes or goes, the playback doesn't move to another output in the middle.
+    LaunchedEffect(status) { model?.stopPlayback() }
     // The app closes the connection to the piano when it stops. The keys have to be up before that.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model?.stopPlayback() }
-    LifecycleResumeEffect(model, canPlay) {
+    // This comes before the effect of the metronome, because a tick before the sound starts is silent.
+    LifecycleResumeEffect(output) {
+        if (output === tabletSound) tabletSound.start()
+        onPauseOrDispose { tabletSound.stop() }
+    }
+    LifecycleResumeEffect(model, hasOutput) {
         val metronome = model?.metronome
-        metronome?.canTick = canPlay
+        metronome?.canTick = hasOutput
         onPauseOrDispose { metronome?.canTick = false }
     }
 
@@ -129,7 +138,7 @@ fun PlayerScreen(
                         }
                     },
                     active = isPlaying,
-                    enabled = canPlay,
+                    enabled = hasOutput && (output !== tabletSound || tabletIsReady),
                 )
                 TempoControl(
                     current.tempo,
@@ -140,7 +149,7 @@ fun PlayerScreen(
                         onTempo(percent)
                     },
                     metronomeOn = current.metronome.isOn,
-                    metronomeEnabled = canPlay,
+                    metronomeEnabled = hasOutput,
                     onMetronome = { current.metronome.isOn = it },
                 )
             }
@@ -170,9 +179,17 @@ fun PlayerScreen(
                             is ScoreViewMessage.Loaded -> if (model == null) {
                                 val tempo = PracticeTempo(message.tempos, message.tempoBeat, entry.score.time)
                                 val beats = musicBeats(message.events, message.barStarts, tempo.beat)
-                                val metronome = Metronome(piano, scope)
-                                val playback =
-                                    Playback(message.events, tempo.marks, beats, tempoPercent, piano, metronome, scope)
+                                val currentOutput = { soundOutput(piano, tabletSound) }
+                                val metronome = Metronome(currentOutput, scope)
+                                val playback = Playback(
+                                    message.events,
+                                    tempo.marks,
+                                    beats,
+                                    tempoPercent,
+                                    currentOutput,
+                                    metronome,
+                                    scope,
+                                )
                                 model = PlayerModel(Practice(message.events), tempo, playback, metronome)
                                 bars = message.bars
                                 webView.log("score shown: ${opened.elapsedNow().inWholeMilliseconds} ms after opening")

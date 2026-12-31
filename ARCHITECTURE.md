@@ -20,13 +20,15 @@ shell, a score view, and a follower engine:
 │  • Library, player, note inspector, score bar,   │
 │    settings                                      │
 │  • Session recorder (saves played MIDI)          │
-│  • Playback (plays the score on the piano)       │
-│  • Metronome (ticks on the piano)                │
+│  • Playback (plays the score)                    │
+│  • Metronome (ticks at the practice tempo)       │
+│  • Piano mixer (makes the sound of the tablet)   │
 │  • Training (rounds of notes to read)            │
 │                                                  │
 │  Android code                                    │
 │  • MIDI connection (android.media.midi,          │
 │    USB and Bluetooth)                            │
+│  • Tablet sound (decoder and audio output)       │
 │  • File import (open with, file picker)          │
 │  • Image picker (profile images)                 │
 │                                                  │
@@ -42,9 +44,9 @@ shell, a score view, and a follower engine:
 
 - **The app shell** connects to the piano over MIDI in both directions, imports
   score files, shows the screens, and records each session as a MIDI file. The
-  screens are shared code. The MIDI connection, the file import, and the image
-  picker are Android code. An iPad app would add its own versions of these with
-  CoreMIDI and the Files app.
+  screens are shared code. The MIDI connection, the audio output, the file
+  import, and the image picker are Android code. An iPad app would add its own
+  versions of these, such as with CoreMIDI and the Files app.
 - **The score view** renders the score. The follower tells it which notes to
   mark as hits or misses.
 - **The follower engine** matches the notes you play against the score.
@@ -201,7 +203,8 @@ whole bar, and keeps the old tempo after a jump back.
 steps: which piano keys go up and down, and when. It lifts a key a moment before
 the same key goes down again, because the piano wouldn't play the note
 otherwise. `Playback` in the shared code walks through the steps and sends each
-note to the piano when it's due.
+note to the piano or the tablet when it's due. See
+[Tablet sound](#tablet-sound).
 
 Three decisions shape it:
 
@@ -210,10 +213,11 @@ Three decisions shape it:
 - It sends no notes ahead of time. A stop or a new tempo then takes effect right
   away, and there is nothing to take back. It runs on a thread of its own, so
   that drawing the score doesn't delay the notes.
-- The code that plays also releases the keys, whatever ends it. The app stops
-  playback when it goes to the background, which is before it closes the
-  connection to the piano. A release that comes too late would leave a note
-  ringing.
+- The code that plays also releases the keys, whatever ends it. It picks the
+  output once, at the start, so the releases go where the presses went. When the
+  piano connects or disconnects, playback stops. The app stops playback when it
+  goes to the background, which is before it closes the connection to the piano.
+  A release that comes too late would leave a note ringing.
 
 The practice tempo is a percentage, which the library saves for each score and
 each [profile](#profiles). The steps have the times of the written tempo, and
@@ -239,12 +243,40 @@ bar. The page tells the app where the bars start, because a bar can start with a
 rest, which is in no event. A pickup bar is shorter than the bar after it, so
 its beats count back from its end.
 
-A tick is a percussion sound on MIDI channel 10, and only `Piano.tick` knows
-that. The app ignores the notes that come in on that channel. If a piano sends
-the ticks back, the follower doesn't take them as played notes.
+On the piano, a tick is a percussion sound on MIDI channel 10. The app ignores
+the notes that come in on that channel. If a piano sends the ticks back, the
+follower doesn't take them as played notes.
 
-When the piano disconnects or the app goes to the background, the metronome goes
-silent but stays turned on. It ticks again when the piano and the app are back.
+Each tick asks where to sound, so the beat goes on when the piano connects or
+disconnects. When the app goes to the background, the metronome goes silent but
+stays turned on. It ticks again when the app is back.
+
+### Tablet sound
+
+When the app can't play on the piano, it plays on the tablet. The code is in the
+`sound` package. `soundOutput` picks between the two from the status of the
+piano. While the app opens the connection to a piano that is already plugged in,
+it picks neither. Otherwise, the metronome would tick on the tablet for a moment
+each time the player returns to the app.
+
+The sound comes from recordings of every third piano key. The build downloads
+them from npm. `PianoMixer` is shared code: it plays the closest recording at
+another speed, adds up the notes, fades out the released ones, and makes the
+tick. The Android code only decodes the recordings and plays the result.
+
+- The app loads the recordings when it starts, also when a piano is connected,
+  so that they are ready when the player unplugs it. They take about 40 MB of
+  memory. The play button is disabled until they are ready. If loading fails, it
+  stays disabled, and the log tells why.
+- The recordings stay in stereo. Averaging the two channels cancels a part of
+  the sound that differs from note to note, up to 8 dB.
+- The recording of the highest piano key, C8, is a half step too high, so the
+  build leaves it out. The recording of A7 plays the top three piano keys.
+- The tablet plays silence between the notes for as long as the player screen is
+  open. Starting the audio output for each note would delay the note.
+- A lock guards the mixer, and the audio thread holds it only while it mixes a
+  few milliseconds of sound. A queue without a lock could drop a release when
+  it's full.
 
 ## Training
 

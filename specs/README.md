@@ -46,7 +46,8 @@ After editing a spec, format it with Prettier: `mise run format`.
   hits and misses.
 - [Score bar](score-bar.md): the accuracy and tempo score.
 - [Tempo](tempo.md): the practice tempo and the metronome.
-- [Playback](playback.md): playing the score aloud on the digital piano.
+- [Playback](playback.md): playing the score aloud on the digital piano or the
+  tablet.
 - [Note inspector](note-inspector.md): tapping a note to see it on the keyboard.
 - [Sessions](sessions.md): recording practice sessions as MIDI.
 - [Training](training.md): reading notes and chords against the clock, with

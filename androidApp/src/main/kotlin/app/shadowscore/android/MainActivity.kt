@@ -18,6 +18,7 @@ import app.shadowscore.midi.AndroidPiano
 import app.shadowscore.player.AndroidScoreWebView
 import app.shadowscore.profiles.ProfileStore
 import app.shadowscore.readImportedFile
+import app.shadowscore.sound.AndroidTabletSound
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -39,6 +40,7 @@ class MainActivity : ComponentActivity() {
             library = ScoreLibrary(Path(filesDir.absolutePath, "scores")),
             profiles = ProfileStore(Path(filesDir.absolutePath)),
             piano = piano,
+            tabletSound = AndroidTabletSound(applicationContext, debugLog = BuildConfig.DEBUG),
             scoreWebView = scoreWebView,
             debugTools = BuildConfig.DEBUG,
         )

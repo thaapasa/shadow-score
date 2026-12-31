@@ -3,7 +3,7 @@ package app.shadowscore.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.shadowscore.midi.Piano
+import app.shadowscore.sound.SoundOutput
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
@@ -16,17 +16,19 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * The metronome, which ticks on the piano.
+ * The metronome, which ticks on the piano or the tablet.
  *
  * While the player practices, it ticks freely at [bpm]. During the playback, [Playback] tells it when
  * to tick, so that the ticks and the notes share one clock. After the playback, it goes on one beat
  * after the last tick.
  *
+ * @param output gives what to tick on, or null if the app can't play right now. Each tick asks for it,
+ *   so the beat goes on when the output changes.
  * @param scope the metronome stops when this scope is canceled.
  * @param dispatcher the thread of the ticks. It has to be the one of the playback.
  */
 class Metronome(
-    private val piano: Piano,
+    private val output: () -> SoundOutput?,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher = playbackThread,
     private val timeSource: TimeSource = TimeSource.Monotonic,
@@ -51,8 +53,8 @@ class Metronome(
         }
 
     /**
-     * Whether the metronome can tick: the piano is connected, and the app is on the screen. When this
-     * changes, [isOn] stays as it is, so the ticks go on once they can.
+     * Whether the metronome can tick: the app has something to play on, and it's on the screen. When
+     * this changes, [isOn] stays as it is, so the ticks go on once they can.
      */
     var canTick = false
         set(value) {
@@ -103,6 +105,6 @@ class Metronome(
 
     private fun tick() {
         lastTick = timeSource.markNow()
-        piano.tick()
+        output()?.tick()
     }
 }

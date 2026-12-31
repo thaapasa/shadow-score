@@ -38,9 +38,9 @@ class PlaybackTest {
         val piano = FakePiano { currentTime }
         val dispatcher = StandardTestDispatcher(testScheduler)
         val scope = CoroutineScope(dispatcher + Job())
-        val metronome = Metronome(piano, scope, dispatcher, testScheduler.timeSource)
+        val metronome = Metronome({ piano }, scope, dispatcher, testScheduler.timeSource)
         val playback =
-            Playback(events, tempos, emptyList(), percent, piano, metronome, scope, dispatcher, testScheduler.timeSource)
+            Playback(events, tempos, emptyList(), percent, { piano }, metronome, scope, dispatcher, testScheduler.timeSource)
         return Fixture(piano, scope, playback, metronome)
     }
 
@@ -176,5 +176,39 @@ class PlaybackTest {
         advanceUntilIdle()
         assertEquals(3, model.position)
         assertEquals(2, model.bar)
+    }
+
+    @Test
+    fun releasesTheKeysOnTheOutputThatPressedThem() = runTest {
+        val piano = FakePiano { currentTime }
+        val tablet = FakePiano { currentTime }
+        var output: FakePiano? = piano
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val time = testScheduler.timeSource
+        val metronome = Metronome({ output }, backgroundScope, dispatcher, time)
+        val playback =
+            Playback(events, tempos, emptyList(), 100, { output }, metronome, backgroundScope, dispatcher, time)
+        playback.start(0)
+        advanceTimeBy(500)
+        output = tablet
+        advanceTimeBy(1_000)
+        playback.stop()
+        runCurrent()
+        assertEquals("0 +60, 0 +64, 1000 -60, 1000 -64, 1000 +67, 1500 -67", piano.sent.joinToString())
+        assertEquals(emptyList(), tablet.sent)
+
+        playback.start(2)
+        runCurrent()
+        assertEquals(setOf(72), tablet.down)
+        assertEquals(emptySet(), piano.down)
+    }
+
+    @Test
+    fun doesNotStartWithoutAnOutput() = runTest {
+        val metronome = Metronome({ null }, backgroundScope)
+        val playback = Playback(events, tempos, emptyList(), 100, { null }, metronome, backgroundScope)
+        playback.start(0)
+        runCurrent()
+        assertNull(playback.position)
     }
 }

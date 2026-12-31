@@ -8,7 +8,13 @@ Playback is a mode of its own: the app controls the position, not the player.
 - [x] When playback stops, the position returns to where playback started, so
       that the player can listen to a passage and then play it.
 - [x] The app plays the notes on the digital piano over MIDI.
-- [x] When no piano is connected, the button is disabled.
+- [x] When the app can't play on a piano, it plays the notes on the tablet with
+      a piano sound of its own. This is the case when no piano is connected, or
+      when another app is using the MIDI connection to the piano.
+- [x] The piano sound works without an internet connection.
+- [x] When the piano connects or disconnects during playback, playback stops.
+      The next playback uses the piano if the app can play on it, and the tablet
+      otherwise.
 - [x] The app highlights the notes that are playing, and the score scrolls with
       them. Playback doesn't mark notes as hits or misses.
 - [x] Playback follows the practice tempo. A change to the tempo during playback
@@ -21,12 +27,31 @@ Playback is a mode of its own: the app controls the position, not the player.
 - [x] A tap on the score during playback stops the playback and does nothing
       else.
 
-## Later
-
-- [ ] When no piano is connected, the app plays the notes with a synthesizer of
-      its own.
-
 ## Not required
+
+### Sound settings
+
+The app has no volume control and no choice of instruments. The volume buttons
+of the tablet are enough.
+
+### Sound for the player's own notes
+
+The tablet makes no sound for the notes that the player plays. The piano does
+that.
+
+### Sound from other apps
+
+Music from another app keeps playing during playback. The player started both,
+and can stop either one. This would matter if another app kept disturbing the
+playback.
+
+### Unplugged headphones
+
+When the player unplugs the headphones from the tablet, the sound goes on from
+the speaker. The player is looking at the screen and can stop it with a tap.
+Android can also report an unplugged piano as unplugged headphones, because the
+piano is a USB audio device, and the metronome has to stay on then. This would
+matter if the sudden sound disturbed others.
 
 ### Expression
 
@@ -37,6 +62,9 @@ is the easiest to add.
 
 ## Free choices
 
+- What the play button does while the piano sound of the tablet is loading,
+  after the app starts. It's disabled until the sound is ready, so that playback
+  never starts silent or late.
 - How the highlight looks, as long as it differs from a hit and a miss.
 - How loud the notes are, and whether playback follows the dynamics in the
   score.

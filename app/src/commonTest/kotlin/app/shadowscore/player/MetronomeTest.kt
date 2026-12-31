@@ -43,9 +43,9 @@ class MetronomeTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val scope = CoroutineScope(dispatcher + Job())
         val time = testScheduler.timeSource
-        val metronome = Metronome(piano, scope, dispatcher, time)
+        val metronome = Metronome({ piano }, scope, dispatcher, time)
         val beats = musicBeats(events, listOf(0.0, 4.0), tempo.beat)
-        val playback = Playback(events, tempo.marks, beats, percent, piano, metronome, scope, dispatcher, time)
+        val playback = Playback(events, tempo.marks, beats, percent, { piano }, metronome, scope, dispatcher, time)
         metronome.canTick = true
         metronome.isOn = true
         return Fixture(piano, scope, PlayerModel(Practice(events), tempo, playback, metronome))
@@ -69,7 +69,7 @@ class MetronomeTest {
     @Test
     fun isOffUntilThePlayerTurnsItOn() = runTest {
         val piano = FakePiano { currentTime }
-        val metronome = Metronome(piano, backgroundScope, StandardTestDispatcher(testScheduler), testScheduler.timeSource)
+        val metronome = Metronome({ piano }, backgroundScope, StandardTestDispatcher(testScheduler), testScheduler.timeSource)
         metronome.canTick = true
         advanceTimeBy(3_000)
         assertFalse(metronome.isOn)
@@ -185,5 +185,22 @@ class MetronomeTest {
         advanceTimeBy(10_000)
         assertEquals(emptyList(), f.ticks)
         assertFalse(f.metronome.isOn)
+    }
+
+    @Test
+    fun keepsTheBeatWhenTheOutputChanges() = runTest {
+        val piano = FakePiano { currentTime }
+        val tablet = FakePiano { currentTime }
+        var output = piano
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val metronome = Metronome({ output }, backgroundScope, dispatcher, testScheduler.timeSource)
+        metronome.canTick = true
+        metronome.isOn = true
+        advanceTimeBy(1_500)
+        output = tablet
+        advanceTimeBy(2_000)
+        assertEquals(listOf("0 tick", "1000 tick"), piano.sent)
+        assertEquals(listOf("2000 tick", "3000 tick"), tablet.sent)
+        assertTrue(metronome.isOn)
     }
 }

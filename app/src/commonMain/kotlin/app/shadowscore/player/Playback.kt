@@ -7,7 +7,7 @@ import app.shadowscore.engine.PlaybackStep
 import app.shadowscore.engine.ScoreEvent
 import app.shadowscore.engine.TempoMark
 import app.shadowscore.engine.playbackSchedule
-import app.shadowscore.midi.Piano
+import app.shadowscore.sound.SoundOutput
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 
 /**
- * Plays the score on the piano.
+ * Plays the score on the piano or the tablet.
  *
  * It sends each note at the moment that the note is due, and never ahead of time, so that a stop or
  * a new tempo takes effect right away.
@@ -28,6 +28,7 @@ import kotlinx.coroutines.newSingleThreadContext
  * @param tempos the tempos of the score at 100%.
  * @param beats where the beats fall, in quarter notes. The metronome ticks there, if it's on.
  * @param percent the practice tempo as a percentage of the written tempo.
+ * @param output gives what to play on, or null if the app can't play right now.
  * @param scope the playback stops when this scope is canceled.
  */
 class Playback(
@@ -35,7 +36,7 @@ class Playback(
     private val tempos: List<TempoMark>,
     private val beats: List<Double>,
     percent: Int,
-    private val piano: Piano,
+    private val output: () -> SoundOutput?,
     private val metronome: Metronome,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher = playbackThread,
@@ -63,8 +64,9 @@ class Playback(
     /** Plays from the event at [index]. At the end of the score, it plays from the beginning. */
     fun start(index: Int) {
         stop()
+        val output = output() ?: return
         val steps = playbackSchedule(events, tempos, index, beats)
-        job = scope.launch(dispatcher) { play(steps) }
+        job = scope.launch(dispatcher) { play(steps, output) }
     }
 
     fun stop() {
@@ -72,7 +74,8 @@ class Playback(
         job = null
     }
 
-    private suspend fun play(steps: List<PlaybackStep>) {
+    /** Presses and releases the keys on the same [output], also when the app would now play on another one. */
+    private suspend fun play(steps: List<PlaybackStep>, output: SoundOutput) {
         val down = mutableSetOf<Int>()
         try {
             metronome.followsMusic = true
@@ -81,18 +84,18 @@ class Playback(
                 clock.waitUntil(step.timeMillis.milliseconds)
                 if (step.isBeat) metronome.tickWithMusic()
                 step.released.forEach { pitch ->
-                    piano.noteOff(pitch)
+                    output.noteOff(pitch)
                     down -= pitch
                 }
                 step.pressed.forEach { pitch ->
                     down += pitch
-                    piano.noteOn(pitch)
+                    output.noteOn(pitch)
                 }
                 moment = Moment(step.event ?: moment?.position ?: 0, step.sounding)
             }
         } finally {
-            // Without this, a note could ring on the piano after the playback has stopped.
-            down.forEach(piano::noteOff)
+            // Without this, a note could ring on after the playback has stopped.
+            down.forEach(output::noteOff)
             moment = null
             metronome.followsMusic = false
         }

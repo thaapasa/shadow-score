@@ -120,16 +120,16 @@ musical terms, and the second part the parts of the app.
 - **Mastered**: a level with a high score of at least 90%. It's a hint to move
   on to the next one.
 - **Metronome**: the ticking that the player can turn on to keep time. It ticks
-  on the digital piano at the practice tempo, and it doesn't change how the
-  follower works.
+  on the digital piano or the tablet at the practice tempo, and it doesn't
+  change how the follower works.
 - **Miss**: a note that the player skipped or played wrong. Misses are pink. In
   training, the notes that the player still has to play turn pink after a wrong
   note.
 - **Note inspector**: the popup that opens when the player taps a note. It shows
   the notes that start at that place and where they are on the keyboard.
 - **Piano status**: the chip that shows whether the digital piano is connected.
-- **Playback**: the app plays the score on the digital piano. The app controls
-  the position then, and it doesn't mark hits or misses.
+- **Playback**: the app plays the score on the digital piano or the tablet. The
+  app controls the position then, and it doesn't mark hits or misses.
 - **Player screen**: the screen that shows the score while the player practices.
 - **Position**: the place in the score where the follower thinks the player is.
   Playback has a position of its own. In training, the position is the item to
@@ -150,6 +150,8 @@ musical terms, and the second part the parts of the app.
 - **Score card**: one score in the library.
 - **Session**: one sitting of practice with one score. The app records each
   session as MIDI.
+- **Tablet sound**: the piano sound and the ticks that the tablet makes when the
+  app can't play on the digital piano.
 - **Tempo control**: the part of the player screen that shows the practice
   tempo, with buttons to make it slower or faster and to turn the metronome on.
 - **Training**: the mode where the app shows notes to read, waits for the player

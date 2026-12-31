@@ -103,11 +103,15 @@ class AndroidPiano(context: Context) : Piano {
         }
     }
 
+    /**
+     * Connects to a piano that is already plugged in. The status tells that at once, so that the
+     * metronome doesn't tick on the tablet while the connection opens.
+     */
     private fun connectFirst() {
         val manager = manager ?: return
-        manager.getDevicesForTransport(MidiManager.TRANSPORT_MIDI_BYTE_STREAM)
-            .firstOrNull(::isPiano)
-            ?.let(::connect)
+        val info = manager.getDevicesForTransport(MidiManager.TRANSPORT_MIDI_BYTE_STREAM).firstOrNull(::isPiano) ?: return
+        mutableStatus.value = PianoStatus.Connecting
+        connect(info)
     }
 
     /** A piano is a USB device with an output port, which is where its notes come out. */
@@ -120,7 +124,10 @@ class AndroidPiano(context: Context) : Piano {
         manager.openDevice(info, { opened ->
             if (opened == null || deviceInfo?.id != info.id) {
                 opened?.close()
-                if (deviceInfo?.id == info.id) deviceInfo = null
+                if (deviceInfo?.id == info.id) {
+                    deviceInfo = null
+                    mutableStatus.value = PianoStatus.NotConnected
+                }
                 return@openDevice
             }
             val outputPort = info.ports.first { it.type == MidiDeviceInfo.PortInfo.TYPE_OUTPUT }.portNumber

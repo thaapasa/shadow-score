@@ -85,7 +85,7 @@ fun RoundScreen(
         if (current == null) return@LaunchedEffect
         launch {
             // The releases don't arrive while the piano is away.
-            piano.status.collect { if (it == PianoStatus.NotConnected) current.releaseAll() }
+            piano.status.collect { if (it !is PianoStatus.Connected) current.releaseAll() }
         }
         piano.keys.collect { if (it.pressed) current.press(it.pitch) else current.release(it.pitch) }
     }

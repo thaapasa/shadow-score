@@ -33,6 +33,7 @@ import app.shadowscore.player.ScoreWebView
 import app.shadowscore.profiles.ProfileDialogs
 import app.shadowscore.profiles.ProfileStore
 import app.shadowscore.profiles.rememberProfileImage
+import app.shadowscore.sound.TabletSound
 import app.shadowscore.text.Language
 import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
@@ -50,6 +51,7 @@ class AppServices(
     val library: ScoreLibrary,
     val profiles: ProfileStore,
     val piano: Piano,
+    val tabletSound: TabletSound,
     val scoreWebView: ScoreWebView,
     /** Whether to offer tools for testing, such as the debug keyboard. */
     val debugTools: Boolean,
@@ -103,6 +105,7 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
         withFrameNanos {}
         withFrameNanos {}
         services.scoreWebView.start()
+        services.tabletSound.load()
     }
     LaunchedEffect(openedFiles) { openedFiles.collect(::importAndOpen) }
     val pickFile = rememberScoreFilePicker(onPicked = ::importAndOpen)
@@ -159,6 +162,7 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
                             webView = services.scoreWebView,
                             loadScore = { library.read(entry.id) },
                             piano = services.piano,
+                            tabletSound = services.tabletSound,
                             debugTools = services.debugTools,
                             onTempo = { percent -> scope.launch { library.setTempo(entry.id, profileId, percent) } },
                             onBack = { screen = Screen.Library },

@@ -46,31 +46,36 @@ dependencies {
     implementation(libs.kotlinx.io.core)
 }
 
-// The score view is a web page that runs the JavaScript build of Verovio. The
-// page is shared code in app/src/commonMain/web. This task downloads Verovio
-// from npm, checks it against the npm integrity hash, and puts it in the app's
-// assets next to the page, so that the app works offline.
-val verovioRelease = "6.5.0"
-val verovioHash = "sha512-/VvGX1tcPP4Z5DRauD8dwHipvDb7ejJ5L+IP5Ph23yDldY66PyclJ95nVtGFTNI9tLnHiP7IdRrAG6/uQyNR6w=="
+/** Puts files of an npm package in the app's assets, so that the app works offline. */
+abstract class NpmAssets : DefaultTask() {
+    /** The address of the package archive in the npm registry. */
+    @get:Input abstract val url: Property<String>
 
-abstract class ScoreViewAssets : DefaultTask() {
-    @get:Input abstract val verovioVersion: Property<String>
-    @get:Input abstract val verovioIntegrity: Property<String>
-    @get:InputDirectory abstract val webDir: DirectoryProperty
+    /** The npm integrity hash that the archive must have. */
+    @get:Input abstract val integrity: Property<String>
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
     @get:Inject abstract val files: FileSystemOperations
     @get:Inject abstract val archives: ArchiveOperations
 
+    protected fun download(): FileTree {
+        val bytes = URI(url.get()).toURL().openStream().use { it.readBytes() }
+        val digest = MessageDigest.getInstance("SHA-512").digest(bytes)
+        val hash = "sha512-" + Base64.getEncoder().encodeToString(digest)
+        check(hash == integrity.get()) { "${url.get()} doesn't match its integrity hash" }
+        val tarball = temporaryDir.resolve("package.tgz").apply { writeBytes(bytes) }
+        return archives.tarTree(archives.gzip(tarball))
+    }
+}
+
+// The score view is a web page that runs the JavaScript build of Verovio. The
+// page is shared code in app/src/commonMain/web. This task puts Verovio in the
+// assets next to the page.
+abstract class ScoreViewAssets : NpmAssets() {
+    @get:InputDirectory abstract val webDir: DirectoryProperty
+
     @TaskAction
     fun run() {
-        val version = verovioVersion.get()
-        val url = URI("https://registry.npmjs.org/verovio/-/verovio-$version.tgz")
-        val bytes = url.toURL().openStream().use { it.readBytes() }
-        val digest = MessageDigest.getInstance("SHA-512").digest(bytes)
-        val integrity = "sha512-" + Base64.getEncoder().encodeToString(digest)
-        check(integrity == verovioIntegrity.get()) { "Verovio $version doesn't match its integrity hash" }
-
-        val tarball = temporaryDir.resolve("verovio.tgz").apply { writeBytes(bytes) }
+        val verovio = download()
         val target = outputDir.get().dir("score").asFile
         files.delete { delete(outputDir) }
         files.copy {
@@ -78,7 +83,7 @@ abstract class ScoreViewAssets : DefaultTask() {
             into(target)
         }
         files.copy {
-            from(archives.tarTree(archives.gzip(tarball))) {
+            from(verovio) {
                 include("package/dist/verovio-toolkit-wasm.js")
                 eachFile { path = name }
                 includeEmptyDirs = false
@@ -88,14 +93,45 @@ abstract class ScoreViewAssets : DefaultTask() {
     }
 }
 
+// The piano samples of the tablet sound: the Salamander Grand Piano by Alexander
+// Holm. The assets are named after the MIDI note of each sample, such as 63.ogg
+// for D#4v8.ogg. The recording of C8 is left out, because it's a half step too high.
+abstract class PianoSampleAssets : NpmAssets() {
+    @TaskAction
+    fun run() {
+        val samples = download()
+        files.delete { delete(outputDir) }
+        files.copy {
+            from(samples) {
+                include("package/audio/*.ogg")
+                exclude("**/C8v8.ogg")
+                eachFile { path = "${midiNote(name.removeSuffix("v8.ogg"))}.ogg" }
+                includeEmptyDirs = false
+            }
+            into(outputDir.get().dir("piano"))
+        }
+    }
+
+    private fun midiNote(name: String): Int {
+        val halfSteps = mapOf("C" to 0, "D#" to 3, "F#" to 6, "A" to 9)
+        return 12 * (name.last().digitToInt() + 1) + halfSteps.getValue(name.dropLast(1))
+    }
+}
+
 val scoreViewAssets = tasks.register<ScoreViewAssets>("scoreViewAssets") {
-    verovioVersion = verovioRelease
-    verovioIntegrity = verovioHash
+    url = "https://registry.npmjs.org/verovio/-/verovio-6.5.0.tgz"
+    integrity = "sha512-/VvGX1tcPP4Z5DRauD8dwHipvDb7ejJ5L+IP5Ph23yDldY66PyclJ95nVtGFTNI9tLnHiP7IdRrAG6/uQyNR6w=="
     webDir = rootProject.layout.projectDirectory.dir("app/src/commonMain/web/score")
+}
+
+val pianoSampleAssets = tasks.register<PianoSampleAssets>("pianoSampleAssets") {
+    url = "https://registry.npmjs.org/@audio-samples/piano-velocity8/-/piano-velocity8-1.0.5.tgz"
+    integrity = "sha512-/FNxSkeYe7TqzAb3/RynUvMoKqIA8/AQ8Riiy+v7h2PZufOZ7JU/e0SLGmjoYIIc/9Uy68Fi8jStf9V6s17YrA=="
 }
 
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(scoreViewAssets, ScoreViewAssets::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(pianoSampleAssets, PianoSampleAssets::outputDir)
     }
 }
