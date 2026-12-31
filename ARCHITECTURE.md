@@ -69,6 +69,8 @@ The layout lets an iPad app reuse the engine, the screens, and the test data:
 - `iosApp/`: the Xcode project of the iPad app, if it gets built.
 - `testdata/`: test scores and recorded practice sessions.
 - `design/`: the UI design, as a Brilliant project.
+- `assets/`: the source of the app icon, and the link preview images. See
+  [assets/README.md](assets/README.md).
 
 `iosApp/` doesn't exist yet.
 

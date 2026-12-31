@@ -60,6 +60,10 @@ Brilliant draws the text with a fallback font or at the wrong weights. The app u
     fourth frame shows the result over the dimmed sheet music.
 - `Assets/`: the images that the canvases use. `profile-sample.png` is a drawing that stands for the
   image of a profile.
+- `Marketing/`: images that present the project outside the app. `SocialPreview` has the link preview
+  images for GitHub and LinkedIn, one frame each. They show the note of the app icon and the current
+  line of the player screen, which is made of the master components. The exported images are in
+  `assets/social/`. See [the assets README](../../assets/README.md) for how to update them.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it. The `Character` canvas compares styles for the
   player screen. Its `Character · Plain` variant shows the score on a plain page, without the cards. The
