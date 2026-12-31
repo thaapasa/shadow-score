@@ -19,8 +19,25 @@ object EnglishTexts : Texts {
     override fun removeScore(title: String) = "Remove $title"
     override fun removeQuestion(title: String) = "Remove $title?"
     override val removeDetails =
-        "The score and its practice tempo are removed from the app. The file that you imported stays on the tablet."
+        "The score and its practice tempos are removed from the app. The file that you imported stays on the tablet."
     override val cancel = "Cancel"
+    override val profiles = "Profiles"
+    override val guest = "Guest"
+    override fun profileOf(name: String) = "Profile: $name"
+    override val addProfile = "Add profile"
+    override val editProfile = "Edit profile"
+    override fun editProfileOf(name: String) = "Edit profile: $name"
+    override val name = "Name"
+    override val save = "Save"
+    override val removeProfile = "Remove profile"
+    override val removeProfileDetails =
+        "The high scores and practice tempos of the profile are deleted. The imported scores stay."
+    override val clearData = "Clear data"
+    override fun clearQuestion(name: String) = "Clear the data of this profile: $name?"
+    override val clearDetails =
+        "The high scores and practice tempos are deleted. The name, image, and language stay."
+    override val clearGuestDetails = "Clearing deletes the high scores and practice tempos. The language stays."
+    override val clear = "Clear"
     override fun keyName(english: String) = english
 
     override val pianoConnected = "Piano connected"

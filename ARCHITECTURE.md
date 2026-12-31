@@ -213,9 +213,9 @@ Three decisions shape it:
   connection to the piano. A release that comes too late would leave a note
   ringing.
 
-The practice tempo is a percentage, which the library saves for each score. The
-steps have the times of the written tempo, and playback divides them by the
-percentage.
+The practice tempo is a percentage, which the library saves for each score and
+each [profile](#profiles). The steps have the times of the written tempo, and
+playback divides them by the percentage.
 
 ## Training
 
@@ -240,8 +240,34 @@ MIDI message, because the debug keyboard has no MIDI messages. The difference is
 a few milliseconds.
 
 All the numbers to tune, such as the target times, are in `TrainingRules.kt`.
-The high scores are in `training.json`, by the ID of the level, so the levels
-can change places without losing them.
+The high scores are in `training.json` of each [profile](#profiles), by the ID
+of the level, so the levels can change places without losing them.
+
+## Profiles
+
+The code is in the `profiles` package of the shared code. The app saves its data
+in the files folder that Android gives it:
+
+```
+settings.json          the guest's language
+training.json          the guest's high scores
+profiles.json          the profiles, and which one is in use
+profiles/<id>/         settings.json and training.json of one profile
+scores/
+  library.json         the imported scores, with the practice tempos
+  <id>.musicxml        one score
+```
+
+- The guest's files are not in a folder of their own, because the app saved them
+  there before it had profiles. They need no upgrade this way.
+- The practice tempos of all profiles are in `library.json`, as a map from the
+  ID of the profile to the tempo. When the player removes a score, its tempos go
+  away with it.
+
+The rest of the app doesn't know about profiles. `App` picks the settings, the
+high scores, and the tempos of the profile in use, and gives them to the
+screens. The player can switch the profile only on the library screen, so no
+score or round is open when it changes.
 
 ## Note inspector
 

@@ -57,6 +57,37 @@ interface Texts {
     val removeDetails: String
     val cancel: String
 
+    val profiles: String
+
+    /** The name of the profile that is in use until the player picks another one. */
+    val guest: String
+
+    /**
+     * Describes the profile icon to a screen reader. The name comes after a colon, because Finnish
+     * would inflect it in a sentence.
+     */
+    fun profileOf(name: String): String
+    val addProfile: String
+    val editProfile: String
+
+    /** Describes the button that edits the profile with the given [name] to a screen reader. */
+    fun editProfileOf(name: String): String
+
+    /** The label of the name field of a profile. */
+    val name: String
+    val save: String
+    val removeProfile: String
+    val removeProfileDetails: String
+    val clearData: String
+
+    /** Asks whether to clear the data of the profile with the given [name]. */
+    fun clearQuestion(name: String): String
+    val clearDetails: String
+
+    /** Like [clearDetails], for the guest, which has no name or image of its own. */
+    val clearGuestDetails: String
+    val clear: String
+
     /** The name of a key that the library has saved in English, such as "G major". */
     fun keyName(english: String): String
 

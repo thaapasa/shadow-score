@@ -99,8 +99,10 @@ musical terms, and the second part the parts of the app.
   notes show the full color, and older notes keep a faint tint.
 - **Follower**: the engine that matches the notes that the player plays against
   the score, and keeps track of where the player is.
+- **Guest profile**: the profile that is in use until the player picks another
+  one. It has no name or image of its own, and the player can't remove it.
 - **High score**: the best score that the player has got on a level of the
-  training.
+  training. Each profile has its own.
 - **Hit**: a note that the player played right. Hits are blue. In training, a
   right note that the player holds is a hit too.
 - **Hit rate**: the share of the notes that the player hits, in the score bar.
@@ -109,7 +111,7 @@ musical terms, and the second part the parts of the app.
 - **Key signature mark**: the violet mark on a note that the key signature
   changes. The note inspector uses it in its list of notes and on its keyboard.
 - **Language switch**: the control on the library screen that switches the app
-  between Finnish and English.
+  between Finnish and English. Each profile has its own language.
 - **Level**: one kind of training, such as single notes in the treble clef. Each
   level has its own high score.
 - **Library**: the screen that lists the imported scores. The app opens to it.
@@ -133,7 +135,12 @@ musical terms, and the second part the parts of the app.
   play.
 - **Position marker**: the amber bar on the score that shows the position.
 - **Practice tempo**: the tempo that the player sets for practice. It starts at
-  the written tempo, and the player can make it slower or faster.
+  the written tempo, and the player can make it slower or faster. Each profile
+  has its own practice tempo for each score.
+- **Profile**: the saved data of one player: the name, the high scores, the
+  practice tempos, and the language. All profiles share the library.
+- **Profile icon**: the round button in the corner of the library screen. It
+  shows whose profile is in use, and opens the list of profiles.
 - **Relocation**: the follower finding the player again after a jump, such as
   when the player restarts a hard part.
 - **Round**: 20 items of one level of the training, with one score at the end.

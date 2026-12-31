@@ -20,8 +20,24 @@ object FinnishTexts : Texts {
     override fun removeScore(title: String) = "Poista $title"
     override fun removeQuestion(title: String) = "Poistetaanko $title?"
     override val removeDetails =
-        "Kappale ja sen harjoitustempo poistetaan sovelluksesta. Tuomasi tiedosto säilyy tabletilla."
+        "Kappale ja sen harjoitustempot poistetaan sovelluksesta. Tuomasi tiedosto säilyy tabletilla."
     override val cancel = "Peruuta"
+    override val profiles = "Profiilit"
+    override val guest = "Vieras"
+    override fun profileOf(name: String) = "Profiili: $name"
+    override val addProfile = "Lisää profiili"
+    override val editProfile = "Muokkaa profiilia"
+    override fun editProfileOf(name: String) = "Muokkaa profiilia: $name"
+    override val name = "Nimi"
+    override val save = "Tallenna"
+    override val removeProfile = "Poista profiili"
+    override val removeProfileDetails =
+        "Profiilin ennätykset ja harjoitustempot poistetaan. Tuodut nuotit säilyvät."
+    override val clearData = "Tyhjennä tiedot"
+    override fun clearQuestion(name: String) = "Tyhjennetäänkö profiilin tiedot: $name?"
+    override val clearDetails = "Ennätykset ja harjoitustempot poistetaan. Nimi, kuva ja kieli säilyvät."
+    override val clearGuestDetails = "Tyhjennys poistaa ennätykset ja harjoitustempot. Kieli säilyy."
+    override val clear = "Tyhjennä"
 
     override fun keyName(english: String): String {
         val (tonic, mode) = english.split(" ", limit = 2).takeIf { it.size == 2 } ?: return english

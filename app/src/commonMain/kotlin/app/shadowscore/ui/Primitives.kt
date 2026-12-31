@@ -86,15 +86,21 @@ fun IconButton(
     }
 }
 
-/** The filled button of the main action of a screen, such as importing a score. */
+/** The filled button of the main action of a screen, such as importing a score. The disabled state is pale. */
 @Composable
-fun PrimaryButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PrimaryButton(
+    text: String,
+    icon: ImageVector?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     Row(
         modifier
             .height(44.dp)
             .clip(CircleShape)
-            .background(Colors.primary)
-            .clickable(role = Role.Button, onClick = onClick)
+            .background(if (enabled) Colors.primary else Colors.outline)
+            .clickable(enabled, role = Role.Button, onClick = onClick)
             .padding(PaddingValues(horizontal = Spacing.lg)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),

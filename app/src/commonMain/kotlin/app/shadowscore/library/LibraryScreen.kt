@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -31,24 +29,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import app.shadowscore.PlatformBackHandler
 import app.shadowscore.midi.PianoStatus
+import app.shadowscore.profiles.Profile
+import app.shadowscore.profiles.ProfileIcon
 import app.shadowscore.text.Language
 import app.shadowscore.text.LocalTexts
 import app.shadowscore.theme.Colors
 import app.shadowscore.theme.Icons
 import app.shadowscore.theme.Spacing
 import app.shadowscore.theme.Type
+import app.shadowscore.ui.ConfirmDialog
 import app.shadowscore.ui.LanguageSwitch
 import app.shadowscore.ui.PianoStatus
 import app.shadowscore.ui.PrimaryButton
@@ -56,13 +55,20 @@ import app.shadowscore.ui.SecondaryButton
 
 private val REMOVE_BUTTON_SIZE = 44.dp
 
-/** The library screen, which lists the imported scores. The app opens to it. */
+/**
+ * The library screen, which lists the imported scores. The app opens to it.
+ *
+ * @param profile the profile in use, or null for the guest.
+ * @param onProfiles opens the list of profiles.
+ */
 @Composable
 fun LibraryScreen(
     entries: List<LibraryEntry>,
     pianoStatus: PianoStatus,
     language: Language,
     onLanguage: (Language) -> Unit,
+    profile: Profile?,
+    onProfiles: () -> Unit,
     onTraining: () -> Unit,
     onImport: () -> Unit,
     onOpen: (LibraryEntry) -> Unit,
@@ -90,6 +96,14 @@ fun LibraryScreen(
                     PianoStatus(pianoStatus)
                     SecondaryButton(texts.training, onTraining)
                     PrimaryButton(texts.importScore, Icons.importFile, onClick = onImport)
+                    ProfileIcon(
+                        profile,
+                        size = 44.dp,
+                        Modifier
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClick = onProfiles)
+                            .clearAndSetSemantics { contentDescription = texts.profileOf(profile?.name ?: texts.guest) },
+                    )
                 }
             }
             Spacer(Modifier.height(Spacing.xl))
@@ -109,10 +123,12 @@ fun LibraryScreen(
             }
         }
         removing?.let { entry ->
-            RemoveDialog(
-                title = entry.title,
+            ConfirmDialog(
+                title = texts.removeQuestion(entry.title),
+                details = texts.removeDetails,
+                action = texts.remove,
                 onCancel = { removing = null },
-                onRemove = {
+                onConfirm = {
                     removing = null
                     onRemove(entry)
                 },
@@ -196,47 +212,6 @@ private fun RemoveButton(contentDescription: String, onClick: () -> Unit, modifi
             Modifier.size(20.dp),
             colorFilter = ColorFilter.tint(Colors.textSecondary),
         )
-    }
-}
-
-/**
- * Asks whether to remove a score, on top of the dimmed library. A tap outside the card and the back
- * button cancel.
- *
- * It isn't a platform dialog, because the window of an Android dialog can bring back the system bars
- * that the app hides.
- */
-@Composable
-private fun RemoveDialog(title: String, onCancel: () -> Unit, onRemove: () -> Unit) {
-    val texts = LocalTexts.current
-    val shape = RoundedCornerShape(16.dp)
-    PlatformBackHandler(onCancel)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Colors.shadow.copy(alpha = 0.4f))
-            .pointerInput(onCancel) { detectTapGestures { onCancel() } },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            Modifier
-                .width(440.dp)
-                .shadow(16.dp, shape)
-                .background(Colors.surface, shape)
-                .pointerInput(Unit) { detectTapGestures {} }
-                .padding(Spacing.xl),
-        ) {
-            BasicText(texts.removeQuestion(title), style = Type.scoreTitle)
-            BasicText(
-                texts.removeDetails,
-                style = Type.body.copy(fontSize = 16.sp, lineHeight = 22.sp),
-                modifier = Modifier.padding(top = Spacing.sm, bottom = Spacing.xl),
-            )
-            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                SecondaryButton(texts.cancel, onCancel)
-                PrimaryButton(texts.remove, icon = null, onClick = onRemove)
-            }
-        }
     }
 }
 

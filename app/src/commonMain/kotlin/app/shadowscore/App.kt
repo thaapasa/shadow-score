@@ -30,6 +30,8 @@ import app.shadowscore.library.ScoreLibrary
 import app.shadowscore.midi.Piano
 import app.shadowscore.player.PlayerScreen
 import app.shadowscore.player.ScoreWebView
+import app.shadowscore.profiles.ImageChange
+import app.shadowscore.profiles.ProfileDialogs
 import app.shadowscore.profiles.ProfileStore
 import app.shadowscore.text.Language
 import app.shadowscore.text.LocalTexts
@@ -108,16 +110,42 @@ fun App(services: AppServices, openedFiles: Flow<ImportedFile>) {
     CompositionLocalProvider(LocalTexts provides language.texts) {
         Box(Modifier.fillMaxSize()) {
             when (val current = screen) {
-                Screen.Library -> LibraryScreen(
-                    entries = entries,
-                    pianoStatus = pianoStatus,
-                    language = language,
-                    onLanguage = data.settings::setLanguage,
-                    onTraining = { screen = Screen.Training },
-                    onImport = pickFile,
-                    onOpen = { screen = Screen.Player(it.id) },
-                    onRemove = { scope.launch { library.remove(it.id) } },
-                )
+                Screen.Library -> {
+                    var showProfiles by remember { mutableStateOf(false) }
+                    LibraryScreen(
+                        entries = entries,
+                        pianoStatus = pianoStatus,
+                        language = language,
+                        onLanguage = data.settings::setLanguage,
+                        profile = profiles.current,
+                        onProfiles = { showProfiles = true },
+                        onTraining = { screen = Screen.Training },
+                        onImport = pickFile,
+                        onOpen = { screen = Screen.Player(it.id) },
+                        onRemove = { scope.launch { library.remove(it.id) } },
+                    )
+                    if (showProfiles) {
+                        ProfileDialogs(
+                            state = profiles,
+                            onSelect = services.profiles::select,
+                            onAdd = { name -> services.profiles.add(name, image = null, language) },
+                            onUpdate = { id, name -> services.profiles.update(id, name, ImageChange.Keep) },
+                            onClear = { id ->
+                                scope.launch {
+                                    library.clearTempos(id)
+                                    services.profiles.data(id).training.clear()
+                                }
+                            },
+                            onRemove = { id ->
+                                scope.launch {
+                                    library.clearTempos(id)
+                                    services.profiles.remove(id)
+                                }
+                            },
+                            onClose = { showProfiles = false },
+                        )
+                    }
+                }
                 is Screen.Player -> {
                     val entry = entries.firstOrNull { it.id == current.scoreId }
                     // Each score gets a new screen, so that nothing carries over from the last one.
