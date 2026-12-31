@@ -6,7 +6,8 @@ player can slow it down to practice a hard part, or speed it up.
 - [x] The player screen shows the practice tempo in beats per minute.
 - [x] When the player opens a score for the first time, the practice tempo is
       the tempo written in the score.
-- [x] The app remembers the practice tempo of each score.
+- [x] The app remembers the practice tempo of each score for each profile. See
+      [Profiles](profiles.md).
 - [x] The player can make the practice tempo slower or faster.
 - [x] The player screen also shows the practice tempo as a percentage of the
       tempo written in the score.
